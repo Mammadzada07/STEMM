@@ -1,4 +1,4 @@
-import os, random, json, io, math, uuid, re, secrets, hashlib, smtplib
+import os, random, json, io, math, uuid, re, secrets, hashlib, smtplib, shutil
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from datetime import datetime, timedelta, date
@@ -108,15 +108,16 @@ def probe_postgres_reachable(pg_uri: str) -> bool:
 
 
 ACTIVE_DB_ENGINE = "sqlite"
-SQLITE_DB_PATH = "/tmp/app.db" if IS_VERCEL else os.path.join(BASE_DIR, "instance", "smart_timetable.db")
+BUNDLED_SQLITE_DB_PATH = os.path.join(BASE_DIR, "instance", "smart_timetable.db")
+SQLITE_DB_PATH = "/tmp/smart_timetable.db" if IS_VERCEL else BUNDLED_SQLITE_DB_PATH
 
 
 def resolve_database_uri() -> str:
     """
     Dual-Engine DB Configuration:
     - Uses PostgreSQL when DATABASE_URL is configured and reachable (normalizing postgres:// -> postgresql://).
-    - Automatically falls back to SQLite (/tmp/app.db on Vercel, or instance/smart_timetable.db locally)
-      when DATABASE_URL is unset or PostgreSQL is unreachable.
+    - Automatically falls back to SQLite (/tmp/smart_timetable.db on Vercel copied from bundled instance/smart_timetable.db,
+      or instance/smart_timetable.db locally) when DATABASE_URL is unset or PostgreSQL is unreachable.
     """
     global ACTIVE_DB_ENGINE
     raw_url = os.environ.get("DATABASE_URL", "").strip()
@@ -135,7 +136,9 @@ def resolve_database_uri() -> str:
     ACTIVE_DB_ENGINE = "sqlite"
     if IS_VERCEL:
         os.makedirs("/tmp", exist_ok=True)
-        return "sqlite:////tmp/app.db"
+        if not os.path.exists(SQLITE_DB_PATH) and os.path.exists(BUNDLED_SQLITE_DB_PATH):
+            shutil.copy2(BUNDLED_SQLITE_DB_PATH, SQLITE_DB_PATH)
+        return "sqlite:////tmp/smart_timetable.db"
     os.makedirs(os.path.dirname(SQLITE_DB_PATH), exist_ok=True)
     return f"sqlite:///{SQLITE_DB_PATH}"
 

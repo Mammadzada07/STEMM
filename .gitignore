@@ -9,11 +9,13 @@ __pycache__/
 *$py.class
 
 # Instance & Databases
-instance/
+instance/*
+!instance/smart_timetable.db
 !instance/uploads/
 instance/uploads/*
 !instance/uploads/.gitkeep
 *.db
+!instance/smart_timetable.db
 *.sqlite*
 
 # Uploaded Runtime Files
