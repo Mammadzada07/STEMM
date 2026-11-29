@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Availability - Smart Timetable System{% endblock %}
+{% block page_title %}<span data-i18n="nav_availability">My Availability</span>{% endblock %}
+
+{% block content %}
+<div class="excel-builder-header">
+    <div>
+        <h2 class="excel-builder-title">
+            <i class="fa-solid fa-user-clock text-primary"></i>
+            <span data-i18n="teacher_availability_title">Teacher Availability &amp; Time Windows</span>
+        </h2>
+        <p class="excel-builder-subtitle" data-i18n="teacher_availability_subtitle">
+            Submit and manage your weekly teaching availability windows before the administrative deadline.
+        </p>
+    </div>
+    <div class="excel-builder-header-actions" style="display: flex; align-items: center; gap: 10px;">
+        {% if availability_deadline %}
+            <span class="badge {{ 'badge-danger' if is_deadline_expired else 'badge-success' }}">
+                <i class="fa-solid fa-clock"></i>
+                <span data-i18n="submission_deadline">Submission Deadline</span>: {{ availability_deadline_display }}
+                ({{ 'Locked' if is_deadline_expired else 'Open' }})
+            </span>
+        {% else %}
+            <span class="badge badge-info" data-i18n="no_deadline_set">No Deadline Set (Open)</span>
+        {% endif %}
+    </div>
+</div>
+
+{% if user.role == 'admin' %}
+<div class="panel" style="margin-bottom: 20px;">
+    <div class="panel-header">
+        <h3 class="panel-title">
+            <i class="fa-solid fa-user-shield text-primary"></i>
+            <span data-i18n="admin_availability_override">Admin Override &amp; Teacher Selection</span>
+        </h3>
+        {% if is_deadline_expired %}
+        <span class="badge badge-warning" data-i18n="admin_override_active">Admin Override Active</span>
+        {% endif %}
+    </div>
+    <div class="panel-body">
+        <form method="GET" action="{{ url_for('teacher_availability') }}" style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+            <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 260px;">
+                <label class="form-label" data-i18n="select_teacher">Select Teacher</label>
+                <select name="teacher_id" class="form-control" onchange="this.form.submit()">
+                    {% for t in all_teachers %}
+                    <option value="{{ t.id }}" {% if target_teacher and t.id == target_teacher.id %}selected{% endif %}>
+                        {{ t.full_name }} ({{ t.email }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-filter"></i> <span data-i18n="view_details">Load</span>
+            </button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% if is_availability_locked %}
+<div class="alert alert-error" style="margin-bottom: 20px;">
+    <i class="fa-solid fa-lock"></i>
+    <div>
+        <strong data-i18n="availability_locked_title">Availability Editing Locked:</strong>
+        <span data-i18n="availability_locked_desc">The submission deadline has expired. You can no longer modify your availability windows.</span>
+    </div>
+</div>
+{% endif %}
+
+{% if not availability_unlocked %}
+<div class="alert alert-warning" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+    <div>
+        <i class="fa-solid fa-circle-info"></i>
+        <span data-i18n="availability_needs_courses">Add the courses you will teach first to set your availability hours</span>
+    </div>
+    <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-primary btn-sm">
+        <i class="fa-solid fa-book"></i> <span data-i18n="add_courses_btn">Add courses</span>
+    </a>
+</div>
+{% endif %}
+
+<!-- Weekly 3NF Day x Timeslot Availability Matrix -->
+<div class="panel" style="margin-bottom: 20px;">
+    <div class="panel-header">
+        <h3 class="panel-title">
+            <i class="fa-solid fa-table-cells text-primary"></i>
+            <span data-i18n="weekly_timeslot_matrix">Weekly Day &times; Timeslot Availability Matrix (3NF)</span>
+        </h3>
+        {% if target_teacher %}
+        <span class="badge badge-primary">{{ target_teacher.full_name }}</span>
+        {% endif %}
+    </div>
+    <div class="panel-body">
+        <p class="text-muted" style="margin-bottom: 14px; font-size: 13px;" data-i18n="weekly_timeslot_matrix_desc">
+            Select the exact lesson timeslots you are available to teach across the week, then click Save Weekly Matrix.
+        </p>
+        <form method="POST" action="{{ url_for('teacher_availability') }}">
+            <input type="hidden" name="action" value="matrix">
+            {% if target_teacher %}
+            <input type="hidden" name="teacher_id" value="{{ target_teacher.id }}">
+            {% endif %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="time">Time</th>
+                            {% for d in weekdays %}
+                            <th style="text-align: center;" data-i18n-dynamic="true">{{ d }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ts in timeslots %}
+                        <tr>
+                            <td>
+                                <strong>{{ ts.start_time }} - {{ ts.end_time }}</strong>
+                                <div class="text-muted" style="font-size: 11.5px;">{{ ts.slot_label }}</div>
+                            </td>
+                            {% for d in weekdays %}
+                            {% set cell_key = d ~ '::' ~ ts.timeslot_id %}
+                            <td style="text-align: center;">
+                                <input type="checkbox" name="matrix_slots" value="{{ cell_key }}"
+                                       style="width: 18px; height: 18px; cursor: pointer;"
+                                       {% if cell_key in available_matrix_keys %}checked{% endif %}
+                                       {% if is_availability_locked or not availability_unlocked %}disabled{% endif %}>
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if not is_availability_locked and availability_unlocked %}
+            <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span data-i18n="save_matrix_btn">Save Weekly Matrix</span>
+                </button>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<!-- Individual Availability Slot Form -->
+{% if not is_availability_locked and availability_unlocked %}
+<div class="panel" style="margin-bottom: 20px;">
+    <div class="panel-header">
+        <h3 class="panel-title">
+            <i class="fa-solid fa-plus-circle text-primary"></i>
+            <span data-i18n="add_update_availability">Add / Update Availability Window</span>
+        </h3>
+    </div>
+    <div class="panel-body">
+        <form method="POST" action="{{ url_for('teacher_availability') }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end;">
+            <input type="hidden" name="action" value="save">
+            {% if target_teacher %}
+            <input type="hidden" name="teacher_id" value="{{ target_teacher.id }}">
+            {% endif %}
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" data-i18n="day">Day</label>
+                <select name="day" class="form-control" required>
+                    {% for d in weekdays %}
+                    <option value="{{ d }}">{{ d }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" data-i18n="timeslot_label">Lesson Timeslot</label>
+                <select name="timeslot_id" class="form-control">
+                    {% for ts in timeslots %}
+                    <option value="{{ ts.timeslot_id }}">{{ ts.slot_label }} ({{ ts.start_time }}-{{ ts.end_time }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" data-i18n="status">Status</label>
+                <select name="availability_status" class="form-control">
+                    <option value="available" data-i18n="available">Available</option>
+                    <option value="unavailable" data-i18n="unavailable_status">Unavailable</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" data-i18n="notes_instructions">Notes</label>
+                <input type="text" name="notes" class="form-control" maxlength="300" placeholder="Optional note...">
+            </div>
+            <button type="submit" class="btn btn-primary" style="height: 41px;">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span data-i18n="save_availability_btn">Save Availability</span>
+            </button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- Configured Availability Windows Table -->
+<div class="panel">
+    <div class="panel-header">
+        <h3 class="panel-title">
+            <i class="fa-solid fa-list-check text-primary"></i>
+            <span data-i18n="configured_availability_windows">Configured Availability Windows</span>
+        </h3>
+        <span class="badge badge-primary">{{ availability_rows|length }} <span data-i18n="slots_label">Slot(s)</span></span>
+    </div>
+    <div class="panel-body">
+        {% if availability_rows %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th data-i18n="day">Day</th>
+                        <th data-i18n="time">Time</th>
+                        <th data-i18n="status">Status</th>
+                        <th data-i18n="notes_instructions">Notes</th>
+                        {% if not is_availability_locked %}
+                        <th style="text-align: right;" data-i18n="actions">Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in availability_rows %}
+                    <tr>
+                        <td><span class="badge badge-primary" data-i18n-dynamic="true">{{ row.day }}</span></td>
+                        <td><strong>{{ row.start_time }} - {{ row.end_time }}</strong></td>
+                        <td>
+                            {% if row.availability_status == 'unavailable' %}
+                            <span class="badge badge-danger" data-i18n="unavailable_status">Unavailable</span>
+                            {% else %}
+                            <span class="badge badge-success" data-i18n="available">Available</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ row.notes or '—' }}</td>
+                        {% if not is_availability_locked %}
+                        <td style="text-align: right;">
+                            <form method="POST" action="{{ url_for('delete_teacher_availability', avail_id=row.id) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-outline btn-danger-outline btn-sm" title="Delete">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted" style="margin: 0;" data-i18n="no_availability_configured">
+            No availability windows configured yet. Use the form above to add your teaching availability.
+        </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+<div class="panel" id="course-limits-panel">
+    <div class="panel-header">
+        <h3 class="panel-title">
+            <i class="fa-solid fa-sliders text-primary"></i>
+            <span data-i18n="course_limits_heading">Course Limits</span>
+        </h3>
+    </div>
+    <div class="panel-body">
+        <p class="text-muted" style="margin-bottom: 14px; font-size: 13px;" data-i18n="course_limits_desc">
+            Set the base and extra course limit for each academic title and employment type. Empty cells mean unconfigured (no limit).
+        </p>
+        <form action="{{ url_for('admin_course_limits') }}" method="POST">
+            <input type="hidden" name="next" value="{{ url_for('admin_dashboard') }}">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="academic_title_label">Academic Title</th>
+                            <th data-i18n="employment_type_label">Employment Type</th>
+                            <th data-i18n="base_limit_label">Base Limit</th>
+                            <th data-i18n="max_extra_limit_label">Max Extra</th>
+                            <th data-i18n="hard_max_label">Hard Max</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rule in course_limit_rules %}
+                        <tr>
+                            <td><strong>{{ rule.academic_title }}</strong></td>
+                            <td>
+                                {% if rule.employment_type == 'full_time' %}
+                                <span class="badge badge-primary" data-i18n="employment_full_time">Full-time</span>
+                                {% else %}
+                                <span class="badge badge-info" data-i18n="employment_part_time">Part-time</span>
+                                {% endif %}
+                            </td>
+                            <td style="max-width: 110px;">
+                                <input type="number" min="0" max="999" class="form-control"
+                                       name="rule_{{ rule.id }}_base"
+                                       value="{{ rule.base_limit if rule.base_limit is not none else '' }}"
+                                       placeholder="—">
+                            </td>
+                            <td style="max-width: 110px;">
+                                <input type="number" min="0" max="999" class="form-control"
+                                       name="rule_{{ rule.id }}_extra"
+                                       value="{{ rule.max_extra_limit if rule.max_extra_limit is not none else '' }}"
+                                       placeholder="—">
+                            </td>
+                            <td>
+                                {% if rule.base_limit is not none %}
+                                <span class="badge badge-success">{{ rule.base_limit + (rule.max_extra_limit or 0) }}</span>
+                                {% else %}
+                                <span class="text-muted">&mdash;</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span data-i18n="save_limits_btn">Save Limits</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

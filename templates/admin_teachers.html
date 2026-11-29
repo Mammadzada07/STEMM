@@ -1,48 +1,327 @@
 {% extends "base.html" %}
 {% block title %}Manage Teachers - Smart Timetable System{% endblock %}
-{% block page_title %}Manage Teachers{% endblock %}
+{% block page_title %}<span data-i18n="nav_manage_teachers">Manage Teachers</span>{% endblock %}
 
 {% block content %}
+<!-- Teacher Availability Deadline Quick Control -->
+<div class="panel" style="margin-bottom: 20px; border-left: 4px solid {{ '#dc2626' if is_deadline_expired else '#0f766e' }};">
+    <div class="panel-body" style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap;">
+        <div>
+            <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 4px;">
+                <i class="fa-solid fa-user-clock text-primary"></i>
+                <span data-i18n="availability_deadline_heading">Teacher Availability Submission Deadline</span>
+                {% if availability_deadline %}
+                    {% if is_deadline_expired %}
+                        <span class="badge badge-danger" style="margin-left: 6px;" data-i18n="deadline_expired_badge">Expired / Locked</span>
+                    {% else %}
+                        <span class="badge badge-success" style="margin-left: 6px;" data-i18n="deadline_active_badge">Open</span>
+                    {% endif %}
+                {% else %}
+                    <span class="badge badge-info" style="margin-left: 6px;" data-i18n="no_deadline_set">No Deadline Set (Open)</span>
+                {% endif %}
+            </h3>
+            <p class="text-muted" style="margin: 0; font-size: 12.5px;" data-i18n="availability_deadline_desc">
+                Teachers can submit or update their availability until this deadline. Admins can override and edit any teacher's availability anytime.
+            </p>
+        </div>
+        <form action="{{ url_for('update_availability_deadline') }}" method="POST" style="display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap;">
+            <input type="hidden" name="next" value="{{ url_for('admin_teachers') }}">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" data-i18n="availability_deadline_label">Submission Deadline</label>
+                <input type="datetime-local" name="availability_deadline" class="form-control" value="{{ availability_deadline_input }}">
+            </div>
+            <button type="submit" name="action" value="save" class="btn btn-primary">
+                <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="update_deadline_btn">Save Deadline</span>
+            </button>
+            {% if availability_deadline %}
+            <button type="submit" name="action" value="clear" class="btn btn-outline">
+                <i class="fa-solid fa-unlock"></i> <span data-i18n="clear_deadline_btn">Clear</span>
+            </button>
+            {% endif %}
+            <a href="{{ url_for('teacher_availability') }}" class="btn btn-outline">
+                <i class="fa-solid fa-calendar-check"></i> <span data-i18n="view_teacher_availability">Manage Availability</span>
+            </a>
+        </form>
+    </div>
+</div>
+
+<!-- Add / Edit Teacher Panel -->
+<div class="panel" style="margin-bottom: 22px;" id="teacher-form-panel">
+    <div class="panel-header">
+        <h3 class="panel-title"><i class="fa-solid fa-plus-circle text-primary"></i> <span data-i18n="add_edit_teacher">Add / Edit Teacher</span></h3>
+    </div>
+    <div class="panel-body">
+        <form method="POST" action="{{ url_for('admin_teachers') }}">
+            <input type="hidden" name="teacher_id" id="form_teacher_id" value="">
+            <div class="admin-filter-bar admin-filter-bar-wide">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="full_name">Full Name *</label>
+                    <input type="text" name="full_name" id="form_teacher_name" class="form-control" placeholder="e.g. Dr. Rashad Aliyev" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="user_code">Teacher Code</label>
+                    <input type="text" name="code" id="form_teacher_code" class="form-control" placeholder="e.g. m100224" maxlength="10">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="email">Email *</label>
+                    <input type="email" name="email" id="form_teacher_email" class="form-control" placeholder="e.g. m100224@teacher.test.edu.az" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="father_name">Father's Name</label>
+                    <input type="text" name="father_name" id="form_teacher_father" class="form-control" placeholder="e.g. Şahin">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="gender">Gender</label>
+                    <select name="gender" id="form_teacher_gender" class="form-control">
+                        <option value="">--</option>
+                        <option value="M">M</option>
+                        <option value="F">F</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="birth_date">Birth Date</label>
+                    <input type="date" name="birth_date" id="form_teacher_birth" class="form-control">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="phone">Phone</label>
+                    <input type="text" name="phone" id="form_teacher_phone" class="form-control" placeholder="+994 51 000 00 00">
+                </div>
+                {% if majors is defined and majors %}
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="major">Major</label>
+                    <select name="major_id" id="form_teacher_major" class="form-control">
+                        <option value="">-- Select Major --</option>
+                        {% for m in majors %}
+                        <option value="{{ m.id }}">{{ m.code }} &mdash; {{ m.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="faculty">Faculty</label>
+                    <select name="faculty_id" id="form_teacher_faculty" class="form-control">
+                        <option value="">-- Select Faculty --</option>
+                        {% for f in faculties %}
+                        <option value="{{ f.id }}">{{ f.code }} &mdash; {{ f.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="department">Department</label>
+                    <input type="text" name="department" id="form_teacher_dept" class="form-control" value="Kompüter Elmləri">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Max Weekly Hours</label>
+                    <input type="number" name="max_hours" id="form_teacher_hours" class="form-control" value="18" min="1" max="40">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="specialty_label">Specialty</label>
+                    <input type="text" name="specialty" id="form_teacher_specialty" class="form-control" placeholder="Riyaziyyat">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="academic_title_label">Elmi ad</label>
+                    <select name="academic_title" id="form_teacher_title" class="form-control">
+                        {% for title in ['Adi müəllim', 'Baş müəllim', 'Dosent', 'Professor'] %}
+                        <option value="{{ title }}">{{ title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="employment_type_label">İş rejimi</label>
+                    <select name="employment_type" id="form_teacher_employment" class="form-control">
+                        <option value="full_time" data-i18n="employment_full_time">Tamştat</option>
+                        <option value="part_time" data-i18n="employment_part_time">Yarımştat</option>
+                    </select>
+                </div>
+            </div>
+            {% if all_courses is defined and all_courses %}
+            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+                <input type="hidden" name="competency_submitted" value="1">
+                <label class="form-label" style="margin-bottom: 8px; display: block;">
+                    <i class="fa-solid fa-certificate text-primary"></i>
+                    <span data-i18n="qualified_courses_badge">Qualified Course Competencies (BR3 — Teacher can only be scheduled for checked courses)</span>
+                </label>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px;">
+                    {% for c in all_courses %}
+                    <label style="display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 12.5px;">
+                        <input type="checkbox" name="competency_course_ids" class="teacher-competency-cb" value="{{ c.id }}">
+                        <span><strong>{{ c.code }}</strong> &mdash; {{ c.name }} <span class="badge badge-info" style="font-size: 10px;">{{ c.faculty.code if c.faculty else "—" }}</span></span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px;">
+                <button type="button" class="btn btn-outline" id="btn-cancel-teacher-edit" style="display: none;" onclick="resetTeacherForm()">
+                    <span data-i18n="cancel">Cancel</span>
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="save_teacher_btn">Save Teacher</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="panel">
     <div class="panel-header">
         <h3 class="panel-title"><i class="fa-solid fa-chalkboard-teacher text-primary"></i> <span data-i18n="faculty_members">Faculty Members</span></h3>
+        <span class="badge badge-primary">{{ teacher_rows|length }} <span data-i18n="teachers">Teachers</span></span>
     </div>
     <div class="panel-body">
+        <div class="admin-filter-bar">
+            <div class="form-group">
+                <label class="form-label" data-i18n="name">Name</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="teachers" data-admin-filter-field="name" type="search" placeholder="Filter by teacher name" data-i18n-placeholder="filter_by_teacher_name">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-i18n="faculty">Faculty</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="teachers" data-admin-filter-field="faculty" type="search" placeholder="Filter by faculty" data-i18n-placeholder="filter_by_faculty">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-i18n="department">Department</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="teachers" data-admin-filter-field="department" type="search" placeholder="Filter by department" data-i18n-placeholder="filter_by_department">
+            </div>
+        </div>
+
         <div class="table-responsive">
-            <table class="table">
+            <table class="table admin-table">
                 <thead>
                     <tr>
                         <th data-i18n="avatar">Avatar</th>
                         <th data-i18n="name">Name</th>
                         <th data-i18n="email">Email</th>
+                        <th data-i18n="faculty">Faculty</th>
                         <th data-i18n="department">Department</th>
+                        <th>Max Hours</th>
+                        <th data-i18n="academic_title_label">Elmi ad</th>
+                        <th data-i18n="employment_type_label">İş rejimi</th>
                         <th data-i18n="assigned_courses">Assigned Courses</th>
-                        <th data-i18n="actions">Actions</th>
+                        <th style="text-align: right;" data-i18n="actions">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for t in teachers %}
-                    <tr>
-                        <td>
-                            <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--primary-dark); color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;">
-                                {{ t.avatar_initials }}
-                            </div>
-                        </td>
+                    {% for row in teacher_rows %}
+                    {% set t = row.teacher %}
+                    <tr class="admin-data-row admin-click-row"
+                        data-filter-scope="teachers"
+                        data-name="{{ t.full_name|lower }}"
+                        data-faculty="{{ ((t.faculty.code ~ ' ' ~ t.faculty.name) if t.faculty else '')|lower }}"
+                        data-department="{{ (t.department or '')|lower }}"
+                        data-detail-target="teacher-detail-{{ t.id }}">
+                        <td><div class="admin-avatar admin-avatar-dark">{{ t.avatar_initials }}</div></td>
                         <td><strong>{{ t.full_name }}</strong></td>
                         <td class="text-muted">{{ t.email }}</td>
-                        <td data-i18n-dynamic="true">{{ t.department or 'N/A' }}</td>
                         <td>
-                            {% set count = namespace(value=0) %}
-                            {% for c in courses %}
-                                {% if c.teacher_id == t.id %}
-                                    {% set count.value = count.value + 1 %}
-                                {% endif %}
-                            {% endfor %}
-                            <span class="badge badge-info">{{ count.value }} Courses</span>
+                            {% if t.faculty %}
+                            <span class="badge badge-primary" title="{{ t.faculty.name }}">{{ t.faculty.code }}</span>
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
                         </td>
+                        <td data-i18n-dynamic="true">{{ t.department or 'N/A' }}</td>
+                        <td><span class="badge badge-primary">{{ t.max_hours or 18 }}h</span></td>
+                        <td>{{ t.academic_title or '—' }}</td>
+                        <td>{% if t.employment_type == 'full_time' %}<span data-i18n="employment_full_time">Tamştat</span>{% elif t.employment_type == 'part_time' %}<span data-i18n="employment_part_time">Yarımştat</span>{% else %}—{% endif %}</td>
                         <td>
-                            <button class="btn btn-sm btn-outline"><i class="fa-solid fa-pen"></i></button>
-                            <button class="btn btn-sm btn-outline" style="color: var(--danger); border-color: var(--danger);"><i class="fa-solid fa-trash"></i></button>
+                            <span class="badge badge-info">{{ row.courses|length }} Assigned</span>
+                            {% if row.competent_courses is defined %}
+                            <span class="badge badge-success" style="margin-left: 4px;" title="Qualified competencies (BR3)">{{ row.competent_courses|length }} Qualified</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right;" onclick="event.stopPropagation();">
+                            <div style="display: inline-flex; gap: 6px;">
+                                <a href="{{ url_for('teacher_availability', teacher_id=t.id) }}" class="btn btn-outline btn-sm" title="Edit teacher availability">
+                                    <i class="fa-solid fa-user-clock"></i>
+                                </a>
+                                <button type="button" class="btn btn-outline btn-sm"
+                                        onclick="editTeacherRow('{{ t.id }}', '{{ t.full_name|replace("'", "\\'") }}', '{{ t.email }}', '{{ t.faculty_id or '' }}', '{{ (t.department or '')|replace("'", "\\'") }}', '{{ t.max_hours or 18 }}', {{ (row.competent_course_ids or [])|tojson }}, '{{ t.code or '' }}', '{{ (t.father_name or '')|replace("'", "\\'") }}', '{{ t.gender or '' }}', '{{ t.birth_date or '' }}', '{{ (t.phone or '')|replace("'", "\\'") }}', '{{ t.major_id or '' }}', '{{ t.academic_title or 'Adi müəllim' }}', '{{ t.employment_type or 'full_time' }}', {{ (t.specialty or '')|tojson|forceescape }})">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <form action="{{ url_for('admin_reset_user_password') }}" method="POST" style="display: inline;">
+                                    <input type="hidden" name="user_id" value="{{ t.id }}">
+                                    <input type="hidden" name="next" value="{{ url_for('admin_teachers') }}">
+                                    <button type="submit" class="btn btn-outline btn-sm" title="Reset password to {{ default_password or '123456789' }}">
+                                        <i class="fa-solid fa-rotate-left"></i> Reset PW
+                                    </button>
+                                </form>
+                                <form action="{{ url_for('delete_admin_teacher', teacher_id=t.id) }}" method="POST" style="display: inline;">
+                                    <button type="submit" class="btn btn-outline btn-danger-outline btn-sm" title="Delete Teacher">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="admin-detail-row" id="teacher-detail-{{ t.id }}" hidden>
+                        <td colspan="10">
+                            <div class="admin-detail-card">
+                                <div class="admin-detail-grid">
+                                    <div>
+                                        <span class="admin-detail-label">Full Name (1NF: {{ t.first_name }} / {{ t.last_name }})</span>
+                                        <strong>{{ t.full_name }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label">Faculty</span>
+                                        <strong>{{ (t.faculty.code ~ ' - ' ~ t.faculty.name) if t.faculty else 'Unassigned' }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label">Department</span>
+                                        <strong>{{ t.department or 'N/A' }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label">Assigned / Qualified Subjects</span>
+                                        <strong>{{ row.courses|length }} / {{ row.competent_courses|length if row.competent_courses is defined else 0 }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label">Code / Father's Name</span>
+                                        <strong>{{ t.code or '—' }} / {{ t.father_name or '—' }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label">Gender / Birth Date / Phone</span>
+                                        <strong>{{ t.gender or '—' }} &bull; {{ t.birth_date or '—' }} &bull; {{ t.phone or '—' }}</strong>
+                                    </div>
+                                </div>
+                                <div class="admin-detail-section">
+                                    <h4>Qualified Course Competencies (BR3)</h4>
+                                    {% if row.competent_courses is defined and row.competent_courses %}
+                                    <div class="admin-chip-list">
+                                        {% for course in row.competent_courses %}
+                                        <span class="admin-chip">{{ course.code }} - {{ course.name }} ({{ course.credits }} cr)</span>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    <p class="text-muted">No qualified competencies configured.</p>
+                                    {% endif %}
+                                </div>
+                                <div class="admin-detail-section">
+                                    <h4>Subjects</h4>
+                                    {% if row.courses %}
+                                    <div class="admin-chip-list">
+                                        {% for course in row.courses %}
+                                        <span class="admin-chip">{{ course.code }} - {{ course.name }} ({{ course.credits }} cr)</span>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    <p class="text-muted">No assigned subjects found.</p>
+                                    {% endif %}
+                                </div>
+                                <div class="admin-detail-section">
+                                    <h4>Teaching Schedule</h4>
+                                    {% if row.schedule %}
+                                    <div class="admin-mini-list">
+                                        {% for item in row.schedule %}
+                                        <div>
+                                            <strong>{{ item.entry.day }} {{ item.entry.time_start }} - {{ item.entry.time_end }}</strong>
+                                            <span>{{ item.course.code if item.course else 'Course' }} / {{ item.group.name if item.group else 'Group' }}{% if item.entry.subgroup_label %} ({{ item.entry.subgroup_label }}){% endif %} / {{ item.room.name if item.room else 'Room' }}</span>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    <p class="text-muted">No scheduled classes found.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
                         </td>
                     </tr>
                     {% endfor %}
@@ -51,4 +330,51 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function editTeacherRow(id, name, email, facultyId, dept, maxHours, competentCourseIds, code, father, gender, birthDate, phone, majorId, academicTitle, employmentType, specialty) {
+    document.getElementById('form_teacher_specialty').value = specialty || '';
+    document.getElementById('form_teacher_title').value = academicTitle || 'Adi müəllim';
+    document.getElementById('form_teacher_employment').value = employmentType || 'full_time';
+    document.getElementById('form_teacher_id').value = id;
+    document.getElementById('form_teacher_name').value = name;
+    document.getElementById('form_teacher_email').value = email;
+    document.getElementById('form_teacher_faculty').value = facultyId || '';
+    document.getElementById('form_teacher_dept').value = dept;
+    document.getElementById('form_teacher_hours').value = maxHours;
+    if (document.getElementById('form_teacher_code')) document.getElementById('form_teacher_code').value = code || '';
+    if (document.getElementById('form_teacher_father')) document.getElementById('form_teacher_father').value = father || '';
+    if (document.getElementById('form_teacher_gender')) document.getElementById('form_teacher_gender').value = gender || '';
+    if (document.getElementById('form_teacher_birth')) document.getElementById('form_teacher_birth').value = birthDate || '';
+    if (document.getElementById('form_teacher_phone')) document.getElementById('form_teacher_phone').value = phone || '';
+    if (document.getElementById('form_teacher_major')) document.getElementById('form_teacher_major').value = majorId || '';
+    const compSet = new Set((competentCourseIds || []).map(x => String(x)));
+    document.querySelectorAll('.teacher-competency-cb').forEach(cb => {
+        cb.checked = compSet.has(String(cb.value));
+    });
+    document.getElementById('btn-cancel-teacher-edit').style.display = 'inline-flex';
+    document.getElementById('teacher-form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function resetTeacherForm() {
+    document.getElementById('form_teacher_specialty').value = '';
+    document.getElementById('form_teacher_title').value = 'Adi müəllim';
+    document.getElementById('form_teacher_employment').value = 'full_time';
+    document.getElementById('form_teacher_id').value = '';
+    document.getElementById('form_teacher_name').value = '';
+    document.getElementById('form_teacher_email').value = '';
+    document.getElementById('form_teacher_faculty').value = '';
+    document.getElementById('form_teacher_dept').value = 'Kompüter elmləri';
+    document.getElementById('form_teacher_hours').value = '18';
+    if (document.getElementById('form_teacher_code')) document.getElementById('form_teacher_code').value = '';
+    if (document.getElementById('form_teacher_father')) document.getElementById('form_teacher_father').value = '';
+    if (document.getElementById('form_teacher_gender')) document.getElementById('form_teacher_gender').value = '';
+    if (document.getElementById('form_teacher_birth')) document.getElementById('form_teacher_birth').value = '';
+    if (document.getElementById('form_teacher_phone')) document.getElementById('form_teacher_phone').value = '';
+    if (document.getElementById('form_teacher_major')) document.getElementById('form_teacher_major').value = '';
+    document.querySelectorAll('.teacher-competency-cb').forEach(cb => { cb.checked = false; });
+    document.getElementById('btn-cancel-teacher-edit').style.display = 'none';
+}
+</script>
 {% endblock %}

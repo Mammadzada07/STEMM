@@ -1,0 +1,411 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Exam Schedule - Admin{% endblock %}
+{% block page_title %}<span data-i18n="smart_exam_title">Smart Exam Schedule</span>{% endblock %}
+
+{% block content %}
+<div class="excel-builder-header">
+    <div>
+        <h2 class="excel-builder-title">
+            <i class="fa-solid fa-file-signature text-primary"></i>
+            <span data-i18n="smart_exam_title">Smart Exam Schedule</span>
+            <span class="badge {{ 'badge-success' if is_exam_published else 'badge-warning' }}" style="margin-left: 8px; font-size: 12px;">
+                <span data-i18n="{{ 'published' if is_exam_published else 'draft' }}">{{ 'Published' if is_exam_published else 'Draft' }}</span>
+            </span>
+        </h2>
+        <p class="excel-builder-subtitle" data-i18n="smart_exam_subtitle">
+            Combine manual date/time pinning with intelligent constraint-based auto-generation for conflict-free university exams.
+        </p>
+    </div>
+    <div class="excel-builder-header-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="{{ url_for('export_exams_excel') }}" class="btn btn-outline">
+            <i class="fa-solid fa-file-excel"></i> <span data-i18n="export_excel">Export Excel</span>
+        </a>
+        <form action="{{ url_for('publish_exams') }}" method="POST" style="margin: 0;">
+            <input type="hidden" name="publish" value="{{ 'false' if is_exam_published else 'true' }}">
+            <button type="submit" class="btn {{ 'btn-outline' if is_exam_published else 'btn-primary' }}">
+                <i class="fa-solid {{ 'fa-eye-slash' if is_exam_published else 'fa-paper-plane' }}"></i>
+                <span data-i18n="{{ 'unpublish_exams' if is_exam_published else 'publish_to_portals' }}">
+                    {{ 'Unpublish Exams' if is_exam_published else 'Publish to Portals' }}
+                </span>
+            </button>
+        </form>
+        {% if exams %}
+        <form action="{{ url_for('clear_exams') }}" method="POST" style="margin: 0;" onsubmit="return confirm('Clear all scheduled exams?');">
+            <input type="hidden" name="scope" value="all">
+            <button type="submit" class="btn btn-outline btn-danger-outline">
+                <i class="fa-solid fa-trash"></i> <span data-i18n="clear_all">Clear All</span>
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="grid-cards" style="margin-bottom: 20px;">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-file-signature"></i></div>
+        <div class="stat-details">
+            <h3 data-i18n="total_scheduled_exams">Total Scheduled Exams</h3>
+            <p>{{ exams|length }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-pen-to-square"></i></div>
+        <div class="stat-details">
+            <h3 data-i18n="manual_mode_entries">Manual Mode Entries</h3>
+            <p>{{ manual_count }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+        <div class="stat-details">
+            <h3 data-i18n="smart_auto_generated">Smart Auto-Generated</h3>
+            <p>{{ smart_count }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-calendar-days"></i></div>
+        <div class="stat-details">
+            <h3 data-i18n="active_exam_days">Active Exam Days</h3>
+            <p>{{ exam_dates|length }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Control Center: Smart Mode & Manual Mode -->
+<div class="panel" style="margin-bottom: 20px;">
+    <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
+        <h3 class="panel-title">
+            <i class="fa-solid fa-sliders text-primary"></i>
+            <span data-i18n="exam_control_center">Exam Schedule Control Center</span>
+        </h3>
+        <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="tab-smart-btn" onclick="switchExamTab('smart')">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="smart_mode_tab">Smart Mode (Auto-Generate)</span>
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="tab-manual-btn" onclick="switchExamTab('manual')">
+                <i class="fa-solid fa-pen"></i> <span data-i18n="manual_mode_tab">Manual Mode (Add / Adjust Exam)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Smart Mode Panel -->
+    <div class="panel-body" id="exam-smart-pane">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+            <div>
+                <h4 style="margin: 0 0 4px;" data-i18n="smart_generator_heading">Intelligent Constraint-Based Exam Generator</h4>
+                <p class="text-muted" style="margin: 0; font-size: 13px;" data-i18n="smart_generator_desc">
+                    Automatically assigns dates, times, rooms, and invigilators with zero group/room/teacher clashes and optimal rest days between exams.
+                </p>
+            </div>
+            {% if smart_count > 0 %}
+            <form action="{{ url_for('clear_exams') }}" method="POST" style="margin: 0;">
+                <input type="hidden" name="scope" value="smart">
+                <button type="submit" class="btn btn-outline btn-sm">
+                    <i class="fa-solid fa-broom"></i> <span data-i18n="clear_smart_only">Clear Smart Only (Keep Manual)</span>
+                </button>
+            </form>
+            {% endif %}
+        </div>
+
+        <form action="{{ url_for('generate_smart_exams') }}" method="POST">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;">
+                <div class="form-group">
+                    <label class="form-label" data-i18n="exam_start_date">Exam Period Start Date</label>
+                    <input type="date" name="start_date" class="form-control" value="{{ default_start }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="exam_end_date">Exam Period End Date</label>
+                    <input type="date" name="end_date" class="form-control" value="{{ default_end }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="exam_type">Exam Type</label>
+                    <select name="exam_type" class="form-control">
+                        <option value="Final">Final</option>
+                        <option value="Midterm">Midterm</option>
+                        <option value="Quiz">Quiz</option>
+                        <option value="Practical">Practical</option>
+                        <option value="Makeup">Makeup</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="exam_duration">Exam Duration</label>
+                    <select name="duration_minutes" class="form-control">
+                        <option value="90">90 Minutes (1.5h)</option>
+                        <option value="120" selected>120 Minutes (2h)</option>
+                        <option value="150">150 Minutes (2.5h)</option>
+                        <option value="180">180 Minutes (3h)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="min_days_gap">Min Days Gap (Per Group)</label>
+                    <select name="min_days_gap" class="form-control">
+                        <option value="0">0 Days (Same/Consecutive days allowed)</option>
+                        <option value="1" selected>1 Day Rest Between Group Exams</option>
+                        <option value="2">2 Days Rest Between Group Exams</option>
+                        <option value="3">3 Days Rest Between Group Exams</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="max_exams_per_day">Max Exams / Day (Per Group)</label>
+                    <select name="max_per_day" class="form-control">
+                        <option value="1" selected>Max 1 Exam per Day per Group</option>
+                        <option value="2">Max 2 Exams per Day per Group</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin: 12px 0 16px;">
+                <span style="font-size: 13px; font-weight: 600;" data-i18n="daily_exam_slots">Daily Exam Slots:</span>
+                {% for sl in ['09:00', '12:00', '15:00'] %}
+                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer;">
+                    <input type="checkbox" name="slot_starts" value="{{ sl }}" checked> {{ sl }}
+                </label>
+                {% endfor %}
+                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer;">
+                    <input type="checkbox" name="keep_manual" value="true" checked>
+                    <span data-i18n="preserve_manual_exams">Preserve Manual Exams (Hybrid Mode)</span>
+                </label>
+                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer;">
+                    <input type="checkbox" name="include_saturday" value="true">
+                    <span data-i18n="include_saturdays">Include Saturdays</span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span data-i18n="auto_generate_exams_btn">Auto-Generate Smart Exam Schedule</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Manual Mode Panel -->
+    <div class="panel-body" id="exam-manual-pane" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <div>
+                <h4 style="margin: 0 0 4px;" data-i18n="manual_exam_heading">Manual Exam Input &amp; Adjustment</h4>
+                <p class="text-muted" style="margin: 0; font-size: 13px;" data-i18n="manual_exam_desc">
+                    Pin a specific exam date, time, room, and invigilator—or click "Adjust" on any scheduled exam below to modify it.
+                </p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetManualExamForm()">
+                <i class="fa-solid fa-plus"></i> <span data-i18n="new_manual_entry">New Manual Entry</span>
+            </button>
+        </div>
+
+        <form action="{{ url_for('save_manual_exam') }}" method="POST" id="manual-exam-form">
+            <input type="hidden" name="exam_id" id="manual_exam_id" value="0">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                <div class="form-group">
+                    <label class="form-label" data-i18n="course">Course</label>
+                    <select name="course_id" id="manual_course_id" class="form-control" required>
+                        <option value="" data-i18n="custom_select_course">-- Select Course --</option>
+                        {% for c in courses %}
+                        <option value="{{ c.id }}">{{ c.code }} — {{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="student_group">Student Group</label>
+                    <select name="group_id" id="manual_group_id" class="form-control" required>
+                        <option value="">-- Select Group --</option>
+                        {% for g in groups %}
+                        <option value="{{ g.id }}">{{ g.name }} ({{ g.size }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="exam_room">Exam Room</label>
+                    <select name="room_id" id="manual_room_id" class="form-control" required>
+                        <option value="" data-i18n="select_room">-- Select Room --</option>
+                        {% for r in rooms %}
+                        <option value="{{ r.id }}">{{ r.name }} (Cap: {{ r.capacity }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="invigilator_teacher">Invigilator / Teacher</label>
+                    <select name="teacher_id" id="manual_teacher_id" class="form-control" required>
+                        <option value="" data-i18n="select_teacher">-- Select Teacher --</option>
+                        {% for t in teachers %}
+                        <option value="{{ t.id }}">{{ t.full_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="exam_date">Exam Date</label>
+                    <input type="date" name="exam_date" id="manual_exam_date" class="form-control" value="{{ default_start }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="start_time">Start Time</label>
+                    <input type="time" name="start_time" id="manual_start_time" class="form-control" value="09:00" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="end_time">End Time</label>
+                    <input type="time" name="end_time" id="manual_end_time" class="form-control" value="11:00" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="exam_type">Exam Type</label>
+                    <select name="exam_type" id="manual_exam_type" class="form-control">
+                        <option value="Final">Final</option>
+                        <option value="Midterm">Midterm</option>
+                        <option value="Quiz">Quiz</option>
+                        <option value="Practical">Practical</option>
+                        <option value="Makeup">Makeup</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group" style="margin-top: 8px;">
+                <label class="form-label" data-i18n="notes_instructions">Notes / Instructions</label>
+                <input type="text" name="notes" id="manual_notes" class="form-control" data-i18n-placeholder="notes_placeholder" placeholder="Optional instructions (e.g. Bring student ID)">
+            </div>
+            <div style="margin: 10px 0 14px;">
+                <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+                    <input type="checkbox" name="force_save" value="true">
+                    <span data-i18n="force_save_override">Force Save / Override Conflict Check</span>
+                </label>
+            </div>
+            <button type="submit" class="btn btn-primary" id="manual-exam-submit-btn">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span data-i18n="save_manual_exam">Save Manual Exam</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Exam Schedule Table -->
+<div class="panel">
+    <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
+        <h3 class="panel-title">
+            <i class="fa-solid fa-table text-primary"></i>
+            <span data-i18n="scheduled_exams">Scheduled Exams</span>
+        </h3>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <input type="text" id="exam-search-input" class="form-control" style="max-width: 240px;"
+                   data-i18n-placeholder="exam_search_placeholder" placeholder="Filter by code, course, teacher..." oninput="filterAdminExams()">
+            <select id="exam-mode-filter" class="form-control" style="max-width: 180px;" onchange="filterAdminExams()">
+                <option value="" data-i18n="all_modes_hybrid">All Modes (Hybrid)</option>
+                <option value="manual" data-i18n="manual_mode_only">Manual Mode Only</option>
+                <option value="smart" data-i18n="smart_mode_only">Smart Auto-Generated Only</option>
+            </select>
+        </div>
+    </div>
+    <div class="panel-body">
+        {% if exams %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th data-i18n="date_and_day">Date &amp; Day</th>
+                        <th data-i18n="time">Time</th>
+                        <th data-i18n="course">Course</th>
+                        <th data-i18n="group">Group</th>
+                        <th data-i18n="room">Room</th>
+                        <th data-i18n="invigilator_teacher">Invigilator</th>
+                        <th data-i18n="mode">Mode</th>
+                        <th style="text-align: right;" data-i18n="actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-exams-tbody">
+                    {% for ex in exams %}
+                    <tr class="admin-exam-row"
+                        data-search="{{ (ex.course_code ~ ' ' ~ ex.course_name ~ ' ' ~ ex.group_name ~ ' ' ~ ex.teacher_name ~ ' ' ~ ex.room_name)|lower }}"
+                        data-mode="{{ ex.mode or 'smart' }}">
+                        <td style="white-space: nowrap;">
+                            <strong>{{ ex.exam_date }}</strong>
+                            <div class="text-muted" style="font-size: 11.5px;" data-i18n-dynamic="true">{{ ex.day }}</div>
+                        </td>
+                        <td style="white-space: nowrap;">{{ ex.start_time }} - {{ ex.end_time }}</td>
+                        <td>
+                            <span class="badge badge-primary">{{ ex.course_code }}</span>
+                            <strong data-i18n-dynamic="true">{{ ex.course_name }}</strong>
+                            <span class="badge badge-info">{{ ex.exam_type }}</span>
+                        </td>
+                        <td><span class="badge badge-info">{{ ex.group_name }}</span></td>
+                        <td>{{ ex.room_name }} <span class="text-muted" style="font-size: 11.5px;">({{ ex.room_capacity }})</span></td>
+                        <td>{{ ex.teacher_name }}</td>
+                        <td>
+                            {% if ex.mode == 'manual' %}
+                            <span class="badge badge-warning" data-i18n="manual_badge">Manual</span>
+                            {% else %}
+                            <span class="badge badge-success" data-i18n="smart_badge">Smart</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right; white-space: nowrap;">
+                            <button type="button" class="btn btn-outline btn-sm"
+                                    onclick="editExamRow('{{ ex.id }}', '{{ ex.course_id }}', '{{ ex.group_id }}', '{{ ex.room_id }}', '{{ ex.teacher_id }}', '{{ ex.exam_date }}', '{{ ex.start_time }}', '{{ ex.end_time }}', '{{ ex.exam_type }}', '{{ (ex.notes or '')|replace("'", "\\'") }}')">
+                                <i class="fa-solid fa-pen"></i> <span data-i18n="adjust">Adjust</span>
+                            </button>
+                            <form action="{{ url_for('delete_exam', exam_id=ex.id) }}" method="POST" style="display: inline;">
+                                <button type="submit" class="btn btn-outline btn-danger-outline btn-sm" title="Delete">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 36px; color: var(--text-muted);">
+            <i class="fa-regular fa-calendar-xmark" style="font-size: 40px; margin-bottom: 12px; display: block;"></i>
+            <h4 data-i18n="no_exams_scheduled">No Exams Scheduled Yet</h4>
+            <p style="max-width: 520px; margin: 8px auto 0; font-size: 13px;" data-i18n="no_exams_scheduled_hint">
+                Use Smart Mode above to automatically generate a conflict-free exam schedule, or switch to Manual Mode to add individual exams.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function switchExamTab(mode) {
+    const smartPane = document.getElementById('exam-smart-pane');
+    const manualPane = document.getElementById('exam-manual-pane');
+    const smartBtn = document.getElementById('tab-smart-btn');
+    const manualBtn = document.getElementById('tab-manual-btn');
+    if (mode === 'manual') {
+        smartPane.style.display = 'none';
+        manualPane.style.display = 'block';
+        smartBtn.className = 'btn btn-outline btn-sm';
+        manualBtn.className = 'btn btn-primary btn-sm';
+    } else {
+        smartPane.style.display = 'block';
+        manualPane.style.display = 'none';
+        smartBtn.className = 'btn btn-primary btn-sm';
+        manualBtn.className = 'btn btn-outline btn-sm';
+    }
+}
+function editExamRow(id, courseId, groupId, roomId, teacherId, examDate, startTime, endTime, examType, notes) {
+    switchExamTab('manual');
+    document.getElementById('manual_exam_id').value = id;
+    document.getElementById('manual_course_id').value = courseId;
+    document.getElementById('manual_group_id').value = groupId;
+    document.getElementById('manual_room_id').value = roomId;
+    document.getElementById('manual_teacher_id').value = teacherId;
+    document.getElementById('manual_exam_date').value = examDate;
+    document.getElementById('manual_start_time').value = startTime;
+    document.getElementById('manual_end_time').value = endTime;
+    document.getElementById('manual_exam_type').value = examType;
+    document.getElementById('manual_notes').value = notes;
+    document.getElementById('exam-manual-pane').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function resetManualExamForm() {
+    document.getElementById('manual_exam_id').value = '0';
+    document.getElementById('manual-exam-form').reset();
+}
+function filterAdminExams() {
+    const q = (document.getElementById('exam-search-input')?.value || '').trim().toLowerCase();
+    const mode = document.getElementById('exam-mode-filter')?.value || '';
+    document.querySelectorAll('.admin-exam-row').forEach(row => {
+        const okQ = !q || (row.dataset.search || '').includes(q);
+        const okM = !mode || row.dataset.mode === mode;
+        row.hidden = !(okQ && okM);
+    });
+}
+</script>
+{% endblock %}

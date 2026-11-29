@@ -1,5 +1,33 @@
+# Virtual Environments
 venv/
+.venv/
+env/
+
+# Python Bytecode & Cache
 __pycache__/
-*.pyc
-.env
+*.py[cod]
+*$py.class
+
+# Instance & Databases
 instance/
+!instance/uploads/
+instance/uploads/*
+!instance/uploads/.gitkeep
+*.db
+*.sqlite*
+
+# Uploaded Runtime Files
+uploads/*.xls*
+uploads/*.csv
+!uploads/.gitkeep
+
+# Environment & Logs
+.env
+*.log
+
+# OS & IDE Junk
+*.lnk
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

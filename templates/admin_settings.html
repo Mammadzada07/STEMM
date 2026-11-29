@@ -1,52 +1,397 @@
 {% extends "base.html" %}
 {% block title %}Settings - Smart Timetable System{% endblock %}
-{% block page_title %}System Settings{% endblock %}
+{% block page_title %}<span data-i18n="nav_settings">System Settings</span>{% endblock %}
 
 {% block content %}
 <div class="builder-layout">
     <div style="flex: 1;">
+        <!-- University Settings -->
         <div class="panel">
             <div class="panel-header">
                 <h3 class="panel-title"><i class="fa-solid fa-building-columns text-primary"></i> <span data-i18n="sys_settings">University Settings</span></h3>
             </div>
             <div class="panel-body">
-                <div class="form-group">
-                    <label class="form-label text-muted" data-i18n="uni_name">University Name</label>
-                    <input type="text" class="form-control" value="{{ university.name if university else '' }}">
+                <form action="{{ url_for('update_uni_settings') }}" method="POST">
+                    <div class="form-group">
+                        <label class="form-label text-muted" data-i18n="uni_name">University Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ university.name if university else '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-muted" data-i18n="domain">Domain</label>
+                        <input type="text" name="domain" class="form-control" value="{{ university.domain if university else '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-muted" data-i18n="address">Address</label>
+                        <input type="text" name="address" class="form-control" value="{{ university.address if university else '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-muted" data-i18n="founded">Founded Year</label>
+                        <input type="number" name="founded" class="form-control" value="{{ university.founded if university else '' }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="margin-top: 16px;">
+                        <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="save_changes">Save Changes</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Portal Publication Controls (Timetable & Exam Schedule) -->
+        <div class="panel" id="publication-controls-panel">
+            <div class="panel-header">
+                <h3 class="panel-title"><i class="fa-solid fa-bullhorn text-primary"></i> <span data-i18n="publication_controls_heading">Portal Publication Controls</span></h3>
+            </div>
+            <div class="panel-body" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+                <div style="border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                    <div>
+                        <div style="font-weight: 600; font-size: 14px;" data-i18n="class_timetable_status">Class Timetable</div>
+                        <span class="badge {{ 'badge-success' if is_timetable_published else 'badge-warning' }}" style="margin-top: 4px;">
+                            {{ 'Published' if is_timetable_published else 'Draft / Hidden' }}
+                        </span>
+                    </div>
+                    <form action="{{ url_for('update_publish_settings') }}" method="POST" style="margin: 0;">
+                        <input type="hidden" name="target" value="timetable">
+                        <input type="hidden" name="next" value="{{ url_for('admin_settings') }}">
+                        <button type="submit" class="btn btn-sm {{ 'btn-outline' if is_timetable_published else 'btn-primary' }}">
+                            <i class="fa-solid {{ 'fa-eye-slash' if is_timetable_published else 'fa-paper-plane' }}"></i>
+                            <span data-i18n="{{ 'unpublish_btn' if is_timetable_published else 'publish_btn' }}">{{ 'Unpublish' if is_timetable_published else 'Publish' }}</span>
+                        </button>
+                    </form>
                 </div>
-                <div class="form-group">
-                    <label class="form-label text-muted" data-i18n="domain">Domain</label>
-                    <input type="text" class="form-control" value="{{ university.domain if university else '' }}">
+                <div style="border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                    <div>
+                        <div style="font-weight: 600; font-size: 14px;" data-i18n="exam_schedule_status">Exam Schedule</div>
+                        <span class="badge {{ 'badge-success' if is_exam_published else 'badge-warning' }}" style="margin-top: 4px;">
+                            {{ 'Published' if is_exam_published else 'Draft / Hidden' }}
+                        </span>
+                    </div>
+                    <form action="{{ url_for('update_publish_settings') }}" method="POST" style="margin: 0;">
+                        <input type="hidden" name="target" value="exam">
+                        <input type="hidden" name="next" value="{{ url_for('admin_settings') }}">
+                        <button type="submit" class="btn btn-sm {{ 'btn-outline' if is_exam_published else 'btn-primary' }}">
+                            <i class="fa-solid {{ 'fa-eye-slash' if is_exam_published else 'fa-paper-plane' }}"></i>
+                            <span data-i18n="{{ 'unpublish_btn' if is_exam_published else 'publish_btn' }}">{{ 'Unpublish' if is_exam_published else 'Publish' }}</span>
+                        </button>
+                    </form>
                 </div>
-                <div class="form-group">
-                    <label class="form-label text-muted" data-i18n="address">Address</label>
-                    <input type="text" class="form-control" value="{{ university.address if university else '' }}">
+            </div>
+        </div>
+
+        <!-- Teacher Availability Submission Deadline -->
+        <div class="panel" id="availability-deadline-panel">
+            <div class="panel-header">
+                <h3 class="panel-title"><i class="fa-solid fa-user-clock text-primary"></i> <span data-i18n="availability_deadline_heading">Teacher Availability Submission Deadline</span></h3>
+                {% if availability_deadline %}
+                    {% if is_deadline_expired %}
+                        <span class="badge badge-danger" data-i18n="deadline_expired_badge">Expired / Locked</span>
+                    {% else %}
+                        <span class="badge badge-success" data-i18n="deadline_active_badge">Open</span>
+                    {% endif %}
+                {% else %}
+                    <span class="badge badge-info" data-i18n="no_deadline_set">No Deadline Set (Open)</span>
+                {% endif %}
+            </div>
+            <div class="panel-body">
+                <p class="text-muted" style="margin-bottom: 16px; font-size: 13px;" data-i18n="availability_deadline_desc">
+                    Set a date and time deadline for teachers to submit or edit their weekly availability windows. Once the deadline passes, teacher edits are automatically locked (Admins can override anytime).
+                </p>
+                <form action="{{ url_for('update_availability_deadline') }}" method="POST" style="display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap;">
+                    <input type="hidden" name="next" value="{{ url_for('admin_settings') }}">
+                    <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 240px;">
+                        <label class="form-label" data-i18n="availability_deadline_label">Submission Deadline (Date &amp; Time)</label>
+                        <input type="datetime-local" name="availability_deadline" class="form-control" value="{{ availability_deadline_input }}">
+                    </div>
+                    <button type="submit" name="action" value="save" class="btn btn-primary">
+                        <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="update_deadline_btn">Save Deadline</span>
+                    </button>
+                    {% if availability_deadline %}
+                    <button type="submit" name="action" value="clear" class="btn btn-outline">
+                        <i class="fa-solid fa-unlock"></i> <span data-i18n="clear_deadline_btn">Clear / Unlock</span>
+                    </button>
+                    {% endif %}
+                    <a href="{{ url_for('teacher_availability') }}" class="btn btn-outline">
+                        <i class="fa-solid fa-calendar-check"></i> <span data-i18n="view_teacher_availability">Manage Teacher Availability</span>
+                    </a>
+                </form>
+            </div>
+        </div>
+
+        <!-- 3NF Lesson Timeslots Management -->
+        <div class="panel" id="timeslots-panel">
+            <div class="panel-header">
+                <h3 class="panel-title"><i class="fa-solid fa-clock text-primary"></i> <span data-i18n="timeslots_heading">3NF Lesson Timeslots (TIMESLOT)</span></h3>
+                <span class="badge badge-primary">{{ timeslots|length if timeslots is defined and timeslots else 0 }} <span data-i18n="timeslots_label">Timeslots</span></span>
+            </div>
+            <div class="panel-body">
+                <form action="{{ url_for('admin_timeslots') }}" method="POST" id="admin-timeslot-form" style="display: grid; grid-template-columns: 1.5fr 1fr 1fr auto; gap: 12px; align-items: end; margin-bottom: 18px;">
+                    <input type="hidden" name="next" value="{{ url_for('admin_settings') }}">
+                    <input type="hidden" name="timeslot_id" id="form_timeslot_id" value="">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" data-i18n="slot_label">Slot Label *</label>
+                        <input type="text" name="slot_label" id="form_timeslot_label" class="form-control" placeholder="e.g. Slot 1 (09:00-10:30)" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" data-i18n="start_time">Start Time *</label>
+                        <input type="time" name="start_time" id="form_timeslot_start" class="form-control" value="09:00" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" data-i18n="end_time">End Time *</label>
+                        <input type="time" name="end_time" id="form_timeslot_end" class="form-control" value="10:30" required>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" class="btn btn-outline" id="btn-cancel-timeslot-edit" style="display: none;" onclick="resetTimeslotForm()">
+                            <span data-i18n="cancel">Cancel</span>
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="save_timeslot_btn">Save Timeslot</span>
+                        </button>
+                    </div>
+                </form>
+                {% if timeslots is defined and timeslots %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="slot_label">Slot Label</th>
+                                <th data-i18n="start_time">Start Time</th>
+                                <th data-i18n="end_time">End Time</th>
+                                <th style="text-align: right;" data-i18n="actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ts in timeslots %}
+                            <tr>
+                                <td><strong>{{ ts.slot_label }}</strong></td>
+                                <td><span class="badge badge-info">{{ ts.start_time }}</span></td>
+                                <td><span class="badge badge-info">{{ ts.end_time }}</span></td>
+                                <td style="text-align: right;">
+                                    <div style="display: inline-flex; gap: 6px;">
+                                        <button type="button" class="btn btn-outline btn-sm"
+                                                onclick="editTimeslotRow('{{ ts.timeslot_id }}', '{{ ts.slot_label|replace("'", "\\'") }}', '{{ ts.start_time }}', '{{ ts.end_time }}')">
+                                            <i class="fa-solid fa-pen"></i> <span data-i18n="edit_btn">Edit</span>
+                                        </button>
+                                        <form action="{{ url_for('delete_admin_timeslot', timeslot_id=ts.timeslot_id) }}" method="POST" style="display: inline;">
+                                            <input type="hidden" name="next" value="{{ url_for('admin_settings') }}">
+                                            <button type="submit" class="btn btn-outline btn-danger-outline btn-sm" title="Delete Timeslot">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
-                <div class="form-group">
-                    <label class="form-label text-muted" data-i18n="founded">Founded Year</label>
-                    <input type="text" class="form-control" value="{{ university.founded if university else '' }}">
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Academic Faculties Management -->
+        <div class="panel" id="faculties-panel">
+            <div class="panel-header">
+                <h3 class="panel-title"><i class="fa-solid fa-sitemap text-primary"></i> <span data-i18n="faculties_heading">Academic Faculties</span></h3>
+                <span class="badge badge-primary">{{ faculties|length if faculties else 0 }} <span data-i18n="faculties_label">Faculties</span></span>
+            </div>
+            <div class="panel-body">
+                <form action="{{ url_for('admin_faculties') }}" method="POST" id="admin-faculty-form" style="display: grid; grid-template-columns: 1fr 2fr auto; gap: 12px; align-items: end; margin-bottom: 18px;">
+                    <input type="hidden" name="next" value="{{ url_for('admin_settings') }}">
+                    <input type="hidden" name="faculty_id" id="form_faculty_id" value="">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" data-i18n="faculty_code">Faculty Code</label>
+                        <input type="text" name="code" id="form_faculty_code" class="form-control" placeholder="e.g. ENG" required maxlength="24">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" data-i18n="faculty_name">Faculty Name</label>
+                        <input type="text" name="name" id="form_faculty_name" class="form-control" placeholder="e.g. Faculty of Engineering" required maxlength="150">
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" class="btn btn-outline" id="btn-cancel-faculty-edit" style="display: none;" onclick="resetFacultyForm()">
+                            <span data-i18n="cancel">Cancel</span>
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="add_faculty_btn">Save Faculty</span>
+                        </button>
+                    </div>
+                </form>
+                {% if faculties %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="faculty_code">Code</th>
+                                <th data-i18n="faculty_name">Faculty Name</th>
+                                <th style="text-align: right;" data-i18n="actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for f in faculties %}
+                            <tr>
+                                <td><span class="badge badge-primary"><strong>{{ f.code }}</strong></span></td>
+                                <td><strong data-i18n-dynamic="true">{{ f.name }}</strong></td>
+                                <td style="text-align: right;">
+                                    <div style="display: inline-flex; gap: 6px;">
+                                        <button type="button" class="btn btn-outline btn-sm"
+                                                onclick="editFacultyRow('{{ f.id }}', '{{ f.code|replace("'", "\\'") }}', '{{ f.name|replace("'", "\\'") }}')">
+                                            <i class="fa-solid fa-pen"></i> <span data-i18n="edit_btn">Edit</span>
+                                        </button>
+                                        <form action="{{ url_for('delete_admin_faculty', faculty_id=f.id) }}" method="POST" style="display: inline;">
+                                            <input type="hidden" name="next" value="{{ url_for('admin_settings') }}">
+                                            <button type="submit" class="btn btn-outline btn-danger-outline btn-sm" title="Delete Faculty">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
-                <button class="btn btn-primary" style="margin-top: 16px;" data-i18n="save_changes">Save Changes</button>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Role & User Password Reset Management -->
+        <div class="panel">
+            <div class="panel-header">
+                <h3 class="panel-title"><i class="fa-solid fa-unlock-keyhole text-primary"></i> Role &amp; Account Password Reset</h3>
+                <span class="badge badge-primary">Default: {{ default_password or '123456789' }}</span>
+            </div>
+            <div class="panel-body">
+                <p class="text-muted" style="margin-bottom: 16px; font-size: 13px;">
+                    Reset predefined role accounts (Student, Teacher, Admin) or any individual user account back to the default password (<code>{{ default_password or '123456789' }}</code>) or a custom password.
+                </p>
+
+                <!-- Quick Bulk Role Password Reset -->
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--border);">
+                    <form action="{{ url_for('admin_reset_role_passwords') }}" method="POST" style="display: inline;">
+                        <input type="hidden" name="scope" value="predefined">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-rotate"></i> Reset Predefined Roles ({{ default_password or '123456789' }})
+                        </button>
+                    </form>
+                    <form action="{{ url_for('admin_reset_role_passwords') }}" method="POST" style="display: inline;">
+                        <input type="hidden" name="scope" value="student">
+                        <button type="submit" class="btn btn-outline btn-sm">
+                            <i class="fa-solid fa-user-graduate"></i> Reset All Students
+                        </button>
+                    </form>
+                    <form action="{{ url_for('admin_reset_role_passwords') }}" method="POST" style="display: inline;">
+                        <input type="hidden" name="scope" value="teacher">
+                        <button type="submit" class="btn btn-outline btn-sm">
+                            <i class="fa-solid fa-chalkboard-teacher"></i> Reset All Teachers
+                        </button>
+                    </form>
+                    <form action="{{ url_for('admin_reset_role_passwords') }}" method="POST" style="display: inline;">
+                        <input type="hidden" name="scope" value="all">
+                        <button type="submit" class="btn btn-outline btn-sm">
+                            <i class="fa-solid fa-users-gear"></i> Reset Every User to {{ default_password or '123456789' }}
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Individual User Password Reset -->
+                <form action="{{ url_for('admin_reset_user_password') }}" method="POST">
+                    <input type="hidden" name="next" value="{{ url_for('admin_settings') }}">
+                    <div style="display: grid; grid-template-columns: 2fr 1.5fr auto; gap: 12px; align-items: end;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Select User Account</label>
+                            <select name="user_id" class="form-control" required>
+                                {% for u in all_users %}
+                                <option value="{{ u.id }}">[{{ u.role|upper }}] {{ u.full_name }} ({{ u.email }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">New Password (leave blank for {{ default_password or '123456789' }})</label>
+                            <input type="text" name="new_password" class="form-control" placeholder="{{ default_password or '123456789' }}">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="height: 41px;">
+                            <i class="fa-solid fa-key"></i> Password Reset
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
-    <div style="width: 320px;">
+
+    <div style="width: 340px;">
         <div class="panel">
             <div class="panel-header">
                 <h3 class="panel-title"><i class="fa-solid fa-server text-primary"></i> <span data-i18n="sys_details">System Details</span></h3>
             </div>
             <div class="panel-body">
-                <p class="text-muted" style="margin-bottom: 12px;"><strong data-i18n="version">Version</strong>: v1.0.0-capstone</p>
-                <p class="text-muted" style="margin-bottom: 12px;"><strong data-i18n="database">Database</strong>: SQLite (Local)</p>
-                <p class="text-muted" style="margin-bottom: 12px;"><strong data-i18n="last_backup">Last Backup</strong>: <span data-i18n="today">Today</span></p>
+                <p class="text-muted" style="margin-bottom: 12px;"><strong data-i18n="version">Version</strong>: v2.0.0-production</p>
+                <p class="text-muted" style="margin-bottom: 12px;"><strong data-i18n="database">Database</strong>: {{ active_db_engine or 'SQLITE' }}</p>
+                <p class="text-muted" style="margin-bottom: 12px;"><strong>Default Password</strong>: <code>{{ default_password or '123456789' }}</code></p>
                 
                 <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;">
                 
-                <button class="btn btn-outline" style="width: 100%; color: var(--danger); border-color: var(--danger);">
-                    <i class="fa-solid fa-database"></i> <span data-i18n="reset_db">Reset Database</span>
-                </button>
+                <form action="{{ url_for('admin_reset_db') }}" method="POST" onsubmit="return confirm('Reset database to factory defaults? All predefined role passwords will be set to 123456789.');">
+                    <button type="submit" class="btn btn-outline btn-danger-outline" style="width: 100%; justify-content: center;">
+                        <i class="fa-solid fa-database"></i> <span data-i18n="reset_db">Reset Database</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h3 class="panel-title"><i class="fa-solid fa-key text-primary"></i> Admin Password</h3>
+            </div>
+            <div class="panel-body">
+                <form action="{{ url_for('admin_change_password') }}" method="POST">
+                    <div class="form-group">
+                        <label class="form-label">Current Password</label>
+                        <input class="form-control" type="password" name="current_password" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">New Password</label>
+                        <input class="form-control" type="password" name="new_password" minlength="6" placeholder="Min 6 chars (e.g. 123456789)" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm New Password</label>
+                        <input class="form-control" type="password" name="confirm_new_password" minlength="6" required>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%; justify-content: center;" type="submit">
+                        <i class="fa-solid fa-lock"></i> Change Password
+                    </button>
+                </form>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function editTimeslotRow(id, label, start, end) {
+    document.getElementById('form_timeslot_id').value = id;
+    document.getElementById('form_timeslot_label').value = label;
+    document.getElementById('form_timeslot_start').value = start;
+    document.getElementById('form_timeslot_end').value = end;
+    document.getElementById('btn-cancel-timeslot-edit').style.display = 'inline-flex';
+    document.getElementById('timeslots-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function resetTimeslotForm() {
+    document.getElementById('form_timeslot_id').value = '';
+    document.getElementById('form_timeslot_label').value = '';
+    document.getElementById('form_timeslot_start').value = '09:00';
+    document.getElementById('form_timeslot_end').value = '10:30';
+    document.getElementById('btn-cancel-timeslot-edit').style.display = 'none';
+}
+function editFacultyRow(id, code, name) {
+    document.getElementById('form_faculty_id').value = id;
+    document.getElementById('form_faculty_code').value = code;
+    document.getElementById('form_faculty_name').value = name;
+    document.getElementById('btn-cancel-faculty-edit').style.display = 'inline-flex';
+    document.getElementById('faculties-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function resetFacultyForm() {
+    document.getElementById('form_faculty_id').value = '';
+    document.getElementById('form_faculty_code').value = '';
+    document.getElementById('form_faculty_name').value = '';
+    document.getElementById('btn-cancel-faculty-edit').style.display = 'none';
+}
+</script>
 {% endblock %}

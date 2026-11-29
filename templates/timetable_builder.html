@@ -6,37 +6,52 @@
 {% block content %}
 <section class="excel-builder-header">
     <div>
-        <p class="section-kicker">Excel Scheduling Engine</p>
         <h2 class="excel-builder-title">
             <i class="fa-solid fa-calendar-check text-primary"></i>
-            Smart Timetable Builder
+            <span data-i18n="builder_title">Smart Timetable Builder</span>
         </h2>
-        <p class="excel-builder-subtitle">
+        <p class="excel-builder-subtitle" data-i18n="excel_builder_subtitle">
             Upload academic Excel data and generate an optimized conflict-free weekly timetable.
         </p>
     </div>
-    <a href="{{ url_for('download_template') }}" class="btn btn-outline">
-        <i class="fa-solid fa-file-arrow-down"></i>
-        Download Excel Template
-    </a>
+    <div class="excel-builder-header-actions">
+        <button type="button" class="btn btn-primary" id="btn-generate-timetable">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span data-i18n="generate_from_db_btn">Generate from Database</span>
+        </button>
+        <a href="{{ url_for('admin_exams') }}" class="btn btn-outline">
+            <i class="fa-solid fa-file-signature"></i>
+            <span data-i18n="nav_smart_exams">Smart Exam Schedule</span>
+        </a>
+        <a href="{{ url_for('download_template') }}" class="btn btn-outline">
+            <i class="fa-solid fa-file-arrow-down"></i>
+            <span data-i18n="download_excel_template">Download Excel Template</span>
+        </a>
+        {% if last_results %}
+        <form action="{{ url_for('send_timetable_to_sections') }}" method="POST" class="inline-action-form">
+            <input type="hidden" name="next" value="{{ url_for('timetable_builder') }}">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span data-i18n="send_to_teachers_students">Send to Teachers and Students</span>
+            </button>
+        </form>
+        {% endif %}
+    </div>
 </section>
 
 {% if not excel_available %}
 <div class="alert alert-error builder-alert">
     <i class="fa-solid fa-triangle-exclamation"></i>
-    <strong>Missing libraries:</strong> Run <code>pip install -r requirements.txt</code>, then restart the server.
+    <span><strong>Missing libraries:</strong> Run <code>pip install -r requirements.txt</code>, then restart the server.</span>
 </div>
 {% endif %}
 
 <section class="panel smart-builder-panel" id="upload-section">
     <div class="panel-header">
-        <div>
-            <p class="panel-eyebrow">Step 1</p>
-            <h3 class="panel-title">
-                <i class="fa-solid fa-cloud-arrow-up text-primary"></i>
-                Upload Excel Data
-            </h3>
-        </div>
+        <h3 class="panel-title">
+            <i class="fa-solid fa-cloud-arrow-up text-primary"></i>
+            <span data-i18n="upload_excel_data">Upload Excel Data</span>
+        </h3>
         <span class="accepted-format-badge">.xlsx, .xls</span>
     </div>
     <div class="panel-body">
@@ -46,8 +61,8 @@
                 <i class="fa-solid fa-file-excel"></i>
             </div>
             <div class="upload-zone-text">
-                <strong>Drag and drop your Excel file here</strong>
-                <span>or click to browse academic scheduling data</span>
+                <strong data-i18n="drag_drop_excel">Drag and drop your Excel file here</strong>
+                <span data-i18n="click_to_browse_excel">or click to browse academic scheduling data</span>
             </div>
             <div id="file-preview" class="file-preview" hidden>
                 <i class="fa-solid fa-file-excel text-primary"></i>
@@ -61,25 +76,21 @@
         {% if last_upload %}
         <div class="last-upload-info">
             <i class="fa-solid fa-clock-rotate-left"></i>
-            <span>Last upload:</span>
+            <span data-i18n="last_upload_label">Last upload:</span>
             <strong>{{ last_upload.filename }}</strong>
             <span>{{ last_upload.uploaded_at.strftime('%d %b %Y %H:%M') }}</span>
-            <span class="badge badge-success">{{ last_upload.analysis_status }}</span>
+            <span class="badge badge-success" data-i18n-dynamic="true">{{ last_upload.analysis_status }}</span>
             <button class="btn btn-outline btn-sm" type="button" id="btn-reuse-last" data-filename="{{ last_upload.filename }}">
                 <i class="fa-solid fa-rotate-right"></i>
-                Use This File
+                <span data-i18n="use_this_file">Use This File</span>
             </button>
         </div>
         {% endif %}
 
         <div class="builder-actions">
-            <a href="{{ url_for('download_template') }}" class="btn btn-outline">
-                <i class="fa-solid fa-file-arrow-down"></i>
-                Download Excel Template
-            </a>
             <button class="btn btn-primary" id="btn-analyze" type="button" disabled>
                 <i class="fa-solid fa-magnifying-glass-chart"></i>
-                Analyze Excel
+                <span data-i18n="analyze_excel">Analyze Excel</span>
             </button>
         </div>
     </div>
@@ -88,16 +99,13 @@
 <section id="analysis-section" hidden>
     <div class="panel smart-builder-panel">
         <div class="panel-header">
-            <div>
-                <p class="panel-eyebrow">Step 2</p>
-                <h3 class="panel-title">
-                    <i class="fa-solid fa-chart-simple text-primary"></i>
-                    Parsed Data Summary
-                </h3>
-            </div>
+            <h3 class="panel-title">
+                <i class="fa-solid fa-chart-simple text-primary"></i>
+                <span data-i18n="parsed_data_summary">Parsed Data Summary</span>
+            </h3>
             <span class="badge badge-success" id="analysis-status-badge">
                 <i class="fa-solid fa-check"></i>
-                Analysis Complete
+                <span data-i18n="analysis_complete">Analysis Complete</span>
             </span>
         </div>
         <div class="panel-body">
@@ -111,32 +119,29 @@
 
     <div class="panel smart-builder-panel">
         <div class="panel-header">
-            <div>
-                <p class="panel-eyebrow">Step 3</p>
-                <h3 class="panel-title">
-                    <i class="fa-solid fa-wand-magic-sparkles text-primary"></i>
-                    Generation Controls
-                </h3>
-            </div>
+            <h3 class="panel-title">
+                <i class="fa-solid fa-wand-magic-sparkles text-primary"></i>
+                <span data-i18n="generation_controls">Generation Controls</span>
+            </h3>
         </div>
         <div class="panel-body">
             <div class="generation-controls">
                 <button class="btn btn-primary btn-lg" id="btn-generate" type="button">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    Generate Optimal Timetable
+                    <span data-i18n="generate_optimal_timetable">Generate Optimal Timetable</span>
                 </button>
                 <button class="btn btn-outline" id="btn-export" type="button" hidden>
                     <i class="fa-solid fa-file-export"></i>
-                    Export Timetable
+                    <span data-i18n="export_timetable">Export Timetable</span>
                 </button>
                 <button class="btn btn-outline btn-danger-outline" id="btn-clear-results" type="button">
                     <i class="fa-solid fa-trash"></i>
-                    Clear Results
+                    <span data-i18n="clear_results">Clear Results</span>
                 </button>
             </div>
             <div id="generating-status" class="generating-status" hidden>
                 <div class="spinner"></div>
-                <span>Analyzing Excel data and optimizing timetable...</span>
+                <span data-i18n="analyzing_and_optimizing">Analyzing Excel data and optimizing timetable...</span>
             </div>
         </div>
     </div>
@@ -149,25 +154,25 @@
         <div class="panel-header">
             <h3 class="panel-title">
                 <i class="fa-solid fa-table text-primary"></i>
-                Generated Timetable
+                <span data-i18n="nav_generated_timetable">Generated Timetable</span>
             </h3>
             <button class="btn btn-sm btn-outline" id="btn-toggle-view" type="button">
                 <i class="fa-solid fa-calendar-week" id="view-toggle-icon"></i>
-                <span id="view-toggle-text">Weekly Grid</span>
+                <span id="view-toggle-text" data-i18n="weekly_grid">Weekly Grid</span>
             </button>
         </div>
         <div class="panel-body timetable-table-body" id="table-view">
             <table class="table result-table" id="result-table">
                 <thead>
                     <tr>
-                        <th>Day</th>
-                        <th>Time</th>
-                        <th>Course</th>
-                        <th>Teacher</th>
-                        <th>Room</th>
-                        <th>Group</th>
-                        <th>Type</th>
-                        <th>Status</th>
+                        <th data-i18n="day">Day</th>
+                        <th data-i18n="time">Time</th>
+                        <th data-i18n="course">Course</th>
+                        <th data-i18n="teacher">Teacher</th>
+                        <th data-i18n="room">Room</th>
+                        <th data-i18n="group">Group</th>
+                        <th data-i18n="type">Type</th>
+                        <th data-i18n="status">Status</th>
                     </tr>
                 </thead>
                 <tbody id="result-tbody"></tbody>
@@ -176,13 +181,23 @@
         <div id="grid-view" class="weekly-grid-wrap" hidden>
             <div class="weekly-grid" id="weekly-grid-container"></div>
         </div>
+        <div class="send-timetable-actions builder-send-actions">
+            <form action="{{ url_for('send_timetable_to_sections') }}" method="POST">
+                <input type="hidden" name="next" value="{{ url_for('timetable_builder') }}">
+                <button type="submit" class="btn btn-primary btn-send-timetable">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span data-i18n="send_timetable_to_teachers_students">Send Timetable to Teachers and Students</span>
+                </button>
+            </form>
+            <p data-i18n="send_timetable_hint">Teachers will see only their own class hours. Students will see the weekly schedule for their group.</p>
+        </div>
     </div>
 
     <div class="panel conflict-panel" id="conflict-panel" hidden>
         <div class="panel-header">
             <h3 class="panel-title conflict-title">
                 <i class="fa-solid fa-triangle-exclamation"></i>
-                Conflict Report
+                <span data-i18n="conflict_report">Conflict Report</span>
             </h3>
             <span class="badge badge-warning" id="conflict-count-badge"></span>
         </div>
@@ -192,38 +207,52 @@
     </div>
 </section>
 
-{% if last_results %}
-<section class="panel smart-builder-panel previous-results-panel">
+<section class="panel smart-builder-panel latest-generated-panel" id="latest-generated-panel" {% if not last_results and not latest_generated_message %}hidden{% endif %}>
     <div class="panel-header">
         <h3 class="panel-title">
             <i class="fa-solid fa-clock-rotate-left text-primary"></i>
-            Previous Generated Timetable
+            <span data-i18n="latest_generated_timetable">Latest Generated Timetable</span>
+            <span class="badge badge-primary" id="latest-generated-count">{{ last_results|length if last_results else 0 }} Classes</span>
         </h3>
-        <a href="{{ url_for('export_timetable') }}" class="btn btn-sm btn-outline">
-            <i class="fa-solid fa-file-export"></i>
-            Export
-        </a>
+        <div class="panel-header-actions" id="latest-generated-actions" {% if not last_results %}hidden{% endif %}>
+            <a href="{{ url_for('export_timetable') }}" class="btn btn-sm btn-outline">
+                <i class="fa-solid fa-file-export"></i>
+                <span data-i18n="export_btn">Export</span>
+            </a>
+            <form action="{{ url_for('send_timetable_to_sections') }}" method="POST" class="inline-action-form">
+                <input type="hidden" name="next" value="{{ url_for('timetable_builder') }}">
+                <button type="submit" class="btn btn-sm btn-primary">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span data-i18n="send_btn">Send</span>
+                </button>
+            </form>
+        </div>
     </div>
     <div class="panel-body timetable-table-body">
         <table class="table">
             <thead>
                 <tr>
-                    <th>Day</th>
-                    <th>Time</th>
-                    <th>Course</th>
-                    <th>Teacher</th>
-                    <th>Room</th>
-                    <th>Group</th>
-                    <th>Type</th>
-                    <th>Status</th>
+                    <th data-i18n="day">Day</th>
+                    <th data-i18n="time">Time</th>
+                    <th data-i18n="course">Course</th>
+                    <th data-i18n="teacher">Teacher</th>
+                    <th data-i18n="room">Room</th>
+                    <th data-i18n="group">Group</th>
+                    <th data-i18n="type">Type</th>
+                    <th data-i18n="status">Status</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="latest-generated-tbody">
+            {% if last_results %}
             {% for e in last_results %}
                 <tr>
-                    <td><span class="badge badge-primary">{{ e.day }}</span></td>
+                    <td><span class="badge badge-primary" data-i18n-dynamic="true">{{ e.day }}</span></td>
                     <td>{{ e.start_time }} - {{ e.end_time }}</td>
-                    <td><strong>{{ e.course_id }}</strong> {{ e.course_name }}</td>
+                    <td>
+                        <span class="badge badge-primary">{{ e.course_id }}</span>
+                        <strong data-i18n-dynamic="true">{{ e.course_name }}</strong>
+                        {% if e.credits %}<span class="badge badge-info">{{ e.credits }} cr</span>{% endif %}
+                    </td>
                     <td>{{ e.teacher_name }}</td>
                     <td>
                         {% if e.course_type == 'lab' %}
@@ -232,14 +261,23 @@
                         {{ e.room_name }}
                         {% endif %}
                     </td>
-                    <td><span class="badge badge-info">{{ e.group_name }}</span></td>
-                    <td><span class="badge {% if e.course_type == 'lab' %}badge-warning{% else %}badge-primary{% endif %}">{{ e.course_type }}</span></td>
-                    <td><span class="badge badge-success"><i class="fa-solid fa-check"></i> {{ e.status }}</span></td>
+                    <td>
+                        <span class="badge badge-info">{{ e.group_name }}</span>
+                        {% if e.subgroup %}
+                        <span class="badge lab-room-badge" style="margin-left: 4px;"><span data-i18n-dynamic="true">{{ e.subgroup }}</span>{% if e.subgroup_size %} ({{ e.subgroup_size }}){% endif %}</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="badge {% if e.course_type == 'lab' %}badge-warning{% else %}badge-primary{% endif %}" data-i18n-dynamic="true">{{ e.course_type }}</span></td>
+                    <td><span class="badge badge-success"><i class="fa-solid fa-check"></i> <span data-i18n-dynamic="true">{{ e.status }}</span></span></td>
                 </tr>
             {% endfor %}
+            {% elif latest_generated_message %}
+                <tr>
+                    <td colspan="8" class="empty-table-message" data-i18n-dynamic="true">{{ latest_generated_message }}</td>
+                </tr>
+            {% endif %}
             </tbody>
         </table>
     </div>
 </section>
-{% endif %}
 {% endblock %}

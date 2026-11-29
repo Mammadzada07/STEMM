@@ -1,0 +1,202 @@
+﻿role,code,email,password,full_name,major_or_subject,group
+admin,a000001,admin@karabakh.edu.az,Admin@1234,University Admin,,
+teacher,m100224,m100224@teacher.test.edu.az,Test@1234,Gülşən Allahverdiyeva,Obyekt yönümlü proqramlaşdırma,
+teacher,m105380,m105380@teacher.test.edu.az,Test@1234,Cavid Tağıyev,Mikroiqtisadiyyat,
+teacher,m114714,m114714@teacher.test.edu.az,Test@1234,Kamran Allahverdiyev,Konstitusiya hüququ,
+teacher,m134717,m134717@teacher.test.edu.az,Test@1234,Səadət Bağırova,Ehtimal nəzəriyyəsi,
+teacher,m135253,m135253@teacher.test.edu.az,Test@1234,Səidə Nəbiyeva,Audit əsasları,
+teacher,m146828,m146828@teacher.test.edu.az,Test@1234,Aynur Nəbiyeva,Mülki hüquq,
+teacher,m167418,m167418@teacher.test.edu.az,Test@1234,Aysel Babayeva,Makroiqtisadiyyat,
+teacher,m187100,m187100@teacher.test.edu.az,Test@1234,Günel Süleymanova,Elektrik və maqnetizm,
+teacher,m188534,m188534@teacher.test.edu.az,Test@1234,Lamiyə Əliyeva,Xarici dil (İngilis dili),
+teacher,m196645,m196645@teacher.test.edu.az,Test@1234,Nigar Əsgərova,Verilənlər strukturu və alqoritmlər,
+teacher,m201358,m201358@teacher.test.edu.az,Test@1234,Aygün Şükürova,Beynəlxalq hüquq,
+teacher,m203152,m203152@teacher.test.edu.az,Test@1234,Emin Rzayev,Riyazi analiz,
+teacher,m226687,m226687@teacher.test.edu.az,Test@1234,Mədinə Kərimova,Azərbaycan dili və nitq mədəniyyəti,
+teacher,m237590,m237590@teacher.test.edu.az,Test@1234,Mahir Rzayev,Ekologiya,
+teacher,m241415,m241415@teacher.test.edu.az,Test@1234,Tural Rəhimov,Proqram təminatının test edilməsi,
+teacher,m241920,m241920@teacher.test.edu.az,Test@1234,Leyla Hacıyeva,Əməliyyat sistemləri,
+teacher,m253468,m253468@teacher.test.edu.az,Test@1234,Ləman Tağıyeva,Hüceyrə biologiyası,
+teacher,m257122,m257122@teacher.test.edu.az,Test@1234,Cavid Hüseynov,Konstitusiya hüququ,
+teacher,m262278,m262278@teacher.test.edu.az,Test@1234,Fidan İsmayılova,İdarəetmə uçotu,
+teacher,m267899,m267899@teacher.test.edu.az,Test@1234,Anar Orucov,Mülki hüquq,
+teacher,m291940,m291940@teacher.test.edu.az,Test@1234,Nigar Orucova,Xarici dil (İngilis dili),
+teacher,m304038,m304038@teacher.test.edu.az,Test@1234,Rövşən Həsənov,Ehtimal nəzəriyyəsi,
+teacher,m308448,m308448@teacher.test.edu.az,Test@1234,Samir Səfərov,Ekonometrika,
+teacher,m309544,m309544@teacher.test.edu.az,Test@1234,Nərmin Əsgərova,Əməliyyat sistemləri,
+teacher,m333756,m333756@teacher.test.edu.az,Test@1234,Xədicə Hacıyeva,Maliyyə uçotu,
+teacher,m359876,m359876@teacher.test.edu.az,Test@1234,Mədinə Şükürova,Mülki hüquq,
+teacher,m371404,m371404@teacher.test.edu.az,Test@1234,Gülnar Kərimova,Riyazi analiz,
+teacher,m372745,m372745@teacher.test.edu.az,Test@1234,Gülnar Abdullayeva,Verilənlər bazası sistemləri,
+teacher,m379409,m379409@teacher.test.edu.az,Test@1234,Ruslan Əsgərov,Mobil tətbiqlərin hazırlanması,
+teacher,m381580,m381580@teacher.test.edu.az,Test@1234,Anar Əsgərov,Veb texnologiyalar,
+teacher,m404159,m404159@teacher.test.edu.az,Test@1234,Cavid İsmayılov,Makroiqtisadiyyat,
+teacher,m404800,m404800@teacher.test.edu.az,Test@1234,Vüsal Şükürov,Azərbaycan dili və nitq mədəniyyəti,
+teacher,m428668,m428668@teacher.test.edu.az,Test@1234,Səbuhi Əhmədov,Cinayət hüququ,
+teacher,m432039,m432039@teacher.test.edu.az,Test@1234,Ramin Cəfərov,Azərbaycan dili və nitq mədəniyyəti,
+teacher,m474604,m474604@teacher.test.edu.az,Test@1234,Anar Quliyev,Diplomatiya tarixi,
+teacher,m477420,m477420@teacher.test.edu.az,Test@1234,Lamiyə Əhmədova,Kompüter qrafikası,
+teacher,m488108,m488108@teacher.test.edu.az,Test@1234,Ülviyyə Nəbiyeva,Xarici dil (İngilis dili),
+teacher,m531290,m531290@teacher.test.edu.az,Test@1234,Aygün Məmmədova,Kvant fizikası,
+teacher,m538072,m538072@teacher.test.edu.az,Test@1234,Sevinc Allahverdiyeva,Mexanika,
+teacher,m546459,m546459@teacher.test.edu.az,Test@1234,Tural Mustafayev,Mexanika,
+teacher,m555322,m555322@teacher.test.edu.az,Test@1234,Arzu Əhmədova,Diplomatiya tarixi,
+teacher,m559749,m559749@teacher.test.edu.az,Test@1234,Türkan Səfərova,Xarici dil (İngilis dili),
+teacher,m571224,m571224@teacher.test.edu.az,Test@1234,Nərmin Allahverdiyeva,İdarəetmə uçotu,
+teacher,m573149,m573149@teacher.test.edu.az,Test@1234,Anar Hüseynov,Azərbaycan dili və nitq mədəniyyəti,
+teacher,m574921,m574921@teacher.test.edu.az,Test@1234,Səadət Əhmədova,Hüceyrə biologiyası,
+teacher,m579886,m579886@teacher.test.edu.az,Test@1234,Əhməd Cəfərov,Beynəlxalq hüquq,
+teacher,m580486,m580486@teacher.test.edu.az,Test@1234,Hüseyn Mustafayev,Elektrik və maqnetizm,
+teacher,m589324,m589324@teacher.test.edu.az,Test@1234,Ayla Abdullayeva,Genetika,
+teacher,m595959,m595959@teacher.test.edu.az,Test@1234,Aygün Zeynalova,Kvant fizikası,
+teacher,m602421,m602421@teacher.test.edu.az,Test@1234,Günel Şükürova,Beynəlxalq hüquq,
+teacher,m609156,m609156@teacher.test.edu.az,Test@1234,Rövşən Mirzəyev,Cinayət hüququ,
+teacher,m613296,m613296@teacher.test.edu.az,Test@1234,Nigar Orucova,Obyekt yönümlü proqramlaşdırma,
+teacher,m615887,m615887@teacher.test.edu.az,Test@1234,Səbuhi Əhmədov,Ehtimal nəzəriyyəsi,
+teacher,m621307,m621307@teacher.test.edu.az,Test@1234,Nərmin Quliyeva,Riyazi analiz,
+teacher,m622632,m622632@teacher.test.edu.az,Test@1234,Elvin Qasımov,Xarici siyasət təhlili,
+teacher,m629238,m629238@teacher.test.edu.az,Test@1234,Vüsal Cəfərov,Maliyyə uçotu,
+teacher,m636102,m636102@teacher.test.edu.az,Test@1234,Səidə Əsgərova,Veb texnologiyalar,
+teacher,m640198,m640198@teacher.test.edu.az,Test@1234,Aynur Rəhimova,Xətti cəbr,
+teacher,m648288,m648288@teacher.test.edu.az,Test@1234,Anar Şükürov,Hüceyrə biologiyası,
+teacher,m672316,m672316@teacher.test.edu.az,Test@1234,Rəşad Şükürov,İdarəetmə uçotu,
+teacher,m672992,m672992@teacher.test.edu.az,Test@1234,Kamran Bağırov,Audit əsasları,
+teacher,m673141,m673141@teacher.test.edu.az,Test@1234,Elvin Tağıyev,Veb texnologiyalar,
+teacher,m684935,m684935@teacher.test.edu.az,Test@1234,Ülviyyə İsmayılova,Verilənlər strukturu və alqoritmlər,
+teacher,m702179,m702179@teacher.test.edu.az,Test@1234,Pərviz Mirzəyev,Mobil tətbiqlərin hazırlanması,
+teacher,m708845,m708845@teacher.test.edu.az,Test@1234,Səbuhi Əliyev,Verilənlər bazası sistemləri,
+teacher,m711388,m711388@teacher.test.edu.az,Test@1234,Əfsanə Allahverdiyeva,Mikroiqtisadiyyat,
+teacher,m716494,m716494@teacher.test.edu.az,Test@1234,Nazlı Vəliyeva,Cinayət hüququ,
+teacher,m726286,m726286@teacher.test.edu.az,Test@1234,Pərviz Allahverdiyev,Kompüter qrafikası,
+teacher,m727191,m727191@teacher.test.edu.az,Test@1234,Məhəmməd Bağırov,Elektrik və maqnetizm,
+teacher,m739771,m739771@teacher.test.edu.az,Test@1234,Yeganə Bağırova,Mexanika,
+teacher,m751243,m751243@teacher.test.edu.az,Test@1234,Əli Rzayev,Ekologiya,
+teacher,m766274,m766274@teacher.test.edu.az,Test@1234,Zöhrə Əliyeva,Kompüter şəbəkələri,
+teacher,m780052,m780052@teacher.test.edu.az,Test@1234,Anar Vəliyev,Diplomatiya tarixi,
+teacher,m787491,m787491@teacher.test.edu.az,Test@1234,Orxan Nağıyev,Maliyyə uçotu,
+teacher,m796147,m796147@teacher.test.edu.az,Test@1234,Hüseyn Kərimov,Əməliyyat sistemləri,
+teacher,m796864,m796864@teacher.test.edu.az,Test@1234,Cavid Əsgərov,Xarici siyasət təhlili,
+teacher,m800949,m800949@teacher.test.edu.az,Test@1234,Zaur Səfərov,Xarici dil (İngilis dili),
+teacher,m801030,m801030@teacher.test.edu.az,Test@1234,Günel Nağıyeva,Ekonometrika,
+teacher,m822818,m822818@teacher.test.edu.az,Test@1234,Təranə Babayeva,Mobil tətbiqlərin hazırlanması,
+teacher,m823262,m823262@teacher.test.edu.az,Test@1234,Ruslan Hacıyev,Ekologiya,
+teacher,m826187,m826187@teacher.test.edu.az,Test@1234,Leyla Abdullayeva,Makroiqtisadiyyat,
+teacher,m826293,m826293@teacher.test.edu.az,Test@1234,Zöhrə Süleymanova,Konstitusiya hüququ,
+teacher,m851324,m851324@teacher.test.edu.az,Test@1234,Gülşən Kərimova,Obyekt yönümlü proqramlaşdırma,
+teacher,m855470,m855470@teacher.test.edu.az,Test@1234,Xədicə Babayeva,Kompüter şəbəkələri,
+teacher,m863336,m863336@teacher.test.edu.az,Test@1234,Aytən Səfərova,Xarici siyasət təhlili,
+teacher,m883864,m883864@teacher.test.edu.az,Test@1234,Aysel Rəhimova,Azərbaycan dili və nitq mədəniyyəti,
+teacher,m888377,m888377@teacher.test.edu.az,Test@1234,Səidə Əliyeva,Xətti cəbr,
+teacher,m894465,m894465@teacher.test.edu.az,Test@1234,Nicat Bağırov,Mikroiqtisadiyyat,
+teacher,m903946,m903946@teacher.test.edu.az,Test@1234,Samir Məmmədov,Audit əsasları,
+teacher,m906908,m906908@teacher.test.edu.az,Test@1234,Sevinc Həsənova,Kompüter qrafikası,
+teacher,m923220,m923220@teacher.test.edu.az,Test@1234,Vüsal Quliyev,Kompüter şəbəkələri,
+teacher,m932328,m932328@teacher.test.edu.az,Test@1234,Əfsanə Şükürova,Proqram təminatının test edilməsi,
+teacher,m942580,m942580@teacher.test.edu.az,Test@1234,Türkan Məmmədova,Verilənlər strukturu və alqoritmlər,
+teacher,m947206,m947206@teacher.test.edu.az,Test@1234,Əli Cəfərov,Kvant fizikası,
+teacher,m951340,m951340@teacher.test.edu.az,Test@1234,Leyla Qasımova,Ekonometrika,
+teacher,m966305,m966305@teacher.test.edu.az,Test@1234,Fuad Quliyev,Proqram təminatının test edilməsi,
+teacher,m971789,m971789@teacher.test.edu.az,Test@1234,Rauf Nəbiyev,Genetika,
+teacher,m976981,m976981@teacher.test.edu.az,Test@1234,Nərmin Kərimova,Genetika,
+teacher,m983362,m983362@teacher.test.edu.az,Test@1234,Nərmin İsmayılova,Xətti cəbr,
+teacher,m998249,m998249@teacher.test.edu.az,Test@1234,Türkan Hüseynova,Verilənlər bazası sistemləri,
+student,s109727,s109727@student.test.edu.az,Test@1234,Səbinə Kərimova,Beynəlxalq münasibətlər,051001-201
+student,s125941,s125941@student.test.edu.az,Test@1234,Nazlı Səfərova,Proqram mühəndisliyi,050618-201
+student,s126608,s126608@student.test.edu.az,Test@1234,Səbinə Əliyeva,Hüquqşünaslıq,050501-101
+student,s151262,s151262@student.test.edu.az,Test@1234,Səidə Zeynalova,Fizika,050301-101
+student,s180027,s180027@student.test.edu.az,Test@1234,Elvin Abdullayev,İnformasiya texnologiyaları,060611-101
+student,s194020,s194020@student.test.edu.az,Test@1234,İlkin Abdullayev,İnformasiya texnologiyaları,060611-101
+student,s195089,s195089@student.test.edu.az,Test@1234,Fidan Məmmədova,İqtisadiyyat,050801-101
+student,s207559,s207559@student.test.edu.az,Test@1234,Hüseyn Babayev,Fizika,050301-101
+student,s222104,s222104@student.test.edu.az,Test@1234,Türkan Hüseynova,İqtisadiyyat,050801-201
+student,s227940,s227940@student.test.edu.az,Test@1234,Əhməd Şükürov,Riyaziyyat,050302-101
+student,s235265,s235265@student.test.edu.az,Test@1234,Nazlı Hüseynova,Hüquqşünaslıq,050501-201
+student,s247732,s247732@student.test.edu.az,Test@1234,Fidan Tağıyeva,İnformasiya texnologiyaları,060611-201
+student,s249330,s249330@student.test.edu.az,Test@1234,Ruslan Rzayev,Fizika,050301-201
+student,s312369,s312369@student.test.edu.az,Test@1234,Cavid Nağıyev,Beynəlxalq münasibətlər,051001-201
+student,s320436,s320436@student.test.edu.az,Test@1234,Könül Əhmədova,Kompüter elmləri,050613-101
+student,s335431,s335431@student.test.edu.az,Test@1234,Türkan Zeynalova,Hüquqşünaslıq,050501-201
+student,s340047,s340047@student.test.edu.az,Test@1234,Fidan Tağıyeva,Riyaziyyat,050302-101
+student,s363199,s363199@student.test.edu.az,Test@1234,Nigar Orucova,Biologiya,050901-101
+student,s363730,s363730@student.test.edu.az,Test@1234,Şəbnəm Cəfərova,Kompüter elmləri,050613-101
+student,s371207,s371207@student.test.edu.az,Test@1234,Əli Abdullayev,Mühasibat uçotu və audit,050802-201
+student,s382104,s382104@student.test.edu.az,Test@1234,Elvin Zeynalov,Beynəlxalq münasibətlər,051001-201
+student,s401572,s401572@student.test.edu.az,Test@1234,Ləman Rzayeva,İnformasiya texnologiyaları,060611-201
+student,s406311,s406311@student.test.edu.az,Test@1234,Lamiyə Orucova,İnformasiya texnologiyaları,060611-201
+student,s408673,s408673@student.test.edu.az,Test@1234,Ayla Əsgərova,Beynəlxalq münasibətlər,051001-201
+student,s422570,s422570@student.test.edu.az,Test@1234,Məhəmməd Mustafayev,Biologiya,050901-201
+student,s424008,s424008@student.test.edu.az,Test@1234,Lamiyə Quliyeva,Proqram mühəndisliyi,050618-101
+student,s456929,s456929@student.test.edu.az,Test@1234,Şəbnəm Əsgərova,İnformasiya texnologiyaları,060611-101
+student,s464545,s464545@student.test.edu.az,Test@1234,Səbuhi Səfərov,Kompüter elmləri,050613-101
+student,s473960,s473960@student.test.edu.az,Test@1234,Elçin Kərimov,Kompüter elmləri,050613-101
+student,s481201,s481201@student.test.edu.az,Test@1234,Gülşən Məmmədova,Proqram mühəndisliyi,050618-201
+student,s486761,s486761@student.test.edu.az,Test@1234,Ülviyyə Bağırova,Proqram mühəndisliyi,050618-201
+student,s494625,s494625@student.test.edu.az,Test@1234,Mahir Nağıyev,Kompüter elmləri,050613-201
+student,s516512,s516512@student.test.edu.az,Test@1234,Aytən Həsənova,Kompüter elmləri,050613-101
+student,s517488,s517488@student.test.edu.az,Test@1234,Elçin Orucov,Mühasibat uçotu və audit,050802-101
+student,s518144,s518144@student.test.edu.az,Test@1234,Səbinə Kərimova,İqtisadiyyat,050801-101
+student,s521473,s521473@student.test.edu.az,Test@1234,Kamran Əliyev,Beynəlxalq münasibətlər,051001-101
+student,s521611,s521611@student.test.edu.az,Test@1234,Mahir Əhmədov,Biologiya,050901-101
+student,s540366,s540366@student.test.edu.az,Test@1234,Rəşad Orucov,Mühasibat uçotu və audit,050802-201
+student,s542727,s542727@student.test.edu.az,Test@1234,Səidə Səfərova,İqtisadiyyat,050801-101
+student,s546109,s546109@student.test.edu.az,Test@1234,Təranə Qasımova,İqtisadiyyat,050801-201
+student,s550268,s550268@student.test.edu.az,Test@1234,Kənan Qasımov,Fizika,050301-201
+student,s554103,s554103@student.test.edu.az,Test@1234,Könül Abdullayeva,Beynəlxalq münasibətlər,051001-101
+student,s578985,s578985@student.test.edu.az,Test@1234,Elvin Hüseynov,Riyaziyyat,050302-201
+student,s579668,s579668@student.test.edu.az,Test@1234,Əfsanə Cəfərova,İnformasiya texnologiyaları,060611-201
+student,s583469,s583469@student.test.edu.az,Test@1234,Məhəmməd Əliyev,İqtisadiyyat,050801-101
+student,s592207,s592207@student.test.edu.az,Test@1234,Cavid Nəbiyev,Riyaziyyat,050302-201
+student,s592873,s592873@student.test.edu.az,Test@1234,Zöhrə Rzayeva,Fizika,050301-201
+student,s602155,s602155@student.test.edu.az,Test@1234,Əfsanə İsmayılova,Beynəlxalq münasibətlər,051001-101
+student,s602467,s602467@student.test.edu.az,Test@1234,Orxan Quliyev,Hüquqşünaslıq,050501-101
+student,s605532,s605532@student.test.edu.az,Test@1234,Nicat Rzayev,Riyaziyyat,050302-101
+student,s614883,s614883@student.test.edu.az,Test@1234,Nigar Allahverdiyeva,Mühasibat uçotu və audit,050802-101
+student,s622668,s622668@student.test.edu.az,Test@1234,Rövşən Cəfərov,İqtisadiyyat,050801-201
+student,s626279,s626279@student.test.edu.az,Test@1234,Aynur Əsgərova,Biologiya,050901-201
+student,s630955,s630955@student.test.edu.az,Test@1234,Leyla Həsənova,İqtisadiyyat,050801-201
+student,s637866,s637866@student.test.edu.az,Test@1234,Səbuhi Əhmədov,Hüquqşünaslıq,050501-101
+student,s638535,s638535@student.test.edu.az,Test@1234,Fidan Mustafayeva,Kompüter elmləri,050613-201
+student,s643148,s643148@student.test.edu.az,Test@1234,Nərmin Bağırova,Hüquqşünaslıq,050501-101
+student,s648632,s648632@student.test.edu.az,Test@1234,Anar Əsgərov,Fizika,050301-101
+student,s650138,s650138@student.test.edu.az,Test@1234,Elçin Şükürov,Mühasibat uçotu və audit,050802-201
+student,s664201,s664201@student.test.edu.az,Test@1234,Aysel Məmmədova,İnformasiya texnologiyaları,060611-201
+student,s672136,s672136@student.test.edu.az,Test@1234,Ülviyyə Kərimova,Biologiya,050901-101
+student,s674775,s674775@student.test.edu.az,Test@1234,Əhməd Nağıyev,Biologiya,050901-201
+student,s681381,s681381@student.test.edu.az,Test@1234,Nicat Əliyev,İqtisadiyyat,050801-201
+student,s684529,s684529@student.test.edu.az,Test@1234,Fuad Hacıyev,İnformasiya texnologiyaları,060611-101
+student,s686988,s686988@student.test.edu.az,Test@1234,Səbuhi Abdullayev,Biologiya,050901-101
+student,s691396,s691396@student.test.edu.az,Test@1234,Könül İsmayılova,Mühasibat uçotu və audit,050802-201
+student,s703472,s703472@student.test.edu.az,Test@1234,Fidan Rzayeva,Hüquqşünaslıq,050501-201
+student,s705472,s705472@student.test.edu.az,Test@1234,Aytən İsmayılova,Proqram mühəndisliyi,050618-101
+student,s714169,s714169@student.test.edu.az,Test@1234,Gülşən Orucova,İqtisadiyyat,050801-101
+student,s729318,s729318@student.test.edu.az,Test@1234,Kamran Mustafayev,Mühasibat uçotu və audit,050802-101
+student,s752539,s752539@student.test.edu.az,Test@1234,Zaur Allahverdiyev,Fizika,050301-201
+student,s757111,s757111@student.test.edu.az,Test@1234,Pərviz İsmayılov,Riyaziyyat,050302-101
+student,s768695,s768695@student.test.edu.az,Test@1234,Səadət Hüseynova,Kompüter elmləri,050613-201
+student,s776116,s776116@student.test.edu.az,Test@1234,Elçin Məmmədov,Proqram mühəndisliyi,050618-101
+student,s778285,s778285@student.test.edu.az,Test@1234,Elçin Rəhimov,Biologiya,050901-201
+student,s802287,s802287@student.test.edu.az,Test@1234,Təranə Abdullayeva,Biologiya,050901-101
+student,s803052,s803052@student.test.edu.az,Test@1234,Əli Rəhimov,Fizika,050301-101
+student,s807058,s807058@student.test.edu.az,Test@1234,Ruslan Mirzəyev,Riyaziyyat,050302-201
+student,s832245,s832245@student.test.edu.az,Test@1234,Hüseyn Babayev,Beynəlxalq münasibətlər,051001-101
+student,s834744,s834744@student.test.edu.az,Test@1234,Cavid Vəliyev,Riyaziyyat,050302-201
+student,s838171,s838171@student.test.edu.az,Test@1234,Ləman Rəhimova,Proqram mühəndisliyi,050618-101
+student,s838892,s838892@student.test.edu.az,Test@1234,Mahir Allahverdiyev,Fizika,050301-101
+student,s845393,s845393@student.test.edu.az,Test@1234,Lamiyə Mirzəyeva,Proqram mühəndisliyi,050618-201
+student,s849231,s849231@student.test.edu.az,Test@1234,Ülviyyə Orucova,Riyaziyyat,050302-201
+student,s851215,s851215@student.test.edu.az,Test@1234,Aynur Orucova,Proqram mühəndisliyi,050618-101
+student,s852151,s852151@student.test.edu.az,Test@1234,Rəşad Hüseynov,Fizika,050301-201
+student,s858237,s858237@student.test.edu.az,Test@1234,Ramin Şükürov,İnformasiya texnologiyaları,060611-101
+student,s882206,s882206@student.test.edu.az,Test@1234,Yeganə Həsənova,Kompüter elmləri,050613-201
+student,s886585,s886585@student.test.edu.az,Test@1234,Mahir Mustafayev,Mühasibat uçotu və audit,050802-101
+student,s903027,s903027@student.test.edu.az,Test@1234,Sevinc Bağırova,Hüquqşünaslıq,050501-201
+student,s938653,s938653@student.test.edu.az,Test@1234,Anar Rzayev,Biologiya,050901-201
+student,s941533,s941533@student.test.edu.az,Test@1234,Könül Əsgərova,Mühasibat uçotu və audit,050802-101
+student,s943992,s943992@student.test.edu.az,Test@1234,Pərviz Allahverdiyev,Beynəlxalq münasibətlər,051001-101
+student,s944246,s944246@student.test.edu.az,Test@1234,Yeganə Orucova,Kompüter elmləri,050613-201
+student,s944285,s944285@student.test.edu.az,Test@1234,Sevinc Süleymanova,Hüquqşünaslıq,050501-101
+student,s957873,s957873@student.test.edu.az,Test@1234,Ülvi Rzayev,Hüquqşünaslıq,050501-201
+student,s972249,s972249@student.test.edu.az,Test@1234,Emil Babayev,Beynəlxalq münasibətlər,051001-201
+student,s985499,s985499@student.test.edu.az,Test@1234,Səbinə Süleymanova,Mühasibat uçotu və audit,050802-201
+student,s988976,s988976@student.test.edu.az,Test@1234,Emil Babayev,Proqram mühəndisliyi,050618-201
+student,s990900,s990900@student.test.edu.az,Test@1234,Səbinə Hüseynova,Riyaziyyat,050302-101

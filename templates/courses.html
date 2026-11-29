@@ -4,34 +4,26 @@
 {% block page_title %}<span data-i18n="nav_courses">Courses</span>{% endblock %}
 
 {% block content %}
-<div class="panel" style="margin-bottom: 24px;">
+<div class="panel" style="margin-bottom: 22px;">
     <div class="panel-body" style="display: flex; justify-content: space-between; align-items: center; gap: 16px;">
-        <div style="flex: 1; max-width: 400px; position: relative;">
-            <i class="fa-solid fa-search" style="position: absolute; left: 16px; top: 14px; color: var(--muted);"></i>
-            <input type="text" id="courseSearch" class="form-control" placeholder="Search courses by code or name..." style="padding-left: 40px;" data-i18n="search_placeholder">
-        </div>
-        
-        <div style="display: flex; gap: 12px;">
-            <select class="form-control" style="width: auto;">
-                <option value="" data-i18n="all_semesters">All Semesters</option>
-                <option value="spring2026" selected data-i18n-dynamic="true">Spring 2026</option>
-                <option value="fall2025" data-i18n-dynamic="true">Fall 2025</option>
-            </select>
-            
-            <div style="display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;">
-                <button class="btn" style="border-radius: 0; background: white; color: var(--primary);"><i class="fa-solid fa-grid-2"></i></button>
-                <button class="btn" style="border-radius: 0; border-left: 1px solid var(--border); color: var(--muted);"><i class="fa-solid fa-list"></i></button>
-            </div>
+        <div style="flex: 1; max-width: 420px; position: relative;">
+            <i class="fa-solid fa-search" style="position: absolute; left: 14px; top: 12px; color: var(--text-muted);"></i>
+            <input type="text" id="courseSearch" class="form-control" placeholder="Search courses by code or name..." style="padding-left: 38px;" data-i18n="search_placeholder" data-i18n-placeholder="search_placeholder">
         </div>
     </div>
 </div>
 
 <div class="course-grid">
     {% for item in courses %}
-    <div class="course-card">
-        <div class="course-banner" style="--card-color: {{ item.course.color }}; background: linear-gradient(135deg, var(--card-color), #022c22);">
-            <div class="course-code-badge">{{ item.course.code }}</div>
-            <h3 class="course-title" data-i18n-dynamic="true">{{ item.course.name }}</h3>
+    <div class="course-card" data-faculty="{{ item.course.faculty_id or '' }}">
+        <div class="course-banner" style="border-top-color: {{ item.course.color or 'var(--primary)' }};">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <div class="course-code-badge">{{ item.course.code }}</div>
+                {% if item.course.faculty %}
+                <span class="badge badge-info" style="font-size: 11px;">{{ item.course.faculty.code }}</span>
+                {% endif %}
+            </div>
+            <h3 class="course-title"><strong>{{ item.course.code }}</strong> &mdash; <span data-i18n-dynamic="true">{{ item.course.name }}</span></h3>
         </div>
         <div class="course-body">
             <div class="course-meta">
@@ -44,18 +36,22 @@
                         <i class="fa-solid fa-chalkboard"></i> <span data-i18n="lecture">Lecture</span>
                     {% endif %}
                 </span>
+                {% if item.course.faculty %}
+                <span>&bull;</span>
+                <span data-i18n-dynamic="true">{{ item.course.faculty.name }}</span>
+                {% endif %}
             </div>
-            
+
             <div class="course-teacher">
                 <span class="text-muted" style="display: block; font-size: 12px; margin-bottom: 2px;" data-i18n="instructor">Instructor</span>
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <div style="width: 24px; height: 24px; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold;">
+                    <div style="width: 24px; height: 24px; border-radius: 50%; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600;">
                         {{ item.teacher.avatar_initials if item.teacher else 'TBA' }}
                     </div>
                     <span data-i18n-dynamic="true">{{ item.teacher.full_name if item.teacher else 'To Be Announced' }}</span>
                 </div>
             </div>
-            
+
             <div class="course-footer">
                 {% if session_role == 'student' %}
                     {% if item.enrollment %}
@@ -68,7 +64,7 @@
                 {% else %}
                     <span class="badge badge-info" data-i18n="active_status">Active</span>
                 {% endif %}
-                
+
                 <a href="{{ url_for('course_detail', course_id=item.course.id) }}" class="btn btn-sm btn-outline" data-i18n="view_details">View Details</a>
             </div>
         </div>

@@ -1,52 +1,240 @@
 {% extends "base.html" %}
 {% block title %}Manage Courses - Smart Timetable System{% endblock %}
-{% block page_title %}Manage Courses{% endblock %}
+{% block page_title %}<span data-i18n="manage_courses">Manage Courses</span>{% endblock %}
 
 {% block content %}
+<!-- Create / Edit Course Panel -->
+<div class="panel" style="margin-bottom: 22px;" id="course-form-panel">
+    <div class="panel-header">
+        <h3 class="panel-title">
+            <i class="fa-solid fa-plus-circle text-primary"></i>
+            <span id="course-form-title" data-i18n="add_edit_course">Add / Edit Academic Course</span>
+        </h3>
+    </div>
+    <div class="panel-body">
+        <form method="POST" action="{{ url_for('admin_courses') }}" id="admin-course-form">
+            <input type="hidden" name="course_id" id="form_course_id" value="">
+            <div class="admin-filter-bar admin-filter-bar-wide" style="margin-bottom: 14px;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="course_code">Course Code *</label>
+                    <input type="text" name="code" id="form_course_code" class="form-control" placeholder="e.g. CE204" required maxlength="20">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="course_name">Course Name *</label>
+                    <input type="text" name="name" id="form_course_name" class="form-control" placeholder="e.g. Software Architecture" required maxlength="200">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="credits">Credit Count *</label>
+                    <input type="number" name="credits" id="form_course_credits" class="form-control" value="6" min="1" max="30" step="1" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="faculty">Faculty</label>
+                    <select name="faculty_id" id="form_course_faculty" class="form-control">
+                        <option value="">-- Select Faculty --</option>
+                        {% for f in faculties %}
+                        <option value="{{ f.id }}">{{ f.code }} &mdash; {{ f.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="provider_faculty_label">Provider Faculty</label>
+                    <select name="provider_faculty_id" id="form_course_provider" class="form-control">
+                        <option value="">--</option>
+                        {% for f in faculties %}
+                        <option value="{{ f.id }}">{{ f.code }} &mdash; {{ f.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="subject_specialty_label">Subject Specialty</label>
+                    <input type="text" name="subject_specialty" id="form_course_specialty" class="form-control" placeholder="Riyaziyyat">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="assigned_teacher">Assigned Teacher</label>
+                    <select name="teacher_id" id="form_course_teacher" class="form-control">
+                        <option value="">-- Select Teacher --</option>
+                        {% for t in teachers %}
+                        <option value="{{ t.id }}">{{ t.full_name }} ({{ t.department or 'N/A' }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="second_lab_teacher">2nd Lab Subgroup Teacher (Optional)</label>
+                    <select name="lab_teacher_id" id="form_course_lab_teacher" class="form-control">
+                        <option value="">-- Same Instructor (Different Slots) --</option>
+                        {% for t in teachers %}
+                        <option value="{{ t.id }}">{{ t.full_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="lecture_hours_label">Lecture Hours</label>
+                    <input type="number" name="lecture_hours" id="form_course_lec_hours" class="form-control" value="2" min="0" max="12">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="lab_hours_label">Lab Hours</label>
+                    <input type="number" name="lab_hours" id="form_course_lab_hours" class="form-control" value="2" min="0" max="12">
+                </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13.5px; font-weight: 500;">
+                    <input type="checkbox" name="is_lab" id="form_course_is_lab">
+                    <span data-i18n="requires_lab_splitting">Laboratory Session (Auto-splits Group into Subgroup 1 &amp; Subgroup 2)</span>
+                </label>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-outline" id="btn-cancel-course-edit" style="display: none;" onclick="resetCourseForm()">
+                        <span data-i18n="cancel">Cancel</span>
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-course">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span id="btn-save-course-label" data-i18n="save_course_btn">Save Course</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="panel">
     <div class="panel-header">
         <h3 class="panel-title"><i class="fa-solid fa-book-open text-primary"></i> <span data-i18n="academic_courses">Academic Courses</span></h3>
+        <span class="badge badge-primary">{{ course_rows|length }} <span data-i18n="nav_courses">Courses</span></span>
     </div>
     <div class="panel-body">
+        <div class="admin-filter-bar">
+            <div class="form-group">
+                <label class="form-label" data-i18n="code">Code</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="courses" data-admin-filter-field="code" type="search" placeholder="Filter by subject code" data-i18n-placeholder="filter_by_code">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-i18n="course_name">Subject Name</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="courses" data-admin-filter-field="name" type="search" placeholder="Filter by subject name" data-i18n-placeholder="filter_by_subject">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-i18n="faculty">Faculty</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="courses" data-admin-filter-field="faculty" type="search" placeholder="Filter by faculty" data-i18n-placeholder="filter_by_faculty">
+            </div>
+        </div>
+
         <div class="table-responsive">
-            <table class="table">
+            <table class="table admin-table">
                 <thead>
                     <tr>
                         <th data-i18n="color">Color</th>
                         <th data-i18n="code">Code</th>
                         <th data-i18n="course_name">Course Name</th>
                         <th data-i18n="credits">Credits</th>
-                        <th data-i18n="type">Type</th>
+                        <th data-i18n="faculty">Faculty</th>
+                        <th>Lecture / Lab Hours</th>
                         <th data-i18n="assigned_teacher">Assigned Teacher</th>
-                        <th data-i18n="actions">Actions</th>
+                        <th data-i18n="nav_groups">Groups</th>
+                        <th style="text-align: right;" data-i18n="actions">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for c in courses %}
-                    <tr>
+                    {% for row in course_rows %}
+                    {% set c = row.course %}
+                    <tr class="admin-data-row admin-click-row"
+                        data-filter-scope="courses"
+                        data-code="{{ c.code|lower }}"
+                        data-name="{{ c.name|lower }}"
+                        data-faculty="{{ ((c.faculty.code ~ ' ' ~ c.faculty.name) if c.faculty else '')|lower }}"
+                        data-detail-target="course-detail-{{ c.id }}">
+                        <td><div style="width: 18px; height: 18px; border-radius: 4px; background-color: {{ c.color or 'var(--primary)' }};"></div></td>
+                        <td><span class="badge badge-primary">{{ c.code }}</span></td>
+                        <td><strong>{{ c.code }}</strong> &mdash; <strong data-i18n-dynamic="true">{{ c.name }}</strong></td>
+                        <td><span class="badge badge-info">{{ c.credits }} <span data-i18n="credits">Credits</span></span></td>
                         <td>
-                            <div style="width: 20px; height: 20px; border-radius: 4px; background-color: {{ c.color }};"></div>
-                        </td>
-                        <td><span class="badge badge-primary" style="background: rgba(0,0,0,0.05); color: var(--text);">{{ c.code }}</span></td>
-                        <td><strong>{{ c.name }}</strong></td>
-                        <td>{{ c.credits }}</td>
-                        <td>
-                            {% if c.is_lab %}
-                                <span class="badge" style="background: #e0e7ff; color: #3730a3;"><i class="fa-solid fa-flask"></i> Lab</span>
+                            {% if c.faculty %}
+                            <span class="badge badge-primary" title="{{ c.faculty.name }}">{{ c.faculty.code }}</span>
+                            <span class="text-muted" style="font-size: 12px;" data-i18n-dynamic="true">{{ c.faculty.name }}</span>
                             {% else %}
-                                <span class="badge badge-primary"><i class="fa-solid fa-chalkboard"></i> Lecture</span>
+                            <span class="text-muted">—</span>
                             {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge badge-primary"><i class="fa-solid fa-chalkboard"></i> {{ c.lecture_hours or 2 }}h</span>
+                            <span class="badge lab-room-badge"><i class="fa-solid fa-flask"></i> {{ c.lab_hours or 2 }}h</span>
                         </td>
                         <td class="text-muted">
-                            {% if c.teacher_id in t_map %}
-                                {{ t_map[c.teacher_id].full_name }}
-                            {% else %}
-                                Unassigned
+                            {{ row.teacher.full_name if row.teacher else 'Unassigned' }}
+                            {% if row.lab_teacher and row.lab_teacher.id != (row.teacher.id if row.teacher else 0) %}
+                            <div style="font-size: 11px; color: var(--primary);">+ {{ row.lab_teacher.full_name }} (Subgroup 2)</div>
                             {% endif %}
                         </td>
-                        <td>
-                            <button class="btn btn-sm btn-outline"><i class="fa-solid fa-pen"></i></button>
-                            <button class="btn btn-sm btn-outline" style="color: var(--danger); border-color: var(--danger);"><i class="fa-solid fa-trash"></i></button>
+                        <td><span class="badge badge-info">{{ row.groups|length }} Groups</span></td>
+                        <td style="text-align: right;" onclick="event.stopPropagation();">
+                            <div style="display: inline-flex; gap: 6px;">
+                                <button type="button"
+                                        class="btn btn-outline btn-sm"
+                                        onclick="editCourseRow('{{ c.id }}', '{{ c.code|replace("'", "\\'") }}', '{{ c.name|replace("'", "\\'") }}', '{{ c.credits }}', '{{ c.faculty_id or '' }}', '{{ c.teacher_id or '' }}', '{{ c.lab_teacher_id or '' }}', '{{ c.lecture_hours or 2 }}', '{{ c.lab_hours or 2 }}', {{ 'true' if c.is_lab else 'false' }}, '{{ c.provider_faculty_id or '' }}', {{ (c.subject_specialty or '')|tojson|forceescape }})">
+                                    <i class="fa-solid fa-pen"></i> <span data-i18n="edit_btn">Edit</span>
+                                </button>
+                                <form action="{{ url_for('delete_admin_course', course_id=c.id) }}" method="POST" style="display: inline;">
+                                    <button type="submit" class="btn btn-outline btn-danger-outline btn-sm" title="Delete Course">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="admin-detail-row" id="course-detail-{{ c.id }}" hidden>
+                        <td colspan="9">
+                            <div class="admin-detail-card">
+                                <div class="admin-detail-grid">
+                                    <div>
+                                        <span class="admin-detail-label" data-i18n="course">Subject</span>
+                                        <strong>{{ c.code }} - <span data-i18n-dynamic="true">{{ c.name }}</span></strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label" data-i18n="faculty">Faculty</span>
+                                        <strong>{{ (c.faculty.code ~ ' - ' ~ c.faculty.name) if c.faculty else 'Unassigned' }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label" data-i18n="teacher">Teacher</span>
+                                        <strong>{{ row.teacher.full_name if row.teacher else 'Unassigned' }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label" data-i18n="credits">Credits</span>
+                                        <strong>{{ c.credits }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label" data-i18n="type">Type</span>
+                                        <strong>{{ 'Lab (2 Subgroups)' if c.is_lab else 'Lecture' }}</strong>
+                                    </div>
+                                </div>
+                                <div class="admin-detail-section">
+                                    <h4 data-i18n="groups_taking_subject">Groups Taking This Subject</h4>
+                                    {% if row.groups %}
+                                    <div class="admin-chip-list">
+                                        {% for group_row in row.groups %}
+                                        <button class="admin-chip admin-chip-button" type="button" data-nested-target="course-{{ c.id }}-group-{{ group_row.group.id }}">
+                                            {{ group_row.group.name }} / Year {{ group_row.group.year }} ({{ group_row.group.size }} students)
+                                        </button>
+                                        {% endfor %}
+                                    </div>
+                                    {% for group_row in row.groups %}
+                                    <div class="admin-nested-panel" id="course-{{ c.id }}-group-{{ group_row.group.id }}" hidden>
+                                        <h4>{{ group_row.group.name }} <span data-i18n="nav_students">Students</span></h4>
+                                        {% if group_row.students %}
+                                        <div class="admin-mini-list">
+                                            {% for student in group_row.students %}
+                                            <div>
+                                                <strong>{{ student.full_name }}</strong>
+                                                <span>{{ student.email }}</span>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                        {% else %}
+                                        <p class="text-muted" data-i18n="no_students_in_group_subject">No students found in this group for this subject.</p>
+                                        {% endif %}
+                                    </div>
+                                    {% endfor %}
+                                    {% else %}
+                                    <p class="text-muted" data-i18n="no_scheduled_groups_subject">No scheduled or enrolled groups found for this subject.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
                         </td>
                     </tr>
                     {% endfor %}
@@ -55,4 +243,41 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function editCourseRow(id, code, name, credits, facultyId, teacherId, labTeacherId, lecHours, labHours, isLab, providerId, specialty) {
+    document.getElementById('form_course_provider').value = providerId || '';
+    document.getElementById('form_course_specialty').value = specialty || '';
+    document.getElementById('form_course_id').value = id;
+    document.getElementById('form_course_code').value = code;
+    document.getElementById('form_course_name').value = name;
+    document.getElementById('form_course_credits').value = credits;
+    document.getElementById('form_course_faculty').value = facultyId || '';
+    document.getElementById('form_course_teacher').value = teacherId || '';
+    document.getElementById('form_course_lab_teacher').value = labTeacherId || '';
+    document.getElementById('form_course_lec_hours').value = lecHours;
+    document.getElementById('form_course_lab_hours').value = labHours;
+    document.getElementById('form_course_is_lab').checked = Boolean(isLab);
+    document.getElementById('btn-cancel-course-edit').style.display = 'inline-flex';
+    document.getElementById('course-form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetCourseForm() {
+    document.getElementById('form_course_provider').value = '';
+    document.getElementById('form_course_specialty').value = '';
+    document.getElementById('form_course_id').value = '';
+    document.getElementById('form_course_code').value = '';
+    document.getElementById('form_course_name').value = '';
+    document.getElementById('form_course_credits').value = '6';
+    document.getElementById('form_course_faculty').value = '';
+    document.getElementById('form_course_teacher').value = '';
+    document.getElementById('form_course_lab_teacher').value = '';
+    document.getElementById('form_course_lec_hours').value = '2';
+    document.getElementById('form_course_lab_hours').value = '2';
+    document.getElementById('form_course_is_lab').checked = false;
+    document.getElementById('btn-cancel-course-edit').style.display = 'none';
+}
+</script>
 {% endblock %}

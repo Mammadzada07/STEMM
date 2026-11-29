@@ -1,15 +1,13 @@
 {% extends "base.html" %}
 
 {% block title %}Teacher Dashboard - Smart Timetable System{% endblock %}
-{% block page_title %}Teacher Dashboard{% endblock %}
+{% block page_title %}<span data-i18n="teacher_dashboard_title">Teacher Dashboard</span>{% endblock %}
 
 {% block content %}
-<div class="panel" style="background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white;">
-    <div class="panel-body" style="display: flex; justify-content: space-between; align-items: center;">
-        <div>
-            <h2 style="color: white; margin-bottom: 8px;">Welcome back, {{ user.full_name }}!</h2>
-            <p style="color: rgba(255,255,255,0.8);"><i class="fa-solid fa-chalkboard-user"></i> Department of {{ user.department }}</p>
-        </div>
+<div class="excel-builder-header">
+    <div>
+        <h2 class="excel-builder-title"><span data-i18n="welcome_back">Welcome back</span>, {{ user.full_name }}!</h2>
+        <p class="excel-builder-subtitle"><i class="fa-solid fa-chalkboard-user text-primary"></i> <span data-i18n="department">Department</span>: <span data-i18n-dynamic="true">{{ user.department }}</span></p>
     </div>
 </div>
 
@@ -36,13 +34,115 @@
         </div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon" style="background: #fef3c7; color: #92400e;"><i class="fa-solid fa-clipboard-list"></i></div>
+        <div class="stat-icon" style="background: #fef3c7; color: #b45309;"><i class="fa-solid fa-clipboard-list"></i></div>
         <div class="stat-details">
             <h3 data-i18n="pending_grades">Pending Grades</h3>
             <p>{{ pending }}</p>
         </div>
     </div>
 </div>
+
+<!-- Teacher Course Competencies (TEACHER_COMPETENCY — BR3, FR4) -->
+{% if open_announcements or auto_notices %}
+<div class="panel" style="margin-bottom: 20px;" id="cf-announcements-panel">
+    <div class="panel-header">
+        <h3 class="panel-title"><i class="fa-solid fa-bullhorn text-primary"></i> <span data-i18n="announcements_heading">Elanlar</span></h3>
+        <span class="badge badge-primary" id="cf-count">{{ open_announcements|length }}</span>
+    </div>
+    <div class="panel-body" style="padding: 0;">
+        {% for n in auto_notices %}
+        <div style="padding: 10px 22px; border-bottom: 1px solid var(--border); font-size: 13px;">
+            <span class="badge badge-info"><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="auto_assigned_badge">Avtomatik təyin edildi</span></span>
+            <strong>{{ n.course.code }}</strong> <span data-i18n-dynamic="true">{{ n.course.name }}</span>
+        </div>
+        {% endfor %}
+        {% for a in open_announcements %}
+        <div class="cf-item" data-ann-id="{{ a.id }}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 22px; border-bottom: 1px solid var(--border);">
+            <div>
+                <strong>{{ a.course.code }}</strong> &mdash; <span data-i18n-dynamic="true">{{ a.course.name }}</span>
+                <div class="text-muted" style="font-size: 12px;">
+                    <span data-i18n-dynamic="true">{{ a.course.department or '' }}</span>{% if a.host_faculty %} &mdash; <span data-i18n-dynamic="true">{{ a.host_faculty.name }}</span>{% endif %}
+                    &bull; {{ a.course.credits }} <span data-i18n="credits">Credits</span>
+                    &bull; {{ a.course.lecture_hours or 0 }}+{{ a.course.lab_hours or 0 }} h
+                    {% if a.required_specialty %}&bull; {{ a.required_specialty }}{% endif %}
+                </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm cf-claim-btn" data-url="{{ url_for('claim_announcement', ann_id=a.id) }}">
+                <i class="fa-solid fa-hand"></i> <span data-i18n="claim_course_btn">Dərsi götür</span>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if all_courses is defined %}
+<div class="panel" style="margin-bottom: 20px;" id="teacher-competency-panel">
+    <div class="panel-header">
+        <h3 class="panel-title">
+            <i class="fa-solid fa-certificate text-primary"></i>
+            <span data-i18n="my_course_competencies_heading">My Qualified Course Competencies (BR3)</span>
+        </h3>
+        <span class="course-limit-counter" id="course-limit-counter"
+              data-configured="{{ 1 if limit_info.configured else 0 }}"
+              data-base="{{ limit_info.base if limit_info.configured else '' }}"
+              data-max-extra="{{ limit_info.max_extra if limit_info.configured else '' }}"
+              data-limit-msg="{{ limit_reached_msg }}"
+              data-api="{{ url_for('api_teacher_competencies') }}">
+            <span data-i18n="selected_courses_label">Seçilən fənlər</span>:
+            <span id="cl-count">{{ competent_course_ids|length if competent_course_ids is defined else 0 }}</span>{% if limit_info.configured %}<span>/{{ limit_info.base }}</span>
+            <span>(<span data-i18n="extra_label">Əlavə</span>: <span id="cl-extra">{{ limit_info.extra_used }}</span>/{{ limit_info.max_extra }})</span>{% endif %}
+        </span>
+    </div>
+    <div class="panel-body">
+        <p class="text-muted" style="margin-bottom: 14px; font-size: 13px;" data-i18n="teacher_competency_desc">
+            Select the academic courses you are qualified to teach. Under Business Rule BR3, you can only be scheduled for courses registered in your Teacher Competency profile.
+        </p>
+        <div class="course-extra-warning" id="course-extra-warning">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span data-i18n="extra_course_warning">Bu fənn əlavə fənn hesab olunur</span>
+        </div>
+        <form method="POST" action="{{ url_for('teacher_competencies') }}" id="competency-form">
+            <input type="hidden" name="next" value="{{ url_for('teacher_dashboard') }}">
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-bottom: 14px;">
+                {% for c in all_courses %}
+                <label style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; background: var(--bg-secondary); font-size: 13px;">
+                    <input type="checkbox" class="competency-cb" name="course_ids" value="{{ c.id }}" {% if competent_course_ids is defined and c.id in competent_course_ids %}checked{% endif %}>
+                    <span>
+                        <strong style="color: var(--primary);">{{ c.code }}</strong> &mdash;
+                        <span data-i18n-dynamic="true">{{ c.name }}</span>
+                        <span class="text-muted" style="font-size: 11.5px;">({{ c.credits }} cr)</span>
+                    </span>
+                </label>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary" id="competency-save-btn">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span data-i18n="save_competencies_btn">Save Course Competencies</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Teacher Availability gate: hidden until at least one course is selected -->
+{% set has_courses = (competent_course_ids|length > 0) if competent_course_ids is defined else false %}
+<div style="margin-bottom: 20px;" id="availability-gate">
+    <div class="availability-gate-notice-wrap {% if has_courses %}is-closed{% endif %}" id="availability-gate-notice">
+        <div class="availability-gate-notice">
+            <i class="fa-solid fa-circle-info"></i>
+            <span data-i18n="availability_needs_courses">Uyğunluq saatlarını təyin etmək üçün əvvəlcə tədris edəcəyiniz fənləri əlavə edin</span>
+        </div>
+    </div>
+    <div class="availability-gate-section {% if has_courses %}is-open{% endif %}" id="availability-gate-section">
+        <div class="panel" style="margin: 0;">
+            <div class="panel-header">
+                <h3 class="panel-title"><i class="fa-solid fa-user-clock text-primary"></i> <span data-i18n="teacher_availability_title">Uyğunluq saatları</span></h3>
+                <a href="{{ url_for('teacher_availability') }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-calendar-check"></i> <span data-i18n="manage_availability_btn">Uyğunluq saatlarını təyin et</span></a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
 
 <div class="panel">
     <div class="panel-header">
@@ -64,31 +164,136 @@
                 <tbody>
                     {% for item in timetable %}
                     <tr>
-                        <td><span class="badge badge-primary">{{ item.entry.day }}</span></td>
+                        <td><span class="badge badge-primary" data-i18n-dynamic="true">{{ item.entry.day }}</span></td>
                         <td style="font-weight: 500;">{{ item.entry.time_start }} - {{ item.entry.time_end }}</td>
                         <td>
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <div style="width: 12px; height: 12px; border-radius: 50%; background-color: {{ item.course.color }};"></div>
-                                <strong>{{ item.course.code }}</strong> {{ item.course.name }}
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <div style="width: 10px; height: 10px; border-radius: 50%; background-color: {{ item.course.color or 'var(--primary)' }};"></div>
+                                <strong>{{ item.course.code }}</strong> <span data-i18n-dynamic="true">{{ item.course.name }}</span>
+                                <span class="badge badge-info">{{ item.course.credits }} <span data-i18n="credits">Credits</span></span>
                             </div>
                         </td>
-                        <td>{{ item.room.name }}</td>
-                        <td><span class="badge badge-info">{{ item.group.name }}</span></td>
+                        <td>
+                            {% if item.room and item.room.is_lab %}
+                            <span class="badge lab-room-badge"><i class="fa-solid fa-flask"></i> {{ item.room.name }}</span>
+                            {% else %}
+                            {{ item.room.name }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge badge-info">{{ item.group.name }}</span>
+                            {% if item.entry.subgroup %}
+                            <span class="badge lab-room-badge" style="margin-left: 4px;"><span data-i18n-dynamic="true">{{ item.entry.subgroup }}</span> ({{ item.entry.subgroup_size or item.group.size }})</span>
+                            {% endif %}
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
         {% else %}
-        <div style="text-align: center; padding: 40px; color: var(--muted);">
-            <i class="fa-regular fa-calendar-xmark" style="font-size: 48px; margin-bottom: 16px; color: var(--border);"></i>
+        <div style="text-align: center; padding: 36px; color: var(--text-muted);">
+            <i class="fa-regular fa-calendar-xmark" style="font-size: 42px; margin-bottom: 12px; color: var(--border-bright);"></i>
             {% if not is_published %}
-            <p>The teaching schedule has not been published yet. Please check back later.</p>
+            <p data-i18n="teaching_schedule_not_published">The teaching schedule has not been published yet. Please check back later.</p>
             {% else %}
-            <p>No classes scheduled for you yet.</p>
+            <p data-i18n="no_classes_scheduled_you">No classes scheduled for you yet.</p>
             {% endif %}
         </div>
         {% endif %}
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.cf-claim-btn').forEach(btn => btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+            const resp = await fetch(btn.dataset.url, { method: 'POST', headers: { 'X-Requested-With': 'fetch' } });
+            const data = await resp.json().catch(() => ({}));
+            if (resp.ok && data.success) {
+                showToast(window.t('course_claimed', 'Fənn sizə təyin edildi'), 'success');
+                setTimeout(() => location.reload(), 900);
+                return;
+            }
+            const msg = data.error_code === 'course_limit_reached' ? window.t('course_limit_reached', data.error)
+                      : data.error_code === 'already_claimed' ? window.t('announcement_already_claimed', data.error)
+                      : (data.error || 'Error');
+            showToast(msg, 'error');
+            if (data.error_code === 'already_claimed') setTimeout(() => location.reload(), 1200);
+        } catch (e) { showToast('Error', 'error'); }
+        btn.disabled = false;
+    }));
+});
+document.addEventListener('DOMContentLoaded', () => {
+    const counter = document.getElementById('course-limit-counter');
+    if (!counter) return;
+    const tr = (k, f) => (window.t ? window.t(k, f) : f);
+    const configured = counter.dataset.configured === '1';
+    const base = configured ? parseInt(counter.dataset.base, 10) : null;
+    const maxExtra = configured ? parseInt(counter.dataset.maxExtra, 10) : null;
+    const hardMax = configured ? base + maxExtra : null;
+    const boxes = Array.from(document.querySelectorAll('.competency-cb'));
+    const warning = document.getElementById('course-extra-warning');
+    const saveBtn = document.getElementById('competency-save-btn');
+    if (saveBtn) saveBtn.style.display = 'none'; // autosave replaces the manual save button
+
+    function selectedCount() { return boxes.filter(b => b.checked).length; }
+
+    function refresh() {
+        const n = selectedCount();
+        document.getElementById('cl-count').textContent = n;
+        const extraEl = document.getElementById('cl-extra');
+        if (configured) {
+            if (extraEl) extraEl.textContent = Math.max(0, n - base);
+            counter.classList.toggle('is-extra', n > base && n < hardMax);
+            counter.classList.toggle('is-full', n >= hardMax && n > base);
+            if (warning) warning.classList.toggle('is-visible', n > base);
+        }
+        const notice = document.getElementById('availability-gate-notice');
+        const section = document.getElementById('availability-gate-section');
+        if (notice && section) {
+            notice.classList.toggle('is-closed', n > 0);
+            section.classList.toggle('is-open', n > 0);
+        }
+    }
+
+    async function persist(cb) {
+        const wasChecked = cb.checked;
+        try {
+            const resp = await fetch(counter.dataset.api, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: wasChecked ? 'add' : 'remove', course_ids: [cb.value] })
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok || !data.success) {
+                cb.checked = !wasChecked;
+                const msg = data.error_code === 'course_limit_reached'
+                    ? tr('course_limit_reached', counter.dataset.limitMsg)
+                    : (data.error || 'Error');
+                showToast(msg, 'error');
+            }
+        } catch (e) {
+            cb.checked = !wasChecked;
+            showToast('Error', 'error');
+        }
+        refresh();
+    }
+
+    boxes.forEach(cb => cb.addEventListener('change', () => {
+        if (cb.checked && configured && selectedCount() > hardMax) {
+            cb.checked = false;
+            showToast(tr('course_limit_reached', counter.dataset.limitMsg), 'error');
+            refresh();
+            return;
+        }
+        refresh();
+        persist(cb);
+    }));
+    refresh();
+});
+</script>
 {% endblock %}

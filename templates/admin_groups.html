@@ -1,32 +1,187 @@
 {% extends "base.html" %}
 {% block title %}Manage Groups - Smart Timetable System{% endblock %}
-{% block page_title %}Manage Groups{% endblock %}
+{% block page_title %}<span data-i18n="manage_groups">Manage Groups</span>{% endblock %}
 
 {% block content %}
+<div class="panel" style="margin-bottom: 22px;" id="group-form-panel">
+    <div class="panel-header">
+        <h3 class="panel-title"><i class="fa-solid fa-plus-circle text-primary"></i> <span data-i18n="add_edit_group">Add / Edit Student Group</span></h3>
+    </div>
+    <div class="panel-body">
+        <form method="POST" action="{{ url_for('admin_groups') }}">
+            <input type="hidden" name="group_id" id="form_group_id" value="">
+            <div class="admin-filter-bar admin-filter-bar-wide">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="group_name">Group Name *</label>
+                    <input type="text" name="name" id="form_group_name" class="form-control" placeholder="e.g. 050613-101" required>
+                </div>
+                {% if majors is defined and majors %}
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="major">Major (Catalog)</label>
+                    <select name="major_id" id="form_group_major_id" class="form-control" onchange="syncMajorSelection(this)">
+                        <option value="">-- Select Major --</option>
+                        {% for m in majors %}
+                        <option value="{{ m.id }}" data-name="{{ m.name }}" data-faculty-id="{{ m.faculty_id or '' }}">{{ m.code }} &mdash; {{ m.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="major">Major Name</label>
+                    <input type="text" name="major" id="form_group_major" class="form-control" value="Kompüter elmləri">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="faculty">Faculty</label>
+                    <select name="faculty_id" id="form_group_faculty" class="form-control">
+                        <option value="">-- Select Faculty --</option>
+                        {% for f in faculties %}
+                        <option value="{{ f.id }}">{{ f.code }} &mdash; {{ f.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="group_size">Group Size (Students) *</label>
+                    <input type="number" name="size" id="form_group_size" class="form-control" value="25" min="1" max="500" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="year">Year</label>
+                    <input type="number" name="year" id="form_group_year" class="form-control" value="1" min="1" max="6">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="shift">Shift</label>
+                    <select name="shift" id="form_group_shift" class="form-control">
+                        <option value="Səhər">Səhər</option>
+                        <option value="Günorta">Günorta</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px;">
+                <button type="button" class="btn btn-outline" id="btn-cancel-group-edit" style="display: none;" onclick="resetGroupForm()">
+                    <span data-i18n="cancel">Cancel</span>
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="save_group_btn">Save Group</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="panel">
     <div class="panel-header">
         <h3 class="panel-title"><i class="fa-solid fa-users text-primary"></i> <span data-i18n="student_groups">Student Groups</span></h3>
+        <span class="badge badge-primary">{{ group_rows|length }} <span data-i18n="nav_groups">Groups</span></span>
     </div>
     <div class="panel-body">
+        <div class="admin-filter-bar">
+            <div class="form-group">
+                <label class="form-label" data-i18n="group_name">Group Name</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="groups" data-admin-filter-field="group" type="search" placeholder="Filter by group name">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-i18n="faculty">Faculty</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="groups" data-admin-filter-field="faculty" type="search" placeholder="Filter by faculty">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-i18n="year">Year</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="groups" data-admin-filter-field="year" type="search" placeholder="Filter by year">
+            </div>
+        </div>
+
         <div class="table-responsive">
-            <table class="table">
+            <table class="table admin-table">
                 <thead>
                     <tr>
                         <th data-i18n="group_name">Group Name</th>
-                        <th data-i18n="year">Year</th>
+                        <th data-i18n="faculty">Faculty</th>
+                        <th data-i18n="major">Major</th>
                         <th data-i18n="group_size">Group Size</th>
-                        <th data-i18n="actions">Actions</th>
+                        <th data-i18n="lab_subgroups">Lab Subgroups (2-Split)</th>
+                        <th data-i18n="shift">Shift</th>
+                        <th data-i18n="nav_students">Students</th>
+                        <th data-i18n="actions" style="text-align: right;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for g in groups %}
-                    <tr>
-                        <td><span class="badge badge-primary" style="background: rgba(0,0,0,0.05); color: var(--text);"><strong>{{ g.name }}</strong></span></td>
-                        <td>Year {{ g.year }}</td>
-                        <td>{{ g.size }} Students</td>
+                    {% for row in group_rows %}
+                    {% set g = row.group %}
+                    <tr class="admin-data-row admin-click-row"
+                        data-filter-scope="groups"
+                        data-group="{{ g.name|lower }}"
+                        data-faculty="{{ ((g.faculty.code ~ ' ' ~ g.faculty.name) if g.faculty else '')|lower }}"
+                        data-year="{{ g.year }}"
+                        data-detail-target="group-detail-{{ g.id }}">
+                        <td><span class="badge badge-primary"><strong>{{ g.name }}</strong></span></td>
                         <td>
-                            <button class="btn btn-sm btn-outline"><i class="fa-solid fa-pen"></i></button>
-                            <button class="btn btn-sm btn-outline" style="color: var(--danger); border-color: var(--danger);"><i class="fa-solid fa-trash"></i></button>
+                            {% if g.faculty %}
+                            <span class="badge badge-primary">{{ g.faculty.code }}</span>
+                            <span class="text-muted" style="font-size: 12px;" data-i18n-dynamic="true">{{ g.faculty.name }}</span>
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td data-i18n-dynamic="true">{{ g.major or 'Kompüter Mühəndisliyi' }}</td>
+                        <td><strong>{{ g.size }}</strong> <span data-i18n="nav_students">Students</span></td>
+                        <td>
+                            {% for sg in row.subgroups %}
+                            <span class="badge lab-room-badge" style="margin-right: 4px;">
+                                <span data-i18n-dynamic="true">{{ sg.label }}</span>: {{ sg.size }}
+                            </span>
+                            {% endfor %}
+                        </td>
+                        <td><span class="badge badge-info" data-i18n-dynamic="true">{{ g.shift or 'Səhər' }}</span></td>
+                        <td><span class="badge badge-info">{{ row.students|length }} Students</span></td>
+                        <td style="text-align: right;" onclick="event.stopPropagation();">
+                            <div style="display: inline-flex; gap: 6px;">
+                                <button type="button" class="btn btn-outline btn-sm"
+                                        onclick="editGroupRow('{{ g.id }}', '{{ g.name|replace("'", "\\'") }}', '{{ (g.major or '')|replace("'", "\\'") }}', '{{ g.faculty_id or '' }}', '{{ g.size }}', '{{ g.year }}', '{{ g.shift or 'Səhər' }}', '{{ g.major_id or '' }}')">
+                                    <i class="fa-solid fa-pen"></i> <span data-i18n="edit_btn">Edit</span>
+                                </button>
+                                <form action="{{ url_for('delete_admin_group', group_id=g.id) }}" method="POST" style="display: inline;">
+                                    <button type="submit" class="btn btn-outline btn-danger-outline btn-sm" title="Delete Group">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="admin-detail-row" id="group-detail-{{ g.id }}" hidden>
+                        <td colspan="8">
+                            <div class="admin-detail-card">
+                                <div class="admin-detail-grid">
+                                    <div>
+                                        <span class="admin-detail-label" data-i18n="group">Group</span>
+                                        <strong>{{ g.name }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label" data-i18n="faculty">Faculty</span>
+                                        <strong>{{ (g.faculty.code ~ ' - ' ~ g.faculty.name) if g.faculty else 'Unassigned' }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label" data-i18n="major">Major</span>
+                                        <strong data-i18n-dynamic="true">{{ g.major or 'Kompüter Mühəndisliyi' }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label" data-i18n="capacity">Total &amp; Lab Subgroups</span>
+                                        <strong>{{ g.size }} Students (Subgroup 1: {{ row.subgroups[0].size }}, Subgroup 2: {{ row.subgroups[1].size }})</strong>
+                                    </div>
+                                </div>
+                                <div class="admin-detail-section">
+                                    <h4 data-i18n="students_in_group">Students in This Group</h4>
+                                    {% if row.students %}
+                                    <div class="admin-mini-list">
+                                        {% for student in row.students %}
+                                        <div>
+                                            <strong>{{ student.full_name }}</strong>
+                                            <span>{{ student.email }}</span>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    <p class="text-muted">No students assigned to this group.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
                         </td>
                     </tr>
                     {% endfor %}
@@ -35,4 +190,43 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function syncMajorSelection(sel) {
+    if (!sel) return;
+    const opt = sel.options[sel.selectedIndex];
+    if (opt && opt.dataset.name) {
+        const mInput = document.getElementById('form_group_major');
+        if (mInput) mInput.value = opt.dataset.name;
+    }
+    if (opt && opt.dataset.facultyId) {
+        const fInput = document.getElementById('form_group_faculty');
+        if (fInput) fInput.value = opt.dataset.facultyId;
+    }
+}
+function editGroupRow(id, name, major, facultyId, size, year, shift, majorId) {
+    document.getElementById('form_group_id').value = id;
+    document.getElementById('form_group_name').value = name;
+    document.getElementById('form_group_major').value = major;
+    if (document.getElementById('form_group_major_id')) document.getElementById('form_group_major_id').value = majorId || '';
+    document.getElementById('form_group_faculty').value = facultyId || '';
+    document.getElementById('form_group_size').value = size;
+    document.getElementById('form_group_year').value = year;
+    document.getElementById('form_group_shift').value = shift;
+    document.getElementById('btn-cancel-group-edit').style.display = 'inline-flex';
+    document.getElementById('group-form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function resetGroupForm() {
+    document.getElementById('form_group_id').value = '';
+    document.getElementById('form_group_name').value = '';
+    document.getElementById('form_group_major').value = 'Kompüter elmləri';
+    if (document.getElementById('form_group_major_id')) document.getElementById('form_group_major_id').value = '';
+    document.getElementById('form_group_faculty').value = '';
+    document.getElementById('form_group_size').value = '25';
+    document.getElementById('form_group_year').value = '1';
+    document.getElementById('btn-cancel-group-edit').style.display = 'none';
+}
+</script>
 {% endblock %}

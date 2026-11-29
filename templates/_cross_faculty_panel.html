@@ -1,0 +1,72 @@
+<div class="panel" id="cross-faculty-panel">
+    <div class="panel-header">
+        <h3 class="panel-title">
+            <i class="fa-solid fa-share-nodes text-primary"></i>
+            <span data-i18n="cross_faculty_heading">Cross-faculty course announcements</span>
+        </h3>
+        <form action="{{ url_for('admin_auto_assign_announcements') }}" method="POST" style="margin: 0;">
+            <input type="hidden" name="next" value="{{ url_for('admin_dashboard') }}">
+            <button type="submit" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span data-i18n="auto_assign_open_btn">Auto-assign open courses</span>
+            </button>
+        </form>
+    </div>
+    <div class="panel-body">
+        {% if cf_overflow %}
+        <div class="alert alert-error" style="margin-bottom: 14px;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span data-i18n="overflow_warning">No suitable teacher found — all teachers have reached their limit</span>
+            ({{ cf_overflow|length }})
+        </div>
+        {% endif %}
+
+        {% if cf_rows %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th data-i18n="course">Course</th>
+                        <th data-i18n="host_faculty_label">Host</th>
+                        <th data-i18n="target_faculty_label">Target</th>
+                        <th data-i18n="specialty_label">Specialty</th>
+                        <th data-i18n="teacher">Teacher</th>
+                        <th data-i18n="status">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ann in cf_rows %}
+                    <tr>
+                        <td>
+                            {% if ann.course %}
+                            <span class="badge badge-primary">{{ ann.course.code }}</span>
+                            <strong data-i18n-dynamic="true">{{ ann.course.name }}</strong>
+                            {% else %}
+                            &mdash;
+                            {% endif %}
+                        </td>
+                        <td data-i18n-dynamic="true">{{ ann.host_faculty.name if ann.host_faculty else '—' }}</td>
+                        <td data-i18n-dynamic="true">{{ ann.target_faculty.name if ann.target_faculty else '—' }}</td>
+                        <td data-i18n-dynamic="true">{{ ann.required_specialty or '—' }}</td>
+                        <td>{{ ann.assigned_teacher.full_name if ann.assigned_teacher else '—' }}</td>
+                        <td>
+                            {% if ann.status == 'open' %}
+                            <span class="badge badge-info" data-i18n="cf_status_open">Open</span>
+                            {% elif ann.status == 'claimed' %}
+                            <span class="badge badge-success" data-i18n="cf_status_claimed">Claimed</span>
+                            {% elif ann.status == 'auto_assigned' %}
+                            <span class="badge badge-primary" data-i18n="cf_status_auto_assigned">Auto-assigned</span>
+                            {% else %}
+                            <span class="badge badge-danger" data-i18n="cf_status_unassigned_overflow">Overflow</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted" style="margin: 0;" data-i18n="no_cross_faculty">No open course announcements.</p>
+        {% endif %}
+    </div>
+</div>

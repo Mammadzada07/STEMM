@@ -1,40 +1,227 @@
 {% extends "base.html" %}
 {% block title %}Manage Students - Smart Timetable System{% endblock %}
-{% block page_title %}Manage Students{% endblock %}
+{% block page_title %}<span data-i18n="nav_manage_students">Manage Students</span>{% endblock %}
 
 {% block content %}
+<div class="panel" style="margin-bottom: 22px;" id="student-form-panel">
+    <div class="panel-header">
+        <h3 class="panel-title"><i class="fa-solid fa-plus-circle text-primary"></i> <span data-i18n="add_edit_student">Add / Edit Student</span></h3>
+    </div>
+    <div class="panel-body">
+        <form method="POST" action="{{ url_for('admin_students') }}">
+            <input type="hidden" name="student_id" id="form_student_id" value="">
+            <div class="admin-filter-bar admin-filter-bar-wide">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="full_name">Full Name *</label>
+                    <input type="text" name="full_name" id="form_student_name" class="form-control" placeholder="e.g. Aysel Mammadova" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="user_code">Student Code</label>
+                    <input type="text" name="code" id="form_student_code" class="form-control" placeholder="e.g. s109727" maxlength="10">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="email">Email *</label>
+                    <input type="email" name="email" id="form_student_email" class="form-control" placeholder="e.g. s109727@student.test.edu.az" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="father_name">Father's Name</label>
+                    <input type="text" name="father_name" id="form_student_father" class="form-control" placeholder="e.g. Rəşid">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="gender">Gender</label>
+                    <select name="gender" id="form_student_gender" class="form-control">
+                        <option value="">--</option>
+                        <option value="M">M</option>
+                        <option value="F">F</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="birth_date">Birth Date</label>
+                    <input type="date" name="birth_date" id="form_student_birth" class="form-control">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="phone">Phone</label>
+                    <input type="text" name="phone" id="form_student_phone" class="form-control" placeholder="+994 50 000 00 00">
+                </div>
+                {% if majors is defined and majors %}
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="major">Major</label>
+                    <select name="major_id" id="form_student_major" class="form-control">
+                        <option value="">-- Select Major --</option>
+                        {% for m in majors %}
+                        <option value="{{ m.id }}">{{ m.code }} &mdash; {{ m.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="faculty">Faculty</label>
+                    <select name="faculty_id" id="form_student_faculty" class="form-control">
+                        <option value="">-- Select Faculty --</option>
+                        {% for f in faculties %}
+                        <option value="{{ f.id }}">{{ f.code }} &mdash; {{ f.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="group">Student Group</label>
+                    <select name="group_id" id="form_student_group" class="form-control">
+                        <option value="">-- Select Group --</option>
+                        {% for g in groups %}
+                        <option value="{{ g.id }}">{{ g.name }} ({{ g.size }} students)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="department">Department</label>
+                    <input type="text" name="department" id="form_student_dept" class="form-control" value="Kompüter Mühəndisliyi">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="year">Year</label>
+                    <input type="number" name="year" id="form_student_year" class="form-control" value="1" min="1" max="6">
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px;">
+                <button type="button" class="btn btn-outline" id="btn-cancel-student-edit" style="display: none;" onclick="resetStudentForm()">
+                    <span data-i18n="cancel">Cancel</span>
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="save_student_btn">Save Student</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="panel">
     <div class="panel-header">
         <h3 class="panel-title"><i class="fa-solid fa-user-graduate text-primary"></i> <span data-i18n="enrolled_students">Enrolled Students</span></h3>
+        <span class="badge badge-primary">{{ student_rows|length }} <span data-i18n="students">Students</span></span>
     </div>
     <div class="panel-body">
+        <div class="admin-filter-bar">
+            <div class="form-group">
+                <label class="form-label" data-i18n="name">Name</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="students" data-admin-filter-field="name" type="search" placeholder="Filter by student name" data-i18n-placeholder="filter_by_student_name">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-i18n="faculty">Faculty</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="students" data-admin-filter-field="faculty" type="search" placeholder="Filter by faculty" data-i18n-placeholder="filter_by_faculty">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-i18n="department">Department</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="students" data-admin-filter-field="department" type="search" placeholder="Filter by department" data-i18n-placeholder="filter_by_department">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-i18n="year">Year</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="students" data-admin-filter-field="year" type="search" placeholder="Filter by year" data-i18n-placeholder="filter_by_year">
+            </div>
+        </div>
+
         <div class="table-responsive">
-            <table class="table">
+            <table class="table admin-table">
                 <thead>
                     <tr>
                         <th data-i18n="avatar">Avatar</th>
                         <th data-i18n="name">Name</th>
                         <th data-i18n="email">Email</th>
+                        <th data-i18n="faculty">Faculty</th>
                         <th data-i18n="department">Department</th>
                         <th data-i18n="year">Year</th>
-                        <th data-i18n="actions">Actions</th>
+                        <th data-i18n="group">Group</th>
+                        <th style="text-align: right;" data-i18n="actions">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for s in students %}
-                    <tr>
-                        <td>
-                            <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;">
-                                {{ s.avatar_initials }}
-                            </div>
-                        </td>
+                    {% for row in student_rows %}
+                    {% set s = row.student %}
+                    <tr class="admin-data-row admin-click-row"
+                        data-filter-scope="students"
+                        data-name="{{ s.full_name|lower }}"
+                        data-faculty="{{ ((s.faculty.code ~ ' ' ~ s.faculty.name) if s.faculty else '')|lower }}"
+                        data-department="{{ (s.department or '')|lower }}"
+                        data-year="{{ s.year or '' }}"
+                        data-detail-target="student-detail-{{ s.id }}">
+                        <td><div class="admin-avatar">{{ s.avatar_initials }}</div></td>
                         <td><strong>{{ s.full_name }}</strong></td>
                         <td class="text-muted">{{ s.email }}</td>
+                        <td>
+                            {% if s.faculty %}
+                            <span class="badge badge-primary" title="{{ s.faculty.name }}">{{ s.faculty.code }}</span>
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
                         <td data-i18n-dynamic="true">{{ s.department or 'N/A' }}</td>
                         <td>{{ s.year or '-' }}</td>
-                        <td>
-                            <button class="btn btn-sm btn-outline"><i class="fa-solid fa-pen"></i></button>
-                            <button class="btn btn-sm btn-outline" style="color: var(--danger); border-color: var(--danger);"><i class="fa-solid fa-trash"></i></button>
+                        <td>{% if row.group %}<span class="badge badge-info">{{ row.group.name }}</span>{% else %}<span class="text-muted">Unassigned</span>{% endif %}</td>
+                        <td style="text-align: right;" onclick="event.stopPropagation();">
+                            <div style="display: inline-flex; gap: 6px;">
+                                <button type="button" class="btn btn-outline btn-sm"
+                                        onclick="editStudentRow('{{ s.id }}', '{{ s.full_name|replace("'", "\\'") }}', '{{ s.email }}', '{{ s.faculty_id or '' }}', '{{ s.group_id or '' }}', '{{ (s.department or '')|replace("'", "\\'") }}', '{{ s.year or 1 }}', '{{ s.code or '' }}', '{{ (s.father_name or '')|replace("'", "\\'") }}', '{{ s.gender or '' }}', '{{ s.birth_date or '' }}', '{{ (s.phone or '')|replace("'", "\\'") }}', '{{ s.major_id or '' }}')">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <form action="{{ url_for('admin_reset_user_password') }}" method="POST" style="display: inline;">
+                                    <input type="hidden" name="user_id" value="{{ s.id }}">
+                                    <input type="hidden" name="next" value="{{ url_for('admin_students') }}">
+                                    <button type="submit" class="btn btn-outline btn-sm" title="Reset password to {{ default_password or '123456789' }}">
+                                        <i class="fa-solid fa-rotate-left"></i> Reset PW
+                                    </button>
+                                </form>
+                                <form action="{{ url_for('delete_admin_student', student_id=s.id) }}" method="POST" style="display: inline;">
+                                    <button type="submit" class="btn btn-outline btn-danger-outline btn-sm" title="Delete Student">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="admin-detail-row" id="student-detail-{{ s.id }}" hidden>
+                        <td colspan="8">
+                            <div class="admin-detail-card">
+                                <div class="admin-detail-grid">
+                                    <div>
+                                        <span class="admin-detail-label">Full Name</span>
+                                        <strong>{{ s.full_name }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label">Faculty</span>
+                                        <strong>{{ (s.faculty.code ~ ' - ' ~ s.faculty.name) if s.faculty else 'Unassigned' }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label">Department</span>
+                                        <strong>{{ s.department or 'N/A' }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label">Year</span>
+                                        <strong>{{ s.year or '-' }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label">Group</span>
+                                        <strong>{{ row.group.name if row.group else 'Unassigned' }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label">Code / Father's Name</span>
+                                        <strong>{{ s.code or '—' }} / {{ s.father_name or '—' }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="admin-detail-label">Gender / Birth Date / Phone</span>
+                                        <strong>{{ s.gender or '—' }} &bull; {{ s.birth_date or '—' }} &bull; {{ s.phone or '—' }}</strong>
+                                    </div>
+                                </div>
+                                <div class="admin-detail-section">
+                                    <h4>Enrolled Subjects</h4>
+                                    {% if row.courses %}
+                                    <div class="admin-chip-list">
+                                        {% for item in row.courses %}
+                                        <span class="admin-chip">{{ item.course.code }} - {{ item.course.name }} ({{ item.course.credits }} cr){% if item.teacher %} / {{ item.teacher.full_name }}{% endif %}</span>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    <p class="text-muted">No enrolled subjects found.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
                         </td>
                     </tr>
                     {% endfor %}
@@ -43,4 +230,42 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function editStudentRow(id, name, email, facultyId, groupId, dept, year, code, father, gender, birthDate, phone, majorId) {
+    document.getElementById('form_student_id').value = id;
+    document.getElementById('form_student_name').value = name;
+    document.getElementById('form_student_email').value = email;
+    document.getElementById('form_student_faculty').value = facultyId || '';
+    document.getElementById('form_student_group').value = groupId || '';
+    document.getElementById('form_student_dept').value = dept;
+    document.getElementById('form_student_year').value = year;
+    if (document.getElementById('form_student_code')) document.getElementById('form_student_code').value = code || '';
+    if (document.getElementById('form_student_father')) document.getElementById('form_student_father').value = father || '';
+    if (document.getElementById('form_student_gender')) document.getElementById('form_student_gender').value = gender || '';
+    if (document.getElementById('form_student_birth')) document.getElementById('form_student_birth').value = birthDate || '';
+    if (document.getElementById('form_student_phone')) document.getElementById('form_student_phone').value = phone || '';
+    if (document.getElementById('form_student_major')) document.getElementById('form_student_major').value = majorId || '';
+    document.getElementById('btn-cancel-student-edit').style.display = 'inline-flex';
+    document.getElementById('student-form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function resetStudentForm() {
+    document.getElementById('form_student_id').value = '';
+    document.getElementById('form_student_name').value = '';
+    document.getElementById('form_student_email').value = '';
+    document.getElementById('form_student_faculty').value = '';
+    document.getElementById('form_student_group').value = '';
+    document.getElementById('form_student_dept').value = 'Kompüter elmləri';
+    document.getElementById('form_student_year').value = '1';
+    if (document.getElementById('form_student_code')) document.getElementById('form_student_code').value = '';
+    if (document.getElementById('form_student_father')) document.getElementById('form_student_father').value = '';
+    if (document.getElementById('form_student_gender')) document.getElementById('form_student_gender').value = '';
+    if (document.getElementById('form_student_birth')) document.getElementById('form_student_birth').value = '';
+    if (document.getElementById('form_student_phone')) document.getElementById('form_student_phone').value = '';
+    if (document.getElementById('form_student_major')) document.getElementById('form_student_major').value = '';
+    document.getElementById('btn-cancel-student-edit').style.display = 'none';
+}
+</script>
 {% endblock %}

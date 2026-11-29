@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}My Group & Classmates - Smart Timetable System{% endblock %}
+{% block page_title %}<span data-i18n="nav_my_group_classmates">My Group &amp; Classmates</span>{% endblock %}
+
+{% block content %}
+<div class="excel-builder-header">
+    <div>
+        <h2 class="excel-builder-title">
+            <i class="fa-solid fa-users text-primary"></i>
+            {% if user_group %}{{ user_group.name }}{% else %}<span data-i18n="nav_my_group_classmates">My Group &amp; Classmates</span>{% endif %}
+        </h2>
+        <p class="excel-builder-subtitle" data-i18n="student_classmates_card_desc">
+            View your academic group details, laboratory subgroup capacity split, and enrolled classmates.
+        </p>
+    </div>
+    <div class="excel-builder-header-actions">
+        <a href="{{ url_for('student_timetable') }}" class="btn btn-primary">
+            <i class="fa-solid fa-calendar-week"></i> <span data-i18n="view_my_timetable">View My Timetable</span>
+        </a>
+    </div>
+</div>
+
+{% if user_group %}
+<div class="grid-cards" style="margin-bottom: 20px;">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-layer-group"></i></div>
+        <div class="stat-details">
+            <h3 data-i18n="group_name">Group Name</h3>
+            <p>{{ user_group.name }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+        <div class="stat-details">
+            <h3 data-i18n="major">Major</h3>
+            <p style="font-size: 16px;" data-i18n-dynamic="true">{{ user_group.major or '—' }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+        <div class="stat-details">
+            <h3 data-i18n="group_size">Group Size</h3>
+            <p>{{ classmates|length }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-people-arrows"></i></div>
+        <div class="stat-details">
+            <h3 data-i18n="lab_subgroups">Lab Subgroups (2-Split)</h3>
+            <p style="font-size: 15px;">
+                {% for sg in subgroups %}{{ sg.label }}: {{ sg.size }}{% if not loop.last %} &bull; {% endif %}{% endfor %}
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="panel">
+    <div class="panel-header">
+        <h3 class="panel-title">
+            <i class="fa-solid fa-address-book text-primary"></i>
+            <span data-i18n="classmates_roster_heading">Enrolled Classmates in Your Academic Group</span>
+        </h3>
+        <span class="badge badge-primary">{{ classmates|length }} <span data-i18n="students">Students</span></span>
+    </div>
+    <div class="panel-body">
+        {% if classmates %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th data-i18n="avatar">Avatar</th>
+                        <th data-i18n="first_name_label">First Name</th>
+                        <th data-i18n="last_name_label">Last Name</th>
+                        <th data-i18n="email">Email</th>
+                        <th data-i18n="academic_year_label">Academic Year</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cm in classmates %}
+                    <tr>
+                        <td><div class="avatar" style="width: 32px; height: 32px; font-size: 12px;">{{ cm.avatar_initials or 'ST' }}</div></td>
+                        <td>
+                            <strong>{{ cm.first_name or cm.full_name }}</strong>
+                            {% if cm.id == user.id %}
+                            <span class="badge badge-success" style="margin-left: 6px;" data-i18n="you_badge">You</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ cm.last_name or '—' }}</td>
+                        <td>{{ cm.email }}</td>
+                        <td>{{ cm.year or (user_group.year if user_group else '—') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted" style="margin: 0;" data-i18n="no_students_in_group_subject">No students found in this group.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

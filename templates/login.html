@@ -6,7 +6,7 @@
     <title>Login - Smart Timetable System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
@@ -15,21 +15,28 @@
         <!-- Left Branding Section -->
         <div class="login-left">
             <div class="brand-showcase">
-                <div class="brand-logo-large">ST</div>
-                <h1>Smart Timetable<br>System</h1>
-                <p>The next-generation scheduling and academic management platform tailored for modern universities.</p>
-                
-                <div style="display: flex; align-items: center; gap: 12px; margin-top: 20px;">
-                    <i class="fa-solid fa-building-columns" style="font-size: 24px; color: var(--primary-light);"></i>
-                    <span style="font-size: 18px; font-weight: 500; color: var(--primary-light);">EMM</span>
+                <div class="brand-logo-large">
+                    <i class="fa-solid fa-graduation-cap"></i>
                 </div>
+
+                <h1 data-i18n="smart_timetable">Smart Timetable</h1>
+
+                <p data-i18n="login_hero_desc">A streamlined academic scheduling and examination management platform for modern universities.</p>
+
+                <ul class="brand-feature-list">
+                    <li><i class="fa-solid fa-check"></i> <span data-i18n="feature_conflict_free">Conflict-free class and exam schedules</span></li>
+                    <li><i class="fa-solid fa-check"></i> <span data-i18n="feature_multi_role">Student, Teacher, and Admin portals</span></li>
+                    <li><i class="fa-solid fa-check"></i> <span data-i18n="feature_excel_bulk">Excel import and export support</span></li>
+                    <li><i class="fa-solid fa-check"></i> <span data-i18n="feature_bilingual">Bilingual interface (EN / AZ)</span></li>
+                </ul>
             </div>
         </div>
-        
+
         <!-- Right Login Card -->
-        <div class="login-right" style="position: relative;">
+        <div class="login-right">
             <div style="position: absolute; top: 24px; right: 24px;">
-                <button id="langToggleLogin" class="btn btn-outline" style="padding: 6px 12px; background: white;">
+                <button id="langToggleLogin" class="btn btn-outline btn-sm" type="button">
+                    <i class="fa-solid fa-globe"></i>
                     <span style="font-weight: 600;">AZ</span>
                 </button>
             </div>
@@ -38,41 +45,61 @@
                     <h2 data-i18n="welcome">Welcome Back</h2>
                     <p data-i18n="sign_in_hint">Sign in to your university account</p>
                 </div>
-                
+
                 {% with messages = get_flashed_messages(with_categories=true) %}
                     {% if messages %}
                         {% for category, message in messages %}
                             <div class="alert alert-{{ category }}">
-                                <i class="fa-solid fa-circle-exclamation"></i> {{ message }}
+                                <i class="fa-solid {% if category == 'error' %}fa-circle-exclamation{% else %}fa-check-circle{% endif %}"></i>
+                                <span data-i18n-dynamic="true">{{ message }}</span>
                             </div>
                         {% endfor %}
                     {% endif %}
                 {% endwith %}
-                
+
                 <form action="{{ url_for('login') }}" method="POST">
                     <div class="form-group">
                         <label for="email" class="form-label" data-i18n="email_label">University Email</label>
-                        <input type="email" id="email" name="email" class="form-control" placeholder="e.g. user@karabakh.edu.az" required>
+                        <input type="email" id="email" name="email" class="form-control" placeholder="e.g. user@karabakh.edu.az" data-i18n-placeholder="email_placeholder" required>
                     </div>
-                    
+
                     <div class="form-group">
-                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                             <label for="password" class="form-label" style="margin-bottom: 0;" data-i18n="password_label">Password</label>
-                            <a href="#" style="font-size: 12px; color: var(--primary); font-weight: 500;" data-i18n="forgot_password">Forgot password?</a>
+                            <a href="{{ url_for('forgot_password') }}" style="font-size: 12.5px; color: var(--primary); font-weight: 600;">
+                                <span data-i18n="password_reset_btn">Password Reset</span>
+                            </a>
                         </div>
                         <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
                     </div>
-                    
-                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 16px; margin-top: 10px;">
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px; font-size: 14px; margin-top: 8px;">
                         <span data-i18n="sign_in_btn">Sign In</span> <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </form>
-                
 
+                <!-- Predefined Roles Quick Access -->
+                <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <span style="font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 600;" data-i18n="predefined_roles">Quick Test Accounts</span>
+                        <span class="badge badge-primary" style="font-size: 11px;">Test@1234 / Admin@1234</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+                        <button type="button" class="btn btn-outline btn-sm" style="justify-content: center;" onclick="document.getElementById('email').value='s109727@student.test.edu.az'; document.getElementById('password').value='Test@1234';">
+                            <i class="fa-solid fa-user-graduate"></i> <span data-i18n="role_student">Student</span>
+                        </button>
+                        <button type="button" class="btn btn-outline btn-sm" style="justify-content: center;" onclick="document.getElementById('email').value='m100224@teacher.test.edu.az'; document.getElementById('password').value='Test@1234';">
+                            <i class="fa-solid fa-chalkboard-teacher"></i> <span data-i18n="role_teacher">Teacher</span>
+                        </button>
+                        <button type="button" class="btn btn-outline btn-sm" style="justify-content: center;" onclick="document.getElementById('email').value='admin@karabakh.edu.az'; document.getElementById('password').value='Admin@1234';">
+                            <i class="fa-solid fa-user-shield"></i> <span data-i18n="role_admin">Admin</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-    <!-- Custom JS -->
+
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

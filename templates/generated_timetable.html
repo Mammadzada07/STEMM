@@ -1,65 +1,274 @@
 {% extends "base.html" %}
 {% block title %}Generated Timetable - Smart Timetable System{% endblock %}
-{% block page_title %}Full Generated Timetable{% endblock %}
+{% block page_title %}<span data-i18n="full_generated_timetable">Full Generated Timetable</span>{% endblock %}
 
 {% block content %}
+<!-- Manual Schedule Creation & Editing Panel -->
+{% if courses is defined and groups is defined and rooms is defined %}
+<div class="panel" style="margin-bottom: 22px;" id="manual-schedule-panel">
+    <div class="panel-header">
+        <h3 class="panel-title">
+            <i class="fa-solid fa-calendar-plus text-primary"></i>
+            <span data-i18n="manual_schedule_entry">Manual Schedule Creation &amp; Lab Subgroup Assignment</span>
+        </h3>
+        <span class="badge badge-info" data-i18n="strict_lab_capacity_enforced">Strict Lab Capacity Constraint Active (Room Capacity &ge; Subgroup Size)</span>
+    </div>
+    <div class="panel-body">
+        <form method="POST" action="{{ url_for('save_manual_schedule') }}" id="manual-schedule-form">
+            <input type="hidden" name="next" value="{{ url_for('admin_generated_timetable') }}">
+            <input type="hidden" name="entry_id" id="manual_entry_id" value="">
+            <div class="admin-filter-bar admin-filter-bar-wide">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="course">Course *</label>
+                    <select name="course_id" id="manual_course_id" class="form-control" required>
+                        {% for c in courses %}
+                        <option value="{{ c.id }}">{{ c.code }} &mdash; {{ c.name }} ({{ c.credits }} cr{{ ', Lab' if c.is_lab else '' }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="group">Student Group *</label>
+                    <select name="group_id" id="manual_group_id" class="form-control" required>
+                        {% for g in groups %}
+                        <option value="{{ g.id }}">{{ g.name }} ({{ g.size }} students &rarr; SG1: {{ (g.size + 1) // 2 }}, SG2: {{ g.size // 2 }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="type">Session Type *</label>
+                    <select name="class_type" class="form-control" id="manual_class_type" onchange="toggleSubgroupSelect(this.value)">
+                        <option value="lecture" data-i18n="lecture">Lecture (Whole Group)</option>
+                        <option value="lab" data-i18n="laboratory">Laboratory (2-Subgroup Split)</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;" id="manual_subgroup_wrap">
+                    <label class="form-label" data-i18n="subgroup_label">Lab Subgroup</label>
+                    <select name="subgroup" class="form-control" id="manual_subgroup_select">
+                        <option value="Subgroup 1">Subgroup 1 (ceil(N/2))</option>
+                        <option value="Subgroup 2">Subgroup 2 (floor(N/2))</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="room">Room *</label>
+                    <select name="room_id" id="manual_room_id" class="form-control" required>
+                        {% for r in rooms %}
+                        <option value="{{ r.id }}">{{ r.name }} ({{ 'Lab' if r.is_lab else 'Lecture' }}, Cap: {{ r.capacity }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="teacher">Teacher</label>
+                    <select name="teacher_id" id="manual_teacher_id" class="form-control">
+                        <option value="">-- Course Default Teacher --</option>
+                        {% for t in teachers %}
+                        <option value="{{ t.id }}">{{ t.full_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="day">Day *</label>
+                    <select name="day" id="manual_day" class="form-control" required>
+                        {% for d in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] %}
+                        <option value="{{ d }}" data-i18n-dynamic="true">{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% if timeslots is defined and timeslots %}
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="timeslot_label">3NF Lesson Timeslot</label>
+                    <select name="timeslot_id" id="manual_timeslot_id" class="form-control" onchange="applyManualTimeslot(this)">
+                        <option value="">-- Custom Time --</option>
+                        {% for ts in timeslots %}
+                        <option value="{{ ts.timeslot_id }}" data-start="{{ ts.start_time }}" data-end="{{ ts.end_time }}">
+                            {{ ts.slot_label }} ({{ ts.start_time }}-{{ ts.end_time }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="start_time">Start Time *</label>
+                    <input type="time" name="start_time" id="manual_start_time" class="form-control" value="09:00" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="end_time">End Time *</label>
+                    <input type="time" name="end_time" id="manual_end_time" class="form-control" value="10:30" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="status">Schedule Status</label>
+                    <select name="status" id="manual_status" class="form-control">
+                        <option value="confirmed" data-i18n="confirmed">Confirmed</option>
+                        <option value="draft" data-i18n="draft">Draft</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px;">
+                <button type="button" class="btn btn-outline" id="btn-cancel-manual-edit" style="display: none;" onclick="resetManualScheduleForm()">
+                    <span data-i18n="cancel">Cancel</span>
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-plus"></i> <span data-i18n="add_schedule_session_btn">Save Schedule Session</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
 <div class="panel">
-    <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center;">
-        <h3 class="panel-title"><i class="fa-solid fa-table text-primary"></i> Complete Master Timetable</h3>
-        <div style="display: flex; gap: 8px; align-items: center;">
+    <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <h3 class="panel-title"><i class="fa-solid fa-table text-primary"></i> <span data-i18n="complete_master_timetable">Complete Master Timetable</span></h3>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <span class="badge badge-info" data-i18n-dynamic="true">{{ source_label }}</span>
             <span class="badge {% if conflict_count > 0 %}badge-danger{% else %}badge-success{% endif %}">
                 <i class="fa-solid {% if conflict_count > 0 %}fa-triangle-exclamation{% else %}fa-check{% endif %}"></i>
-                {{ conflict_count }} Conflicts
+                {{ conflict_count }} <span data-i18n="conflicts">Conflicts</span>
             </span>
-            <span class="badge badge-primary">{{ entries|length }} Total Classes</span>
-            {% if entries %}
-            <form action="{{ url_for('publish_timetable') }}" method="POST" style="margin: 0;">
-                <button type="submit" class="btn {% if is_published %}btn-danger-outline{% else %}btn-primary{% endif %} btn-sm">
-                    <i class="fa-solid {% if is_published %}fa-eye-slash{% else %}fa-eye{% endif %}"></i> 
-                    {% if is_published %}Unpublish{% else %}Publish{% endif %}
+            <span class="badge badge-primary">{{ entries|length }} <span data-i18n="total_classes">Total Classes</span></span>
+            {% if not viewing_version and entries %}
+            <form method="POST" action="{{ url_for('confirm_schedule_entries') }}" style="display: inline;">
+                <input type="hidden" name="next" value="{{ url_for('admin_generated_timetable') }}">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-circle-check"></i> <span data-i18n="confirm_schedule_btn">Confirm All Schedules</span>
                 </button>
             </form>
             {% endif %}
+            <a href="{{ url_for('admin_audit_log') }}" class="btn btn-outline btn-sm">
+                <i class="fa-solid fa-clipboard-list"></i> <span data-i18n="nav_audit_log">Audit Log</span>
+            </a>
         </div>
     </div>
     <div class="panel-body">
         {% if entries %}
+        <div class="admin-filter-bar admin-filter-bar-wide">
+            <div class="form-group">
+                <label class="form-label" data-i18n="day">Day</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="generated" data-admin-filter-field="day" type="search" placeholder="Filter day">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-i18n="time">Time</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="generated" data-admin-filter-field="time" type="search" placeholder="Filter time">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-i18n="course">Course</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="generated" data-admin-filter-field="course" type="search" placeholder="Filter course">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-i18n="teacher">Teacher</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="generated" data-admin-filter-field="teacher" type="search" placeholder="Filter teacher">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-i18n="room">Room</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="generated" data-admin-filter-field="room" type="search" placeholder="Filter room">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-i18n="group">Group / Subgroup</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="generated" data-admin-filter-field="group" type="search" placeholder="Filter group or subgroup">
+            </div>
+        </div>
         <div class="table-responsive">
             <table class="table" id="full-timetable">
                 <thead>
                     <tr>
-                        <th>Day</th>
-                        <th>Time</th>
-                        <th>Course</th>
-                        <th>Teacher</th>
-                        <th>Room</th>
-                        <th>Group</th>
+                        <th data-i18n="day">Day</th>
+                        <th data-i18n="time">Time</th>
+                        <th data-i18n="course">Course (Code &amp; Name)</th>
+                        <th data-i18n="credits">Credits</th>
+                        <th data-i18n="type">Type</th>
+                        <th data-i18n="teacher">Teacher</th>
+                        <th data-i18n="room">Room</th>
+                        <th data-i18n="group">Group &amp; Subgroup</th>
+                        <th data-i18n="status">Status</th>
+                        {% if not viewing_version %}
+                        <th style="text-align: right;" data-i18n="actions">Actions</th>
+                        {% endif %}
                     </tr>
                 </thead>
                 <tbody>
                     {% for item in entries %}
-                    <tr>
-                        <td><span class="badge badge-primary">{{ item.entry.day }}</span></td>
-                        <td style="font-weight: 500;">{{ item.entry.time_start }} - {{ item.entry.time_end }}</td>
+                    <tr class="admin-data-row"
+                        data-filter-scope="generated"
+                        data-day="{{ item.day|lower }}"
+                        data-time="{{ item.time_start }} {{ item.time_end }}"
+                        data-course="{{ (item.course_code ~ ' ' ~ item.course_name ~ ' ' ~ (item.faculty_code or ''))|lower }}"
+                        data-teacher="{{ item.teacher_name|lower }}"
+                        data-room="{{ item.room_name|lower }}"
+                        data-group="{{ (item.group_name ~ ' ' ~ (item.subgroup or ''))|lower }}">
+                        <td><span class="badge badge-primary" data-i18n-dynamic="true">{{ item.day }}</span></td>
+                        <td style="font-weight: 500;">{{ item.time_start }} - {{ item.time_end }}</td>
                         <td>
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <div style="width: 12px; height: 12px; border-radius: 50%; background-color: {{ item.course.color }};"></div>
-                                <strong>{{ item.course.code }}</strong> {{ item.course.name }}
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <div style="width: 12px; height: 12px; border-radius: 50%; background-color: {{ item.course_color }};"></div>
+                                <span class="badge badge-primary">{{ item.course_code }}</span>
+                                <strong data-i18n-dynamic="true">{{ item.course_name }}</strong>
+                                {% if item.faculty_code %}
+                                <span class="badge badge-info" title="{{ item.faculty_name }}">{{ item.faculty_code }}</span>
+                                {% endif %}
                             </div>
                         </td>
-                        <td>{{ item.teacher.full_name }}</td>
+                        <td><span class="badge badge-info">{{ item.credits or 6 }} <span data-i18n="credits">Credits</span></span></td>
+                        <td><span class="badge {% if item.is_lab %}lab-room-badge{% else %}badge-info{% endif %}" data-i18n-dynamic="true">{{ item.class_type or ('Laboratoriya' if item.is_lab else 'Mühazirə') }}</span></td>
+                        <td>{{ item.teacher_name }}</td>
                         <td>
-                            {% if item.course.is_lab %}
-                                <span class="badge" style="background: #e0e7ff; color: #3730a3;"><i class="fa-solid fa-flask"></i> {{ item.room.name }}</span>
+                            {% if item.is_lab %}
+                                <span class="badge lab-room-badge"><i class="fa-solid fa-flask"></i> {{ item.room_name }}</span>
                             {% else %}
-                                {{ item.room.name }}
+                                {{ item.room_name }}
                             {% endif %}
                         </td>
-                        <td><span class="badge badge-info">{{ item.group.name }}</span></td>
+                        <td>
+                            <span class="badge badge-info">{{ item.group_name }}</span>
+                            {% if item.subgroup %}
+                            <span class="badge lab-room-badge" style="margin-left: 4px;">
+                                <i class="fa-solid fa-people-arrows"></i> <span data-i18n-dynamic="true">{{ item.subgroup }}</span>{% if item.subgroup_size %} ({{ item.subgroup_size }}){% endif %}
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if (item.status or 'confirmed') == 'confirmed' %}
+                            <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> <span data-i18n="confirmed">Confirmed</span></span>
+                            {% else %}
+                            <span class="badge badge-warning"><i class="fa-solid fa-pen-ruler"></i> <span data-i18n="draft">Draft</span></span>
+                            {% endif %}
+                        </td>
+                        {% if not viewing_version and item.id %}
+                        <td style="text-align: right;">
+                            <div style="display: inline-flex; gap: 6px;">
+                                <button type="button" class="btn btn-outline btn-sm"
+                                        onclick="editScheduleEntry('{{ item.id }}', '{{ item.course_id or '' }}', '{{ item.group_id or '' }}', '{{ item.room_id or '' }}', '{{ item.teacher_id or '' }}', '{{ item.day }}', '{{ item.time_start }}', '{{ item.time_end }}', '{{ item.timeslot_id or '' }}', '{{ 'lab' if item.is_lab else 'lecture' }}', '{{ item.subgroup or 'Subgroup 1' }}', '{{ item.status or 'confirmed' }}')">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                {% if (item.status or 'confirmed') != 'confirmed' %}
+                                <form method="POST" action="{{ url_for('confirm_schedule_entries') }}" style="display: inline;">
+                                    <input type="hidden" name="entry_id" value="{{ item.id }}">
+                                    <input type="hidden" name="next" value="{{ url_for('admin_generated_timetable') }}">
+                                    <button type="submit" class="btn btn-outline btn-sm" title="Confirm Schedule Entry">
+                                        <i class="fa-solid fa-check"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                                <form method="POST" action="{{ url_for('delete_schedule_entry', entry_id=item.id) }}" style="display: inline;">
+                                    <input type="hidden" name="next" value="{{ url_for('admin_generated_timetable') }}">
+                                    <button type="submit" class="btn btn-outline btn-danger-outline btn-sm" title="Delete Schedule Entry">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                        {% endif %}
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
+        </div>
+        <div class="send-timetable-actions">
+            <form action="{{ url_for('send_timetable_to_sections') }}" method="POST">
+                <button type="submit" class="btn btn-primary btn-send-timetable">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    {% if is_published %}Resend Updated Schedule{% else %}Send Schedule to Teachers and Students{% endif %}
+                </button>
+            </form>
+            <p>Teachers will see only their own class hours. Students will see the weekly schedule for their group and laboratory subgroups.</p>
         </div>
         {% else %}
         <div style="text-align: center; padding: 60px; color: var(--muted);">
@@ -70,4 +279,59 @@
         {% endif %}
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function applyManualTimeslot(selectEl) {
+    if (!selectEl) return;
+    const opt = selectEl.options[selectEl.selectedIndex];
+    if (opt && opt.dataset.start && opt.dataset.end) {
+        const s = document.getElementById('manual_start_time');
+        const e = document.getElementById('manual_end_time');
+        if (s) s.value = opt.dataset.start;
+        if (e) e.value = opt.dataset.end;
+    }
+}
+function toggleSubgroupSelect(val) {
+    const wrap = document.getElementById('manual_subgroup_wrap');
+    if (!wrap) return;
+    const isLab = String(val || '').toLowerCase() === 'lab';
+    wrap.style.opacity = isLab ? '1' : '0.5';
+    const sel = document.getElementById('manual_subgroup_select');
+    if (sel) sel.disabled = !isLab;
+}
+function editScheduleEntry(id, courseId, groupId, roomId, teacherId, day, startTime, endTime, timeslotId, classType, subgroup, status) {
+    const panel = document.getElementById('manual-schedule-panel');
+    if (!panel) return;
+    document.getElementById('manual_entry_id').value = id;
+    if (courseId) document.getElementById('manual_course_id').value = courseId;
+    if (groupId) document.getElementById('manual_group_id').value = groupId;
+    if (roomId) document.getElementById('manual_room_id').value = roomId;
+    document.getElementById('manual_teacher_id').value = teacherId || '';
+    document.getElementById('manual_day').value = day;
+    const tsEl = document.getElementById('manual_timeslot_id');
+    if (tsEl) tsEl.value = timeslotId || '';
+    document.getElementById('manual_start_time').value = startTime;
+    document.getElementById('manual_end_time').value = endTime;
+    document.getElementById('manual_class_type').value = classType || 'lecture';
+    toggleSubgroupSelect(classType || 'lecture');
+    const sgEl = document.getElementById('manual_subgroup_select');
+    if (sgEl && subgroup) sgEl.value = subgroup;
+    const stEl = document.getElementById('manual_status');
+    if (stEl) stEl.value = status || 'confirmed';
+    const cancelBtn = document.getElementById('btn-cancel-manual-edit');
+    if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function resetManualScheduleForm() {
+    document.getElementById('manual_entry_id').value = '';
+    const cancelBtn = document.getElementById('btn-cancel-manual-edit');
+    if (cancelBtn) cancelBtn.style.display = 'none';
+}
+document.addEventListener('DOMContentLoaded', () => {
+    const typeSelect = document.getElementById('manual_class_type');
+    if (typeSelect) toggleSubgroupSelect(typeSelect.value);
+});
+</script>
 {% endblock %}

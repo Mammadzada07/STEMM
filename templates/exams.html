@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Exam Schedule - Smart Timetable System{% endblock %}
+{% block page_title %}<span data-i18n="exams_title">Exam Schedule</span>{% endblock %}
+
+{% block content %}
+<div class="excel-builder-header">
+    <div>
+        <h2 class="excel-builder-title">
+            <i class="fa-solid fa-file-signature text-primary"></i>
+            {% if user.role == 'teacher' %}
+            <span data-i18n="faculty_exam_schedule">Faculty Exam &amp; Invigilation Schedule</span>
+            {% else %}
+            <span data-i18n="my_exam_schedule">My Exam Schedule</span>
+            {% endif %}
+        </h2>
+        <p class="excel-builder-subtitle" data-i18n="exams_portal_subtitle">
+            View your upcoming midterm, final, and practical exam dates, rooms, and time slots.
+        </p>
+    </div>
+    <div class="excel-builder-header-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
+        {% if user.role == 'teacher' and is_exam_published %}
+        <a href="{{ url_for('exams_portal', scope='my') }}" class="btn {{ 'btn-primary' if scope != 'all' else 'btn-outline' }} btn-sm">
+            <span data-i18n="my_exams">My Exams</span> ({{ my_exams_count }})
+        </a>
+        <a href="{{ url_for('exams_portal', scope='all') }}" class="btn {{ 'btn-primary' if scope == 'all' else 'btn-outline' }} btn-sm">
+            <span data-i18n="all_university_exams">All University Exams</span> ({{ all_exams_count }})
+        </a>
+        {% endif %}
+        {% if is_exam_published and exams %}
+        <a href="{{ url_for('export_exams_excel') }}" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-file-excel"></i> <span data-i18n="download_excel">Download Excel</span>
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+{% if not is_exam_published %}
+<div class="panel" style="padding: 48px 24px; text-align: center;">
+    <i class="fa-regular fa-calendar-xmark text-primary" style="font-size: 46px; margin-bottom: 14px; display: block;"></i>
+    <h3 data-i18n="exam_not_published_title">Exam Schedule Not Yet Published</h3>
+    <p class="text-muted" style="max-width: 520px; margin: 10px auto 0;" data-i18n="exam_not_published_desc">
+        The university administration is currently finalizing the exam dates and room assignments. Please check back soon.
+    </p>
+</div>
+{% else %}
+<div class="panel">
+    <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
+        <h3 class="panel-title">
+            <i class="fa-solid fa-calendar-check text-primary"></i>
+            {% if student_group %}
+            <span>{{ student_group.name }}</span> &mdash;
+            {% endif %}
+            <span data-i18n="scheduled_exams">Scheduled Exams</span>
+            <span class="badge badge-primary" style="margin-left: 6px;">{{ exams|length }}</span>
+        </h3>
+        {% if exams %}
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <input type="text" id="portal-exam-search" class="form-control" style="max-width: 220px;"
+                   data-i18n-placeholder="search_course_room_placeholder" placeholder="Search course or room..." oninput="filterPortalExams()">
+            {% if exam_groups|length > 1 %}
+            <select id="portal-exam-group" class="form-control" style="max-width: 170px;" onchange="filterPortalExams()">
+                <option value="" data-i18n="all_groups">All Groups</option>
+                {% for g in exam_groups %}
+                <option value="{{ g }}">{{ g }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    <div class="panel-body">
+        {% if exams %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th data-i18n="date_and_day">Date &amp; Day</th>
+                        <th data-i18n="time">Time</th>
+                        <th data-i18n="course">Course</th>
+                        <th data-i18n="exam_type">Exam Type</th>
+                        <th data-i18n="group">Group</th>
+                        <th data-i18n="room">Room</th>
+                        <th data-i18n="invigilator_teacher">Invigilator</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ex in exams %}
+                    <tr class="portal-exam-row"
+                        data-search="{{ (ex.course_code ~ ' ' ~ ex.course_name ~ ' ' ~ ex.room_name ~ ' ' ~ ex.teacher_name)|lower }}"
+                        data-group="{{ ex.group_name }}">
+                        <td style="white-space: nowrap;">
+                            <strong>{{ ex.exam_date }}</strong>
+                            <div class="text-muted" style="font-size: 11.5px;" data-i18n-dynamic="true">{{ ex.day }}</div>
+                        </td>
+                        <td style="white-space: nowrap;">{{ ex.start_time }} - {{ ex.end_time }}</td>
+                        <td>
+                            <span class="badge badge-primary">{{ ex.course_code }}</span>
+                            <strong data-i18n-dynamic="true">{{ ex.course_name }}</strong>
+                        </td>
+                        <td><span class="badge badge-info" data-i18n-dynamic="true">{{ ex.exam_type }}</span></td>
+                        <td><span class="badge badge-info">{{ ex.group_name }}</span></td>
+                        <td>{{ ex.room_name }}</td>
+                        <td>{{ ex.teacher_name }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 36px; color: var(--text-muted);">
+            <i class="fa-regular fa-calendar-xmark" style="font-size: 40px; margin-bottom: 12px; display: block;"></i>
+            <p data-i18n="no_exams_portal_desc">No exam sessions have been scheduled for your courses/group yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterPortalExams() {
+    const q = (document.getElementById('portal-exam-search')?.value || '').trim().toLowerCase();
+    const grp = document.getElementById('portal-exam-group')?.value || '';
+    document.querySelectorAll('.portal-exam-row').forEach(row => {
+        const okQ = !q || (row.dataset.search || '').includes(q);
+        const okG = !grp || row.dataset.group === grp;
+        row.hidden = !(okQ && okG);
+    });
+}
+</script>
+{% endblock %}

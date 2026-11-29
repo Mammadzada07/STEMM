@@ -1,38 +1,131 @@
 {% extends "base.html" %}
 {% block title %}Manage Rooms - Smart Timetable System{% endblock %}
-{% block page_title %}Manage Rooms{% endblock %}
+{% block page_title %}<span data-i18n="nav_manage_rooms">Manage Rooms</span>{% endblock %}
 
 {% block content %}
+<div class="panel" style="margin-bottom: 22px;" id="room-form-panel">
+    <div class="panel-header">
+        <h3 class="panel-title"><i class="fa-solid fa-plus-circle text-primary"></i> <span data-i18n="add_edit_room">Add / Edit Campus Room</span></h3>
+    </div>
+    <div class="panel-body">
+        <form method="POST" action="{{ url_for('admin_rooms') }}">
+            <input type="hidden" name="room_id" id="form_room_id" value="">
+            <div class="admin-filter-bar admin-filter-bar-wide">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="room_name">Room Name / Number *</label>
+                    <input type="text" name="name" id="form_room_name" class="form-control" placeholder="e.g. 305 or Lab-1" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="building_label">Building *</label>
+                    <input type="text" name="building" id="form_room_building" class="form-control" value="Main Building" placeholder="e.g. Main Building" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="capacity">Capacity *</label>
+                    <input type="number" name="capacity" id="form_room_capacity" class="form-control" value="30" min="1" max="500" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="room_type">Room Type</label>
+                    <select name="room_type" id="form_room_type" class="form-control">
+                        <option value="Mühazirə">Mühazirə (Lecture)</option>
+                        <option value="Laboratoriya">Laboratoriya (Laboratory)</option>
+                        <option value="Seminar">Seminar</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" data-i18n="faculty">Faculty</label>
+                    <select name="faculty_id" id="form_room_faculty" class="form-control">
+                        <option value="">-- Select Faculty --</option>
+                        {% for f in faculties %}
+                        <option value="{{ f.id }}">{{ f.code }} &mdash; {{ f.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; flex-wrap: wrap; gap: 10px;">
+                <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13.5px; font-weight: 500;">
+                    <input type="checkbox" name="is_lab" id="form_room_is_lab">
+                    <span data-i18n="is_laboratory_room">Laboratory Room (Eligible for Lab Subgroup Sessions where Capacity &ge; Subgroup Size)</span>
+                </label>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-outline" id="btn-cancel-room-edit" style="display: none;" onclick="resetRoomForm()">
+                        <span data-i18n="cancel">Cancel</span>
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="save_room_btn">Save Room</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="panel">
     <div class="panel-header">
         <h3 class="panel-title"><i class="fa-solid fa-door-open text-primary"></i> <span data-i18n="campus_rooms">Campus Rooms</span></h3>
+        <span class="badge badge-primary">{{ rooms|length }} <span data-i18n="nav_rooms">Rooms</span></span>
     </div>
     <div class="panel-body">
+        <div class="admin-filter-bar">
+            <div class="form-group">
+                <label class="form-label" data-i18n="room_name">Room Name</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="rooms" data-admin-filter-field="room" type="search" placeholder="Filter by room name" data-i18n-placeholder="filter_by_room_name">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-i18n="faculty">Faculty</label>
+                <input class="form-control admin-filter-input" data-admin-filter-target="rooms" data-admin-filter-field="faculty" type="search" placeholder="Filter by faculty" data-i18n-placeholder="filter_by_faculty">
+            </div>
+        </div>
+
         <div class="table-responsive">
-            <table class="table">
+            <table class="table admin-table">
                 <thead>
                     <tr>
                         <th data-i18n="room_name">Room Name</th>
+                        <th data-i18n="building_label">Building</th>
+                        <th data-i18n="faculty">Faculty</th>
                         <th data-i18n="capacity">Capacity</th>
                         <th data-i18n="room_type">Room Type</th>
-                        <th data-i18n="actions">Actions</th>
+                        <th style="text-align: right;" data-i18n="actions">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for r in rooms %}
-                    <tr>
+                    <tr class="admin-data-row"
+                        data-filter-scope="rooms"
+                        data-room="{{ (r.name ~ ' ' ~ (r.building or ''))|lower }}"
+                        data-faculty="{{ ((r.faculty.code ~ ' ' ~ r.faculty.name) if r.faculty else '')|lower }}">
                         <td><strong>{{ r.name }}</strong></td>
-                        <td>{{ r.capacity }} Students</td>
+                        <td><span class="badge badge-info">{{ r.building or 'Main Building' }}</span></td>
                         <td>
-                            {% if r.is_lab %}
-                                <span class="badge" style="background: #e0e7ff; color: #3730a3;"><i class="fa-solid fa-flask"></i> Laboratory</span>
+                            {% if r.faculty %}
+                            <span class="badge badge-primary">{{ r.faculty.code }}</span>
+                            <span class="text-muted" style="font-size: 12px;" data-i18n-dynamic="true">{{ r.faculty.name }}</span>
                             {% else %}
-                                <span class="badge badge-primary"><i class="fa-solid fa-chalkboard"></i> Standard Class</span>
+                            <span class="text-muted">—</span>
                             {% endif %}
                         </td>
+                        <td><strong>{{ r.capacity }}</strong> <span data-i18n="nav_students">Students</span></td>
                         <td>
-                            <button class="btn btn-sm btn-outline"><i class="fa-solid fa-pen"></i></button>
-                            <button class="btn btn-sm btn-outline" style="color: var(--danger); border-color: var(--danger);"><i class="fa-solid fa-trash"></i></button>
+                            {% if r.is_lab or (r.room_type and 'lab' in r.room_type|lower) %}
+                            <span class="badge lab-room-badge"><i class="fa-solid fa-flask"></i> <span data-i18n-dynamic="true">{{ r.room_type or 'Laboratoriya' }}</span></span>
+                            {% elif r.room_type and 'seminar' in r.room_type|lower %}
+                            <span class="badge badge-info"><i class="fa-solid fa-users-rectangle"></i> <span data-i18n-dynamic="true">{{ r.room_type }}</span></span>
+                            {% else %}
+                            <span class="badge badge-primary"><i class="fa-solid fa-chalkboard"></i> <span data-i18n-dynamic="true">{{ r.room_type or 'Mühazirə' }}</span></span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right;">
+                            <div style="display: inline-flex; gap: 6px;">
+                                <button type="button" class="btn btn-outline btn-sm"
+                                        onclick="editRoomRow('{{ r.id }}', '{{ r.name|replace("'", "\\'") }}', '{{ (r.building or 'Main Building')|replace("'", "\\'") }}', '{{ r.capacity }}', '{{ r.room_type or 'Mühazirə' }}', '{{ r.faculty_id or '' }}', {{ 'true' if r.is_lab else 'false' }})">
+                                    <i class="fa-solid fa-pen"></i> <span data-i18n="edit_btn">Edit</span>
+                                </button>
+                                <form action="{{ url_for('delete_admin_room', room_id=r.id) }}" method="POST" style="display: inline;">
+                                    <button type="submit" class="btn btn-outline btn-danger-outline btn-sm" title="Delete Room">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                     {% endfor %}
@@ -41,4 +134,30 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function editRoomRow(id, name, building, capacity, roomType, facultyId, isLab) {
+    document.getElementById('form_room_id').value = id;
+    document.getElementById('form_room_name').value = name;
+    document.getElementById('form_room_building').value = building || 'Main Building';
+    document.getElementById('form_room_capacity').value = capacity;
+    document.getElementById('form_room_type').value = roomType;
+    document.getElementById('form_room_faculty').value = facultyId || '';
+    document.getElementById('form_room_is_lab').checked = Boolean(isLab);
+    document.getElementById('btn-cancel-room-edit').style.display = 'inline-flex';
+    document.getElementById('room-form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function resetRoomForm() {
+    document.getElementById('form_room_id').value = '';
+    document.getElementById('form_room_name').value = '';
+    document.getElementById('form_room_building').value = 'Main Building';
+    document.getElementById('form_room_capacity').value = '30';
+    document.getElementById('form_room_type').value = 'Mühazirə';
+    document.getElementById('form_room_faculty').value = '';
+    document.getElementById('form_room_is_lab').checked = false;
+    document.getElementById('btn-cancel-room-edit').style.display = 'none';
+}
+</script>
 {% endblock %}
