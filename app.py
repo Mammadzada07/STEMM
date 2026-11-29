@@ -25,7 +25,8 @@ except ImportError:
     EXCEL_AVAILABLE = False
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-UPLOAD_FOLDER = os.path.join(BASE_DIR, 'instance', 'uploads')
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+UPLOAD_FOLDER = "/tmp/uploads" if IS_VERCEL else os.path.join(BASE_DIR, "instance", "uploads")
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 ALLOWED_EXTENSIONS = {'xlsx', 'xls'}
 
@@ -107,15 +108,15 @@ def probe_postgres_reachable(pg_uri: str) -> bool:
 
 
 ACTIVE_DB_ENGINE = "sqlite"
-SQLITE_DB_PATH = os.path.join(BASE_DIR, "instance", "smart_timetable.db")
+SQLITE_DB_PATH = "/tmp/app.db" if IS_VERCEL else os.path.join(BASE_DIR, "instance", "smart_timetable.db")
 
 
 def resolve_database_uri() -> str:
     """
     Dual-Engine DB Configuration:
     - Uses PostgreSQL when DATABASE_URL is configured and reachable (normalizing postgres:// -> postgresql://).
-    - Automatically falls back to local SQLite (instance/smart_timetable.db) when DATABASE_URL is unset
-      or local PostgreSQL is unreachable.
+    - Automatically falls back to SQLite (/tmp/app.db on Vercel, or instance/smart_timetable.db locally)
+      when DATABASE_URL is unset or PostgreSQL is unreachable.
     """
     global ACTIVE_DB_ENGINE
     raw_url = os.environ.get("DATABASE_URL", "").strip()
@@ -132,11 +133,14 @@ def resolve_database_uri() -> str:
             ACTIVE_DB_ENGINE = "sqlite"
             return raw_url
     ACTIVE_DB_ENGINE = "sqlite"
+    if IS_VERCEL:
+        os.makedirs("/tmp", exist_ok=True)
+        return "sqlite:////tmp/app.db"
     os.makedirs(os.path.dirname(SQLITE_DB_PATH), exist_ok=True)
     return f"sqlite:///{SQLITE_DB_PATH}"
 
 
-app = Flask(__name__)
+app = Flask(__name__, instance_path="/tmp" if IS_VERCEL else None)
 app.secret_key = os.environ.get("SECRET_KEY", "sts_secret_karabakh_2024")
 app.config["SQLALCHEMY_DATABASE_URI"] = resolve_database_uri()
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
@@ -1259,7 +1263,7 @@ def record_schedule_audit_log(action_type: str, schedule_id=None, performed_by=N
 
 
 POSTGRES_DUMP_PATH = os.path.join(BASE_DIR, "database", "smart_timetable_postgres.sql")
-SQLITE_DUMP_PATH = os.path.join(BASE_DIR, "database", "smart_timetable_sqlite.sql")
+SQLITE_DUMP_PATH = "/tmp/smart_timetable_sqlite.sql" if IS_VERCEL else os.path.join(BASE_DIR, "database", "smart_timetable_sqlite.sql")
 
 
 def _replace_unquoted_sql_booleans(sql_line: str) -> str:
