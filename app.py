@@ -31,6 +31,8 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 ALLOWED_EXTENSIONS = {'xlsx', 'xls'}
 
 DEFAULT_PASSWORD = "Test@1234"
+ADMIN_SEED_PASSWORD = "Admin@1234"
+DEFAULT_PASSWORDS = (DEFAULT_PASSWORD, ADMIN_SEED_PASSWORD)  # every known initial password
 PREDEFINED_ROLE_EMAILS = (
     "admin@karabakh.edu.az",
     "m100224@teacher.test.edu.az",
@@ -1720,11 +1722,11 @@ def sync_post_import_schema_and_data():
 
 
 def flag_default_password_users():
-    """After a bulk SQL import: force a password change for every user still on the default password."""
+    """Forces a password change for every existing user whose hash still matches a known initial password."""
     changed = False
     for u in User.query.filter_by(must_change_password=False).all():
         try:
-            if check_password_hash(u.password_hash, DEFAULT_PASSWORD):
+            if any(check_password_hash(u.password_hash, p) for p in DEFAULT_PASSWORDS):
                 u.must_change_password = True
                 changed = True
         except Exception:
@@ -1841,7 +1843,7 @@ def seed_database(force_reload_sql: bool = False):
         admin = User(
             full_name="University Admin",
             email="admin@karabakh.edu.az",
-            password_hash=generate_password_hash("Admin@1234"),
+            password_hash=generate_password_hash(ADMIN_SEED_PASSWORD),
             role="admin",
             university_id=uni.id,
             department="Administration",
@@ -2054,6 +2056,9 @@ def login():
             session["full_name"] = user.full_name
             session["university_name"] = uni.name if uni else "University"
             session["avatar"] = user.avatar_initials
+            if password in DEFAULT_PASSWORDS and not user.must_change_password:
+                user.must_change_password = True
+                db.session.commit()
             if user.must_change_password:
                 return redirect(url_for("force_change_password"))
             if session["role"] == "student": return redirect(url_for("student_dashboard"))
@@ -2141,7 +2146,7 @@ def force_change_password():
         error = None
         if len(new_password) < 8:
             error = "Password must be at least 8 characters long."
-        elif new_password == DEFAULT_PASSWORD or check_password_hash(user.password_hash, new_password):
+        elif new_password in DEFAULT_PASSWORDS or check_password_hash(user.password_hash, new_password):
             error = "New password must be different from the current/default password."
         elif new_password != confirm_password:
             error = "Passwords do not match."
@@ -2196,7 +2201,7 @@ def reset_password(token):
             return render_template("reset_password.html", token=token, user=user, default_password=DEFAULT_PASSWORD)
 
         user.password_hash = generate_password_hash(new_password)
-        user.must_change_password = (new_password == DEFAULT_PASSWORD)
+        user.must_change_password = (new_password in DEFAULT_PASSWORDS)
         token_row.used_at = datetime.utcnow()
         db.session.commit()
 
@@ -8743,6 +8748,19 @@ def inject_globals():
 # ─────────────── INIT ───────────────
 with app.app_context():
     seed_database()
+
+def _startup_flag_default_password_users():
+    """Runs off the main thread: bcrypt checks over all users are slow and must not delay startup."""
+    with app.app_context():
+        try:
+            flag_default_password_users()
+        except Exception as exc:
+            db.session.rollback()
+            print(f"[WARN] default-password sync failed: {exc}")
+
+
+import threading
+threading.Thread(target=_startup_flag_default_password_users, daemon=True).start()
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
