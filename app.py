@@ -7,6 +7,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import event, inspect, text, TypeDecorator
 from werkzeug.security import check_password_hash as werkzeug_check_password_hash
 from werkzeug.utils import secure_filename
+from werkzeug.middleware.proxy_fix import ProxyFix
 from functools import wraps
 import bcrypt
 
@@ -131,7 +132,7 @@ def resolve_database_uri() -> str:
             if probe_postgres_reachable(probe_uri):
                 ACTIVE_DB_ENGINE = "postgresql"
                 return raw_url
-            print("[DB] PostgreSQL at DATABASE_URL is not reachable locally; falling back to SQLite.")
+            print("[DB][WARN] PostgreSQL at DATABASE_URL is NOT reachable; falling back to SQLite. On serverless hosts this DB is ephemeral and NOT shared between instances - password changes will not persist!")
         elif raw_url.startswith("sqlite:"):
             ACTIVE_DB_ENGINE = "sqlite"
             return raw_url
@@ -149,6 +150,13 @@ app = Flask(__name__, instance_path="/tmp" if IS_VERCEL else None)
 app.secret_key = os.environ.get("SECRET_KEY", "sts_secret_karabakh_2024")
 app.config["SQLALCHEMY_DATABASE_URI"] = resolve_database_uri()
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True, "pool_recycle": 300}
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = bool(os.environ.get("VERCEL") or os.environ.get("RENDER"))
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)
+# Trust the reverse proxy (Vercel/Render) so request.scheme/host reflect HTTPS and cookies are accepted
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
 db = SQLAlchemy(app)
@@ -1722,18 +1730,25 @@ def sync_post_import_schema_and_data():
 
 
 def flag_default_password_users():
-    """Forces a password change for every existing user whose hash still matches a known initial password."""
-    changed = False
-    for u in User.query.filter_by(must_change_password=False).all():
+    """
+    Forces a password change for every existing user whose hash still matches a known initial password.
+    Race-safe: the slow bcrypt checks run on a snapshot, and each flag is written with a compare-and-set
+    (UPDATE ... WHERE password_hash = <hash that was checked>), so a password the user changed meanwhile
+    is never overwritten or re-flagged.
+    """
+    snapshot = db.session.query(User.id, User.password_hash).filter(User.must_change_password.is_(False)).all()
+    db.session.rollback()  # release the read snapshot before the long bcrypt loop
+    for uid, pwhash in snapshot:
         try:
-            if any(check_password_hash(u.password_hash, p) for p in DEFAULT_PASSWORDS):
-                u.must_change_password = True
-                changed = True
+            if not any(check_password_hash(pwhash, p) for p in DEFAULT_PASSWORDS):
+                continue
+            db.session.execute(
+                text('UPDATE "user" SET must_change_password = :f WHERE id = :id AND password_hash = :h'),
+                {"f": True, "id": uid, "h": pwhash},
+            )
+            db.session.commit()
         except Exception:
-            continue
-    if changed:
-        db.session.commit()
-
+            db.session.rollback()
 
 def load_postgres_dump_into_db(force_reload: bool = False) -> str:
     """
@@ -2154,9 +2169,21 @@ def force_change_password():
             flash(error, "error")
             return render_template("force_change_password.html", user=user)
 
-        user.password_hash = generate_password_hash(new_password)
-        user.must_change_password = False
-        db.session.commit()
+        try:
+            user.password_hash = generate_password_hash(new_password)
+            user.must_change_password = False
+            db.session.commit()
+        except Exception as exc:
+            db.session.rollback()
+            app.logger.exception("force_change_password commit failed: %s", exc)
+            flash("Could not save the new password. Please try again.", "error")
+            return render_template("force_change_password.html", user=user)
+        # Keep the authenticated session alive (refresh identity keys; never clear)
+        session["user_id"] = user.id
+        session["role"] = str(user.role).lower()
+        session["full_name"] = user.full_name
+        session.permanent = True
+        session.modified = True
         flash("Your password has been updated.", "success")
         return redirect(url_for("index"))
 
