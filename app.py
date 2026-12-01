@@ -293,6 +293,7 @@ class User(db.Model):
     employment_type = db.Column(db.String(20), nullable=True)   # full_time / part_time (teachers only)
     academic_title = db.Column(db.String(50), nullable=True)    # Adi müəllim / Baş müəllim / Dosent / Professor
     specialty = db.Column(db.String(100), nullable=True)        # ixtisas / subject area (teachers only)
+    must_change_password = db.Column(db.Boolean, default=False, nullable=False)  # forced change after default/reset password
     major_rel = db.relationship("Major", foreign_keys=[major_id], lazy="joined")
     faculty = db.relationship("Faculty", foreign_keys=[faculty_id], lazy="joined")
     group = db.relationship("Group", foreign_keys=[group_id], lazy="joined")
@@ -470,8 +471,11 @@ ACADEMIC_TITLES = ("Adi müəllim", "Baş müəllim", "Dosent", "Professor")
 COURSE_LIMIT_REACHED_MSG = "Siz limitə çatmısınız"
 
 
+LIMIT_RULE_SCOPE = "all"  # legacy column kept for schema compatibility; limits are per academic_title only
+
+
 class CourseLimitRule(db.Model):
-    """Configurable course limits per (academic_title, employment_type). NULL base_limit = unconfigured."""
+    """Configurable course limits per academic_title. NULL base_limit = unconfigured."""
     __tablename__ = "course_limit_rules"
     __table_args__ = (
         db.UniqueConstraint("academic_title", "employment_type", name="uq_course_limit_title_employment"),
@@ -483,20 +487,47 @@ class CourseLimitRule(db.Model):
     max_extra_limit = db.Column(db.Integer, nullable=True)
 
 
+def dedupe_course_limit_rules():
+    """
+    Collapses legacy (title, full_time/part_time) rows into one row per academic title.
+    Keeps filled values (prefers the full_time row, then any filled row), deletes the rest.
+    Idempotent and safe to run on every start.
+    """
+    rows = CourseLimitRule.query.order_by(CourseLimitRule.id).all()
+    by_title = {}
+    for r in rows:
+        by_title.setdefault(r.academic_title, []).append(r)
+    changed = False
+    for title, group in by_title.items():
+        if len(group) == 1 and group[0].employment_type == LIMIT_RULE_SCOPE:
+            continue
+        filled = [r for r in group if r.base_limit is not None]
+        pool = filled or group
+        keep = next((r for r in pool if r.employment_type == "full_time"), pool[0])
+        for r in group:
+            if r is not keep:
+                db.session.delete(r)
+        db.session.flush()
+        keep.employment_type = LIMIT_RULE_SCOPE
+        changed = True
+    if changed:
+        db.session.commit()
+
+
 def seed_course_limit_rules():
-    """Inserts any missing (title, employment) rows. Never overwrites admin-edited values."""
-    existing = {(r.academic_title, r.employment_type) for r in CourseLimitRule.query.all()}
+    """Cleans legacy duplicates, then inserts any missing title row. Never overwrites admin-edited values."""
+    dedupe_course_limit_rules()
+    existing = {r.academic_title for r in CourseLimitRule.query.all()}
     added = False
     for title in ACADEMIC_TITLES:
-        for emp in EMPLOYMENT_TYPES:
-            if (title, emp) in existing:
-                continue
-            if title == "Adi müəllim" and emp == "full_time":
-                rule = CourseLimitRule(academic_title=title, employment_type=emp, base_limit=8, max_extra_limit=3)
-            else:
-                rule = CourseLimitRule(academic_title=title, employment_type=emp)
-            db.session.add(rule)
-            added = True
+        if title in existing:
+            continue
+        if title == "Adi müəllim":
+            rule = CourseLimitRule(academic_title=title, employment_type=LIMIT_RULE_SCOPE, base_limit=8, max_extra_limit=3)
+        else:
+            rule = CourseLimitRule(academic_title=title, employment_type=LIMIT_RULE_SCOPE)
+        db.session.add(rule)
+        added = True
     if added:
         db.session.commit()
 
@@ -506,10 +537,8 @@ def get_course_limit_info(teacher, count=None):
     if count is None:
         count = teacher_course_count(teacher.id)
     rule = None
-    if teacher.academic_title and teacher.employment_type:
-        rule = CourseLimitRule.query.filter_by(
-            academic_title=teacher.academic_title, employment_type=teacher.employment_type
-        ).first()
+    if teacher.academic_title:
+        rule = CourseLimitRule.query.filter_by(academic_title=teacher.academic_title).first()
     if not rule or rule.base_limit is None:
         return {"configured": False, "count": count, "base": None, "max_extra": None,
                 "hard_max": None, "extra_used": 0}
@@ -1432,6 +1461,7 @@ def migrate_db():
         ("employment_type", "VARCHAR(20)", "VARCHAR(20)"),
         ("academic_title", "VARCHAR(50)", "VARCHAR(50)"),
         ("specialty", "VARCHAR(100)", "VARCHAR(100)"),
+        ("must_change_password", "BOOLEAN NOT NULL DEFAULT FALSE", "BOOLEAN NOT NULL DEFAULT 0"),
     ])
     ensure_columns("course", [
         ("provider_faculty_id", "INTEGER", "INTEGER"),
@@ -1689,6 +1719,20 @@ def sync_post_import_schema_and_data():
     db.session.commit()
 
 
+def flag_default_password_users():
+    """After a bulk SQL import: force a password change for every user still on the default password."""
+    changed = False
+    for u in User.query.filter_by(must_change_password=False).all():
+        try:
+            if check_password_hash(u.password_hash, DEFAULT_PASSWORD):
+                u.must_change_password = True
+                changed = True
+        except Exception:
+            continue
+    if changed:
+        db.session.commit()
+
+
 def load_postgres_dump_into_db(force_reload: bool = False) -> str:
     """
     Loads database/smart_timetable_postgres.sql into the active engine:
@@ -1722,6 +1766,7 @@ def load_postgres_dump_into_db(force_reload: bool = False) -> str:
         db.session.remove()
         db.engine.dispose()
         sync_post_import_schema_and_data()
+        flag_default_password_users()
         return "postgresql"
 
     # SQLite Auto-Adaptation Mode
@@ -1740,6 +1785,7 @@ def load_postgres_dump_into_db(force_reload: bool = False) -> str:
         raw_conn.close()
 
     sync_post_import_schema_and_data()
+    flag_default_password_users()
     return "sqlite"
 
 
@@ -1926,9 +1972,30 @@ def enforce_student_read_only_rbac():
     """
     if "user_id" in session and str(session.get("role", "")).lower() == "student":
         if request.method in ("POST", "PUT", "DELETE", "PATCH"):
-            allowed_student_posts = {"/logout"}
+            allowed_student_posts = {"/logout", "/force-change-password"}
             if request.path not in allowed_student_posts:
                 return render_forbidden_response("Access denied (403): Student accounts have strictly Read-Only access.")
+
+
+FORCE_PW_ALLOWED_PATHS = {"/force-change-password", "/logout"}
+
+
+@app.before_request
+def enforce_first_login_password_change():
+    """Blocks every page/API for users flagged must_change_password until they set a new password."""
+    if "user_id" not in session:
+        return None
+    path = request.path
+    if path in FORCE_PW_ALLOWED_PATHS or path.startswith("/static/") or "lang" in path.lower():
+        return None
+    try:
+        flagged = db.session.query(User.must_change_password).filter(User.id == session["user_id"]).scalar()
+    except Exception:
+        db.session.rollback()
+        return None
+    if flagged:
+        return redirect(url_for("force_change_password"))
+    return None
 
 
 def login_required(f):
@@ -1987,6 +2054,8 @@ def login():
             session["full_name"] = user.full_name
             session["university_name"] = uni.name if uni else "University"
             session["avatar"] = user.avatar_initials
+            if user.must_change_password:
+                return redirect(url_for("force_change_password"))
             if session["role"] == "student": return redirect(url_for("student_dashboard"))
             if session["role"] == "teacher": return redirect(url_for("teacher_dashboard"))
             if session["role"] == "admin": return redirect(url_for("admin_dashboard"))
@@ -2024,6 +2093,7 @@ def forgot_password():
 
         if action == "quick_default":
             user.password_hash = generate_password_hash(DEFAULT_PASSWORD)
+            user.must_change_password = True
             PasswordResetToken.query.filter_by(user_id=user.id, used_at=None).delete()
             db.session.commit()
             flash(
@@ -2053,6 +2123,40 @@ def forgot_password():
         reset_mode=reset_mode,
         default_password=DEFAULT_PASSWORD,
     )
+
+@app.route("/force-change-password", methods=["GET", "POST"])
+def force_change_password():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    user = db.session.get(User, session["user_id"])
+    if user is None:
+        session.clear()
+        return redirect(url_for("login"))
+    if not user.must_change_password:
+        return redirect(url_for("index"))
+
+    if request.method == "POST":
+        new_password = request.form.get("new_password", "")
+        confirm_password = request.form.get("confirm_password", "")
+        error = None
+        if len(new_password) < 8:
+            error = "Password must be at least 8 characters long."
+        elif new_password == DEFAULT_PASSWORD or check_password_hash(user.password_hash, new_password):
+            error = "New password must be different from the current/default password."
+        elif new_password != confirm_password:
+            error = "Passwords do not match."
+        if error:
+            flash(error, "error")
+            return render_template("force_change_password.html", user=user)
+
+        user.password_hash = generate_password_hash(new_password)
+        user.must_change_password = False
+        db.session.commit()
+        flash("Your password has been updated.", "success")
+        return redirect(url_for("index"))
+
+    return render_template("force_change_password.html", user=user)
+
 
 @app.route("/reset-password/<token>", methods=["GET", "POST"])
 def reset_password(token):
@@ -2092,6 +2196,7 @@ def reset_password(token):
             return render_template("reset_password.html", token=token, user=user, default_password=DEFAULT_PASSWORD)
 
         user.password_hash = generate_password_hash(new_password)
+        user.must_change_password = (new_password == DEFAULT_PASSWORD)
         token_row.used_at = datetime.utcnow()
         db.session.commit()
 
@@ -2940,10 +3045,10 @@ def teacher_extra_lesson():
 
 # ─────────────── ADMIN DASHBOARD & DB TIMETABLE GENERATOR ───────────────
 def build_course_limit_rule_rows():
-    """Ordered rule rows (every title x employment combination) for admin display."""
+    """Ordered rule rows (one per academic title) for admin display."""
     seed_course_limit_rules()
-    existing = {(r.academic_title, r.employment_type): r for r in CourseLimitRule.query.all()}
-    return [existing[(t, e)] for t in ACADEMIC_TITLES for e in EMPLOYMENT_TYPES if (t, e) in existing]
+    existing = {r.academic_title: r for r in CourseLimitRule.query.all()}
+    return [existing[t] for t in ACADEMIC_TITLES if t in existing]
 
 
 def _update_course_limit_rules(data):
@@ -2996,7 +3101,7 @@ def admin_course_limits():
 def api_admin_course_limits():
     if request.method == "GET":
         return jsonify({"success": True, "rules": [
-            {"id": r.id, "academic_title": r.academic_title, "employment_type": r.employment_type,
+            {"id": r.id, "academic_title": r.academic_title,
              "base_limit": r.base_limit, "max_extra_limit": r.max_extra_limit}
             for r in build_course_limit_rule_rows()]})
     ok, msg = _update_course_limit_rules(request.get_json(silent=True) or request.form or {})
@@ -4100,6 +4205,7 @@ def reset_my_password_default():
     """Resets the current logged-in user's password to DEFAULT_PASSWORD (123456789)."""
     user = db.session.get(User, session["user_id"])
     user.password_hash = generate_password_hash(DEFAULT_PASSWORD)
+    user.must_change_password = True
     db.session.commit()
     flash(f"Your password has been reset to the default password ({DEFAULT_PASSWORD}).", "success")
     return redirect(get_form_redirect_target("profile"))
@@ -4332,6 +4438,7 @@ def admin_students():
                 first_name=fn, last_name=ln,
                 full_name=fname, email=email,
                 password_hash=generate_password_hash(DEFAULT_PASSWORD),
+                must_change_password=True,
                 role="student", university_id=uni.id,
                 faculty_id=faculty_id,
                 major_id=major_id,
@@ -4496,6 +4603,7 @@ def _save_or_update_teacher(data, uni=None):
         academic_title=acad_title or "Adi müəllim",
         full_name=fname, email=email,
         password_hash=generate_password_hash(DEFAULT_PASSWORD),
+        must_change_password=True,
         role="teacher", university_id=uni.id,
         faculty_id=faculty_id,
         major_id=major_id,
@@ -5856,6 +5964,7 @@ def admin_reset_user_password():
         return redirect(get_form_redirect_target("admin_settings"))
 
     target.password_hash = generate_password_hash(new_pw)
+    target.must_change_password = True
     PasswordResetToken.query.filter_by(user_id=target.id, used_at=None).delete()
     db.session.commit()
     flash(f"Password for {target.full_name} ({target.email}) has been reset to '{new_pw}'.", "success")
@@ -5876,6 +5985,7 @@ def admin_reset_role_passwords():
 
     for u in targets:
         u.password_hash = default_hash
+        u.must_change_password = True
     db.session.commit()
     flash(f"Reset {len(targets)} account(s) ({scope}) to default password '{DEFAULT_PASSWORD}'.", "success")
     return redirect(get_form_redirect_target("admin_settings"))
@@ -7654,6 +7764,7 @@ def sync_generated_timetable_to_schedule():
                 full_name=t_name,
                 email=generated_email_for_name(t_name, "teacher", university.domain or "karabakh.edu.az", existing_emails),
                 password_hash=default_pw_hash,
+                must_change_password=True,
                 role="teacher",
                 university_id=university.id,
                 faculty_id=default_fac.id if default_fac else None,
