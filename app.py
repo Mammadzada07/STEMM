@@ -115,36 +115,49 @@ BUNDLED_SQLITE_DB_PATH = os.path.join(BASE_DIR, "instance", "smart_timetable.db"
 SQLITE_DB_PATH = "/tmp/smart_timetable.db" if IS_VERCEL else BUNDLED_SQLITE_DB_PATH
 
 
+DB_URL_ENV_VARS = ("DATABASE_URL", "POSTGRES_URL", "POSTGRES_URL_NON_POOLING", "NEON_DATABASE_URL")
+DB_ENV_VAR_USED = None
+IS_PRODUCTION_HOST = bool(os.environ.get("VERCEL") or os.environ.get("RENDER"))
+
+
 def resolve_database_uri() -> str:
     """
-    Dual-Engine DB Configuration:
-    - Uses PostgreSQL when DATABASE_URL is configured and reachable (normalizing postgres:// -> postgresql://).
-    - Automatically falls back to SQLite (/tmp/smart_timetable.db on Vercel copied from bundled instance/smart_timetable.db,
-      or instance/smart_timetable.db locally) when DATABASE_URL is unset or PostgreSQL is unreachable.
+    DB configuration (first configured variable wins):
+      DATABASE_URL -> POSTGRES_URL -> POSTGRES_URL_NON_POOLING -> NEON_DATABASE_URL  (postgres:// -> postgresql://)
+    - Production hosts (Vercel/Render) with a PostgreSQL URL: ALWAYS PostgreSQL. No reachability probe and
+      no SQLite fallback, so the ephemeral /tmp SQLite copy is never used (it would silently lose data).
+    - Local dev: PostgreSQL if reachable, otherwise instance/smart_timetable.db.
+    - No URL at all: SQLite (/tmp copy of the bundled DB on Vercel; ephemeral - data will not persist).
     """
-    global ACTIVE_DB_ENGINE
-    raw_url = os.environ.get("DATABASE_URL", "").strip()
-    if raw_url:
+    global ACTIVE_DB_ENGINE, DB_ENV_VAR_USED
+    for var in DB_URL_ENV_VARS:
+        raw_url = os.environ.get(var, "").strip()
+        if not raw_url:
+            continue
         if raw_url.startswith("postgres://"):
             raw_url = raw_url.replace("postgres://", "postgresql://", 1)
         if raw_url.startswith("postgresql://") or raw_url.startswith("postgresql+"):
+            # psycopg2 rejects Vercel's extra "supa" query parameter
+            raw_url = re.sub(r"([?&])supa=[^&]*&?", r"\1", raw_url).rstrip("?&")
             probe_uri = re.sub(r"^postgresql\+[a-z0-9_]+://", "postgresql://", raw_url)
-            if probe_postgres_reachable(probe_uri):
+            if IS_PRODUCTION_HOST or probe_postgres_reachable(probe_uri):
                 ACTIVE_DB_ENGINE = "postgresql"
+                DB_ENV_VAR_USED = var
                 return raw_url
-            print("[DB][WARN] PostgreSQL at DATABASE_URL is NOT reachable; falling back to SQLite. On serverless hosts this DB is ephemeral and NOT shared between instances - password changes will not persist!")
+            print(f"[DB][WARN] PostgreSQL from {var} is NOT reachable; falling back to local SQLite.")
         elif raw_url.startswith("sqlite:"):
             ACTIVE_DB_ENGINE = "sqlite"
+            DB_ENV_VAR_USED = var
             return raw_url
     ACTIVE_DB_ENGINE = "sqlite"
     if IS_VERCEL:
+        print("[DB][WARN] No PostgreSQL URL configured on Vercel: using ephemeral /tmp SQLite. Data (incl. password changes) will NOT persist.")
         os.makedirs("/tmp", exist_ok=True)
         if not os.path.exists(SQLITE_DB_PATH) and os.path.exists(BUNDLED_SQLITE_DB_PATH):
             shutil.copy2(BUNDLED_SQLITE_DB_PATH, SQLITE_DB_PATH)
         return "sqlite:////tmp/smart_timetable.db"
     os.makedirs(os.path.dirname(SQLITE_DB_PATH), exist_ok=True)
     return f"sqlite:///{SQLITE_DB_PATH}"
-
 
 app = Flask(__name__, instance_path="/tmp" if IS_VERCEL else None)
 app.secret_key = os.environ.get("SECRET_KEY", "sts_secret_karabakh_2024")
@@ -2173,6 +2186,12 @@ def force_change_password():
             user.password_hash = generate_password_hash(new_password)
             user.must_change_password = False
             db.session.commit()
+            # Re-read from the database to prove the new hash really persisted
+            db.session.expire_all()
+            fresh = db.session.get(User, user.id)
+            if fresh is None or fresh.must_change_password or not check_password_hash(fresh.password_hash, new_password):
+                raise RuntimeError("password change was not persisted")
+            app.logger.info("Password change persisted for user_id=%s", user.id)
         except Exception as exc:
             db.session.rollback()
             app.logger.exception("force_change_password commit failed: %s", exc)
@@ -3118,6 +3137,12 @@ def admin_auto_assign_announcements():
           "success" if not res["overflow"] else "error")
     return redirect(get_form_redirect_target("admin_dashboard"))
 
+
+@app.route("/admin/db-status")
+@role_required("admin")
+def admin_db_status():
+    """Admin-only diagnostic: which database the live site actually writes to (no URL/credentials exposed)."""
+    return jsonify({"dialect": db.engine.dialect.name, "env_var_used": DB_ENV_VAR_USED})
 
 @app.route("/admin/course-limits", methods=["POST"])
 @role_required("admin")
