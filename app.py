@@ -34,6 +34,13 @@ ALLOWED_EXTENSIONS = {'xlsx', 'xls'}
 DEFAULT_PASSWORD = "Test@1234"
 ADMIN_SEED_PASSWORD = "Admin@1234"
 DEFAULT_PASSWORDS = (DEFAULT_PASSWORD, ADMIN_SEED_PASSWORD)  # every known initial password
+ADMIN_LEGACY_PASSWORD = "123456789"  # initial password baked into the bundled admin row (admin only)
+ADMIN_DEFAULT_PASSWORDS = DEFAULT_PASSWORDS + (ADMIN_LEGACY_PASSWORD,)
+
+
+def default_passwords_for_role(role):
+    """Known initial passwords for a role. Admin additionally includes its legacy bundled password."""
+    return ADMIN_DEFAULT_PASSWORDS if str(role or "").lower() == "admin" else DEFAULT_PASSWORDS
 PREDEFINED_ROLE_EMAILS = (
     "admin@karabakh.edu.az",
     "m100224@teacher.test.edu.az",
@@ -1749,11 +1756,11 @@ def flag_default_password_users():
     (UPDATE ... WHERE password_hash = <hash that was checked>), so a password the user changed meanwhile
     is never overwritten or re-flagged.
     """
-    snapshot = db.session.query(User.id, User.password_hash).filter(User.must_change_password.is_(False)).all()
+    snapshot = db.session.query(User.id, User.password_hash, User.role).filter(User.must_change_password.is_(False)).all()
     db.session.rollback()  # release the read snapshot before the long bcrypt loop
-    for uid, pwhash in snapshot:
+    for uid, pwhash, urole in snapshot:
         try:
-            if not any(check_password_hash(pwhash, p) for p in DEFAULT_PASSWORDS):
+            if not any(check_password_hash(pwhash, p) for p in default_passwords_for_role(urole)):
                 continue
             db.session.execute(
                 text('UPDATE "user" SET must_change_password = :f WHERE id = :id AND password_hash = :h'),
@@ -1868,6 +1875,9 @@ def seed_database(force_reload_sql: bool = False):
         uni = University(name="EMM", domain="karabakh.edu.az", address="Baku, Azerbaijan", founded=2021)
         db.session.add(uni)
         db.session.flush()
+    # Create the admin ONLY if no admin exists; an existing admin (hash / must_change_password) is never touched.
+    if User.query.filter_by(role="admin").first() is None:
+        uni = University.query.first()
         admin = User(
             full_name="University Admin",
             email="admin@karabakh.edu.az",
@@ -1877,6 +1887,7 @@ def seed_database(force_reload_sql: bool = False):
             department="Administration",
             avatar_initials="UA",
             code="a000001",
+            must_change_password=True,
         )
         db.session.add(admin)
         db.session.commit()
@@ -2084,7 +2095,7 @@ def login():
             session["full_name"] = user.full_name
             session["university_name"] = uni.name if uni else "University"
             session["avatar"] = user.avatar_initials
-            if password in DEFAULT_PASSWORDS and not user.must_change_password:
+            if password in default_passwords_for_role(user.role) and not user.must_change_password:
                 user.must_change_password = True
                 db.session.commit()
             if user.must_change_password:
@@ -2174,7 +2185,7 @@ def force_change_password():
         error = None
         if len(new_password) < 8:
             error = "Password must be at least 8 characters long."
-        elif new_password in DEFAULT_PASSWORDS or check_password_hash(user.password_hash, new_password):
+        elif new_password in default_passwords_for_role(user.role) or check_password_hash(user.password_hash, new_password):
             error = "New password must be different from the current/default password."
         elif new_password != confirm_password:
             error = "Passwords do not match."
@@ -2247,7 +2258,7 @@ def reset_password(token):
             return render_template("reset_password.html", token=token, user=user, default_password=DEFAULT_PASSWORD)
 
         user.password_hash = generate_password_hash(new_password)
-        user.must_change_password = (new_password in DEFAULT_PASSWORDS)
+        user.must_change_password = (new_password in default_passwords_for_role(user.role))
         token_row.used_at = datetime.utcnow()
         db.session.commit()
 
