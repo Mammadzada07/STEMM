@@ -33,3 +33,7 @@ uploads/*.csv
 .idea/
 .DS_Store
 Thumbs.db
+
+# Plaintext account lists - never commit
+muellim_hesablari.csv
+*hesablari*.csv

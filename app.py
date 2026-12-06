@@ -241,8 +241,8 @@ class Faculty(db.Model):
 class Major(db.Model):
     __tablename__ = "major"
     id = db.Column(db.Integer, primary_key=True)
-    code = db.Column(db.String(10), unique=True, nullable=False)
-    name = db.Column(db.String(100), nullable=False)
+    code = db.Column(db.String(10), unique=True, nullable=True)  # NULL for majors that have no group yet
+    name = db.Column(db.String(150), nullable=False)
     faculty = db.Column(db.String(100), nullable=True)
     faculty_id = db.Column(db.Integer, db.ForeignKey("faculty.id"), nullable=True)
     faculty_obj = db.relationship("Faculty", foreign_keys=[faculty_id], lazy="joined")
@@ -379,6 +379,33 @@ class Course(db.Model):
     faculty = db.relationship("Faculty", foreign_keys=[faculty_id], lazy="joined")
     provider_faculty = db.relationship("Faculty", foreign_keys=[provider_faculty_id], lazy="joined")
     teacher = db.relationship("User", foreign_keys=[teacher_id], lazy="joined")
+
+
+class TeacherFaculty(db.Model):
+    """Which faculty/faculties a teacher teaches at (table teacher_faculty)."""
+    __tablename__ = "teacher_faculty"
+    teacher_id = db.Column(db.Integer, db.ForeignKey("user.id"), primary_key=True)
+    faculty_id = db.Column(db.Integer, db.ForeignKey("faculty.id"), primary_key=True)
+    teacher = db.relationship("User", foreign_keys=[teacher_id], lazy="select")
+    faculty = db.relationship("Faculty", foreign_keys=[faculty_id], lazy="joined")
+
+
+class TeachingAssignment(db.Model):
+    """Teacher - course - group link (table teaching_assignment). group_id NULL = group not specified."""
+    __tablename__ = "teaching_assignment"
+    __table_args__ = (
+        db.Index("ix_ta_teacher", "teacher_id"),
+        db.Index("ix_ta_group", "group_id"),
+    )
+    id = db.Column(db.Integer, primary_key=True)
+    teacher_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    course_id = db.Column(db.Integer, db.ForeignKey("course.id"), nullable=False)
+    group_id = db.Column(db.Integer, db.ForeignKey("group.id"), nullable=True)
+    faculty_id = db.Column(db.Integer, db.ForeignKey("faculty.id"), nullable=False)
+    teacher = db.relationship("User", foreign_keys=[teacher_id], lazy="select")
+    course = db.relationship("Course", foreign_keys=[course_id], lazy="joined")
+    group = db.relationship("Group", foreign_keys=[group_id], lazy="joined")
+    faculty = db.relationship("Faculty", foreign_keys=[faculty_id], lazy="joined")
 
 
 class Room(db.Model):
@@ -760,6 +787,7 @@ def auto_assign_open_announcements(force=False):
 def distribute_teacher_courses():
     """One-time, idempotent seed fix: while every teacher still holds <=1 course code, give each teacher a
     distinct 2-course subset from their own faculty/department (rotating), without touching existing rows."""
+    return 0  # DISABLED: must not fabricate course assignments on top of the imported teaching_assignment data
     teachers = User.query.filter_by(role="teacher").order_by(User.id.asc()).all()
     if not teachers or any(len(teacher_course_codes(t.id)) > 1 for t in teachers):
         return 0
@@ -1210,6 +1238,7 @@ def clear_generated_timetable():
 
 def apply_qarabag_sql_script():
     """Executes Qarabag_Uni_Timetable_DB.sql into the SQLite database so the seed source tables exist."""
+    return  # DISABLED: legacy demo seed; the real dataset lives in database/smart_timetable_postgres.sql
     if db.engine.dialect.name != "sqlite":
         return
     sql_paths = [
@@ -1373,7 +1402,7 @@ def convert_postgres_sql_to_sqlite(pg_sql: str) -> str:
             drop_body = re.sub(r"\s+CASCADE\s*;?\s*$", "", drop_body, flags=re.IGNORECASE).rstrip(";")
             tables = [t.strip() for t in drop_body.split(",") if t.strip()]
             extra_milestone = [
-                "audit_log", "teacher_competency", "teacher_availability", "timeslot", "faculty",
+                "audit_log", "teacher_competency", "teacher_availability", "timeslot", "faculty", "cross_faculty_announcements",
                 "schedule", "users", "academic_group", "exam_schedule",
                 "Timetable", "Teachers", "Courses", "Rooms", "Groups",
             ]
@@ -1469,6 +1498,9 @@ def migrate_db():
     ensure_columns("major", [
         ("faculty_id", "INTEGER", "INTEGER"),
     ])
+    ensure_columns("major", [
+        ("faculty", "VARCHAR(100)", "VARCHAR(100)"),
+    ])
     ensure_columns("group", [
         ("major_id", "INTEGER", "INTEGER"),
         ("faculty_id", "INTEGER", "INTEGER"),
@@ -1496,6 +1528,11 @@ def migrate_db():
     ensure_columns("course", [
         ("provider_faculty_id", "INTEGER", "INTEGER"),
         ("subject_specialty", "VARCHAR(100)", "VARCHAR(100)"),
+        ("faculty_id", "INTEGER", "INTEGER"),
+        ("department", "VARCHAR(120)", "VARCHAR(120)"),
+        ("lecture_hours", "INTEGER DEFAULT 2", "INTEGER DEFAULT 2"),
+        ("lab_hours", "INTEGER DEFAULT 2", "INTEGER DEFAULT 2"),
+        ("lab_teacher_id", "INTEGER", "INTEGER"),
     ])
     # Teacher specialty defaults to the department (ixtisas) when not set
     with db.engine.begin() as conn:
@@ -1509,13 +1546,6 @@ def migrate_db():
     seed_course_limit_rules()
     distribute_teacher_courses()
     generate_cross_faculty_announcements()
-    ensure_columns("course", [
-        ("faculty_id", "INTEGER", "INTEGER"),
-        ("department", "VARCHAR(120)", "VARCHAR(120)"),
-        ("lecture_hours", "INTEGER DEFAULT 2", "INTEGER DEFAULT 2"),
-        ("lab_hours", "INTEGER DEFAULT 2", "INTEGER DEFAULT 2"),
-        ("lab_teacher_id", "INTEGER", "INTEGER"),
-    ])
     ensure_columns("room", [
         ("building", "VARCHAR(100) DEFAULT 'Main Building'", "VARCHAR(100) DEFAULT 'Main Building'"),
         ("room_type", "VARCHAR(50) DEFAULT 'Mühazirə'", "VARCHAR(50) DEFAULT 'Mühazirə'"),
@@ -1622,6 +1652,18 @@ def sync_post_import_schema_and_data():
             db.session.flush()
             fac_by_name[f_name.lower()] = fac
 
+    # Faculty rows imported from SQL carry only (id, name): backfill code / university_id, mirror name onto major.faculty
+    for f in Faculty.query.order_by(Faculty.id.asc()).all():
+        if not f.code:
+            f.code = _derive_faculty_code(f.name, existing_codes)
+        if not f.university_id:
+            f.university_id = uni_id
+    db.session.flush()
+    fac_name_by_id = {f.id: f.name for f in Faculty.query.all()}
+    for m in majors:
+        if not m.faculty and m.faculty_id in fac_name_by_id:
+            m.faculty = fac_name_by_id[m.faculty_id]
+
     default_fac = next(iter(fac_by_name.values()), None)
     it_fac = next((f for f in fac_by_name.values() if (f.code or "").upper() == "IT"), default_fac)
     major_by_id = {m.id: m for m in majors}
@@ -1649,6 +1691,9 @@ def sync_post_import_schema_and_data():
     # 3. Backfill User (first_name, last_name, faculty_id, created_at, max_hours)
     users = User.query.all()
     user_by_id = {u.id: u for u in users}
+    first_fac_by_teacher = {}
+    for tf in TeacherFaculty.query.order_by(TeacherFaculty.teacher_id.asc(), TeacherFaculty.faculty_id.asc()).all():
+        first_fac_by_teacher.setdefault(tf.teacher_id, tf.faculty_id)
     for u in users:
         if not u.first_name or not u.last_name:
             fn, ln, _ = split_atomic_name(full_name=u.full_name)
@@ -1659,7 +1704,9 @@ def sync_post_import_schema_and_data():
         if u.role == "teacher" and not u.max_hours:
             u.max_hours = 18
         if not u.faculty_id:
-            if u.major_id and u.major_id in major_by_id and major_by_id[u.major_id].faculty_id:
+            if u.role == "teacher" and u.id in first_fac_by_teacher:
+                u.faculty_id = first_fac_by_teacher[u.id]
+            elif u.major_id and u.major_id in major_by_id and major_by_id[u.major_id].faculty_id:
                 u.faculty_id = major_by_id[u.major_id].faculty_id
             elif u.group_id and u.group_id in group_by_id and group_by_id[u.group_id].faculty_id:
                 u.faculty_id = group_by_id[u.group_id].faculty_id
@@ -1687,8 +1734,18 @@ def sync_post_import_schema_and_data():
     course_by_id = {c.id: c for c in courses}
     existing_comp_pairs = {(tc.teacher_id, tc.course_id) for tc in TeacherCompetency.query.all()}
 
+    ta_rows = TeachingAssignment.query.order_by(TeachingAssignment.id.asc()).all()
+    ta_fac_by_course = {}
+    for ta in ta_rows:
+        ta_fac_by_course.setdefault(ta.course_id, ta.faculty_id)
+    for ta in ta_rows:
+        if (ta.teacher_id, ta.course_id) not in existing_comp_pairs:
+            db.session.add(TeacherCompetency(teacher_id=ta.teacher_id, course_id=ta.course_id))
+            existing_comp_pairs.add((ta.teacher_id, ta.course_id))
     for c in courses:
         t_obj = user_by_id.get(c.teacher_id) if c.teacher_id else None
+        if not c.faculty_id and c.id in ta_fac_by_course:
+            c.faculty_id = ta_fac_by_course[c.id]
         if not c.faculty_id:
             c.faculty_id = (t_obj.faculty_id if (t_obj and t_obj.faculty_id) else (default_fac.id if default_fac else None))
         if not c.department:
@@ -1770,6 +1827,39 @@ def flag_default_password_users():
         except Exception:
             db.session.rollback()
 
+def _capture_rooms():
+    """Reads existing rooms (all columns) before a dump import; the new dump ships an empty room table."""
+    try:
+        rows = db.session.execute(text("SELECT * FROM room")).mappings().all()
+        out = [dict(r) for r in rows]
+    except Exception:
+        out = []
+    db.session.rollback()
+    return out
+
+
+def _restore_rooms(saved_rooms):
+    """Re-inserts previously existing rooms after the import (ids kept; faculty_id reset, re-derived by sync)."""
+    if not saved_rooms:
+        return
+    migrate_db()
+    cols = {c["name"] for c in inspect(db.engine).get_columns("room")}
+    with db.engine.begin() as conn:
+        if conn.execute(text("SELECT COUNT(*) FROM room")).scalar():
+            return
+        uni_id = conn.execute(text("SELECT MIN(id) FROM university")).scalar()
+        for r in saved_rooms:
+            row = {k: v for k, v in r.items() if k in cols}
+            row["faculty_id"] = None if "faculty_id" in cols else None
+            row["university_id"] = uni_id
+            row = {k: v for k, v in row.items() if k in cols}
+            names = ", ".join(f'"{k}"' for k in row)
+            params = ", ".join(f":{k}" for k in row)
+            conn.execute(text(f"INSERT INTO room ({names}) VALUES ({params})"), row)
+        if conn.dialect.name == "postgresql":
+            conn.execute(text("SELECT setval(pg_get_serial_sequence('room','id'), (SELECT MAX(id) FROM room))"))
+
+
 def load_postgres_dump_into_db(force_reload: bool = False) -> str:
     """
     Loads database/smart_timetable_postgres.sql into the active engine:
@@ -1786,6 +1876,7 @@ def load_postgres_dump_into_db(force_reload: bool = False) -> str:
         pg_sql = f.read()
 
     dialect = db.engine.dialect.name
+    saved_rooms = _capture_rooms()
     if dialect == "postgresql":
         import psycopg2
         raw_uri = app.config["SQLALCHEMY_DATABASE_URI"]
@@ -1795,13 +1886,14 @@ def load_postgres_dump_into_db(force_reload: bool = False) -> str:
         conn.autocommit = True
         try:
             with conn.cursor() as cur:
-                for extra_tbl in ("audit_log", "teacher_competency", "teacher_availability", "timeslot", "faculty"):
+                for extra_tbl in ("audit_log", "teacher_competency", "teacher_availability", "timeslot", "cross_faculty_announcements", "faculty"):
                     cur.execute(f'DROP TABLE IF EXISTS "{extra_tbl}" CASCADE;')
                 cur.execute(pg_sql)
         finally:
             conn.close()
         db.session.remove()
         db.engine.dispose()
+        _restore_rooms(saved_rooms)
         sync_post_import_schema_and_data()
         flag_default_password_users()
         return "postgresql"
@@ -1821,6 +1913,7 @@ def load_postgres_dump_into_db(force_reload: bool = False) -> str:
     finally:
         raw_conn.close()
 
+    _restore_rooms(saved_rooms)
     sync_post_import_schema_and_data()
     flag_default_password_users()
     return "sqlite"
@@ -1859,6 +1952,12 @@ def seed_database(force_reload_sql: bool = False):
                 has_data = (u_cnt > 0 or uni_cnt > 0)
         except Exception:
             has_data = False
+
+    # SQLite (local file or Vercel /tmp copy) still on the old dataset (no teaching_assignment table): load the new dump.
+    # PostgreSQL is never auto-reloaded on startup; run scripts/import_new_db.py for it.
+    if (has_data and not force_reload_sql and db.engine.dialect.name == "sqlite"
+            and "teaching_assignment" not in existing_tables and os.path.exists(POSTGRES_DUMP_PATH)):
+        has_data = False
 
     if has_data and not force_reload_sql:
         sync_post_import_schema_and_data()
@@ -2435,7 +2534,13 @@ def api_student_classmates(group_id=None):
 @role_required("teacher")
 def teacher_dashboard():
     user = db.session.get(User, session["user_id"])
-    my_courses = Course.query.filter_by(teacher_id=user.id).all()
+    assigned_ids = {r[0] for r in db.session.query(TeachingAssignment.course_id)
+                    .filter(TeachingAssignment.teacher_id == user.id).all()}
+    my_courses = Course.query.filter(
+        db.or_(Course.teacher_id == user.id, Course.id.in_(assigned_ids) if assigned_ids else db.false())
+    ).order_by(Course.id.asc()).all()
+    my_groups = (Group.query.join(TeachingAssignment, TeachingAssignment.group_id == Group.id)
+                 .filter(TeachingAssignment.teacher_id == user.id).order_by(Group.name.asc()).all())
 
     is_published = get_publish_status()
     if is_published:
@@ -2481,7 +2586,7 @@ def teacher_dashboard():
     auto_notices = (CrossFacultyAnnouncement.query
                     .filter_by(status="auto_assigned", assigned_teacher_id=user.id)
                     .order_by(CrossFacultyAnnouncement.created_at.desc()).limit(3).all())
-    return render_template("teacher_dashboard.html", user=user, courses=course_details,
+    return render_template("teacher_dashboard.html", user=user, courses=course_details, my_groups=my_groups,
                            timetable=entries, grade_data=grade_data,
                            student_count=student_count, weekly_hours=weekly_hours,
                            upcoming_exams=upcoming_exams,
