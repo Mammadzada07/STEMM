@@ -122,7 +122,7 @@ BUNDLED_SQLITE_DB_PATH = os.path.join(BASE_DIR, "instance", "smart_timetable.db"
 SQLITE_DB_PATH = "/tmp/smart_timetable.db" if IS_VERCEL else BUNDLED_SQLITE_DB_PATH
 
 
-DB_URL_ENV_VARS = ("DATABASE_URL", "POSTGRES_URL", "POSTGRES_URL_NON_POOLING", "NEON_DATABASE_URL")
+DB_URL_ENV_VARS = ("DATABASE_URL", "POSTGRES_URL", "POSTGRES_PRISMA_URL", "POSTGRES_URL_NON_POOLING", "NEON_DATABASE_URL")
 DB_ENV_VAR_USED = None
 IS_PRODUCTION_HOST = bool(os.environ.get("VERCEL") or os.environ.get("RENDER"))
 
@@ -145,7 +145,8 @@ def resolve_database_uri() -> str:
             raw_url = raw_url.replace("postgres://", "postgresql://", 1)
         if raw_url.startswith("postgresql://") or raw_url.startswith("postgresql+"):
             # psycopg2 rejects Vercel's extra "supa" query parameter
-            raw_url = re.sub(r"([?&])supa=[^&]*&?", r"\1", raw_url).rstrip("?&")
+            raw_url = re.sub(r"([?&])(?:supa|pgbouncer)=[^&]*&?", r"\1", raw_url)
+            raw_url = re.sub(r"([?&])(?:supa|pgbouncer)=[^&]*&?", r"\1", raw_url).rstrip("?&")
             probe_uri = re.sub(r"^postgresql\+[a-z0-9_]+://", "postgresql://", raw_url)
             if IS_PRODUCTION_HOST or probe_postgres_reachable(probe_uri):
                 ACTIVE_DB_ENGINE = "postgresql"
@@ -167,7 +168,9 @@ def resolve_database_uri() -> str:
     return f"sqlite:///{SQLITE_DB_PATH}"
 
 app = Flask(__name__, instance_path="/tmp" if IS_VERCEL else None)
-app.secret_key = os.environ.get("SECRET_KEY", "sts_secret_karabakh_2024")
+SECRET_KEY_FROM_ENV = bool(os.environ.get("SECRET_KEY"))
+app.secret_key = os.environ.get("SECRET_KEY") or "stemm-fixed-production-secret-key-2026"
+app.config["SECRET_KEY"] = app.secret_key
 app.config["SQLALCHEMY_DATABASE_URI"] = resolve_database_uri()
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True, "pool_recycle": 300}
@@ -1489,7 +1492,8 @@ def migrate_db():
             for col_name, pg_type, sqlite_type in col_specs:
                 if col_name.lower() not in existing_cols:
                     ddl_type = pg_type if dialect == "postgresql" else sqlite_type
-                    conn.execute(text(f'ALTER TABLE {quoted_tbl} ADD COLUMN "{col_name}" {ddl_type}'))
+                    if_not_exists = "IF NOT EXISTS " if dialect == "postgresql" else ""
+                    conn.execute(text(f'ALTER TABLE {quoted_tbl} ADD COLUMN {if_not_exists}"{col_name}" {ddl_type}'))
 
     ensure_columns("faculty", [
         ("code", "VARCHAR(30)", "VARCHAR(30)"),
@@ -1943,21 +1947,19 @@ def seed_database(force_reload_sql: bool = False):
             insp = inspect(db.engine)
             existing_tables = {t.lower() for t in insp.get_table_names()}
 
+    # SAFETY: the SQL dump is only ever auto-loaded into a database that is PROVABLY empty
+    # (tables missing, or both counts == 0). Any error while checking is treated as "has data",
+    # so a transient DB hiccup / cold start can never DROP or reset existing users and passwords.
     has_data = False
-    if "university" in existing_tables and "user" in existing_tables and not force_reload_sql:
+    if not force_reload_sql and "user" in existing_tables:
         try:
             with db.engine.connect() as conn:
                 u_cnt = conn.execute(text('SELECT COUNT(*) FROM "user"')).scalar() or 0
-                uni_cnt = conn.execute(text("SELECT COUNT(*) FROM university")).scalar() or 0
+                uni_cnt = (conn.execute(text("SELECT COUNT(*) FROM university")).scalar() or 0) if "university" in existing_tables else 0
                 has_data = (u_cnt > 0 or uni_cnt > 0)
-        except Exception:
-            has_data = False
-
-    # SQLite (local file or Vercel /tmp copy) still on the old dataset (no teaching_assignment table): load the new dump.
-    # PostgreSQL is never auto-reloaded on startup; run scripts/import_new_db.py for it.
-    if (has_data and not force_reload_sql and db.engine.dialect.name == "sqlite"
-            and "teaching_assignment" not in existing_tables and os.path.exists(POSTGRES_DUMP_PATH)):
-        has_data = False
+        except Exception as exc:
+            print(f"[DB][WARN] could not count existing rows ({exc}); assuming data exists, NOT reloading.")
+            has_data = True
 
     if has_data and not force_reload_sql:
         sync_post_import_schema_and_data()
@@ -2129,10 +2131,17 @@ def enforce_first_login_password_change():
     if path in FORCE_PW_ALLOWED_PATHS or path.startswith("/static/") or "lang" in path.lower():
         return None
     try:
-        flagged = db.session.query(User.must_change_password).filter(User.id == session["user_id"]).scalar()
-    except Exception:
+        row = db.session.query(User.must_change_password).filter(User.id == session["user_id"]).first()
+    except Exception as exc:
         db.session.rollback()
-        return None
+        app.logger.exception("before_request: could not read must_change_password for user_id=%s: %s", session.get("user_id"), exc)
+        return None  # never log the user out because of a transient DB error
+    if row is None:
+        # account no longer exists in THIS database -> stale session
+        app.logger.warning("before_request: session user_id=%s not found in DB; clearing session", session.get("user_id"))
+        session.clear()
+        return redirect(url_for("login"))
+    flagged = row[0]
     if flagged:
         return redirect(url_for("force_change_password"))
     return None
@@ -2189,6 +2198,7 @@ def login():
         user = User.query.filter_by(email=email).first()
         if user and check_password_hash(user.password_hash, password):
             uni = db.session.get(University, user.university_id) if user.university_id else University.query.first()
+            session.permanent = True
             session["user_id"] = user.id
             session["role"] = str(user.role).lower()
             session["full_name"] = user.full_name
@@ -2204,6 +2214,25 @@ def login():
             if session["role"] == "admin": return redirect(url_for("admin_dashboard"))
         flash("Invalid email or password. Please check your credentials and try again.", "error")
     return render_template("login.html", default_password=DEFAULT_PASSWORD)
+
+@app.route("/api/health-db")
+def health_db():
+    """Safe diagnostics: no URLs, passwords or user data are exposed."""
+    info = {
+        "dialect": db.engine.dialect.name,
+        "db_env_var": DB_ENV_VAR_USED or "NONE",
+        "secret_key_from_env": SECRET_KEY_FROM_ENV,
+        "user_count": None,
+        "has_must_change_col": False,
+        "is_vercel": IS_VERCEL,
+    }
+    try:
+        info["user_count"] = db.session.execute(text('SELECT COUNT(*) FROM "user"')).scalar()
+        info["has_must_change_col"] = any(c["name"] == "must_change_password" for c in inspect(db.engine).get_columns("user"))
+    except Exception:
+        db.session.rollback()
+    return jsonify(info)
+
 
 @app.route("/logout")
 def logout():
@@ -2305,7 +2334,7 @@ def force_change_password():
         except Exception as exc:
             db.session.rollback()
             app.logger.exception("force_change_password commit failed: %s", exc)
-            flash("Could not save the new password. Please try again.", "error")
+            flash(f"Could not save the new password: {type(exc).__name__}: {exc}", "error")
             return render_template("force_change_password.html", user=user)
         # Keep the authenticated session alive (refresh identity keys; never clear)
         session["user_id"] = user.id
