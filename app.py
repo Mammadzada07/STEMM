@@ -171,9 +171,11 @@ def resolve_database_uri() -> str:
         raw_url = os.environ.get(var, "").strip()
         if not raw_url:
             continue
-        if raw_url.startswith("postgres://"):
-            raw_url = raw_url.replace("postgres://", "postgresql://", 1)
-        if raw_url.startswith("postgresql://") or raw_url.startswith("postgresql+"):
+        if raw_url.startswith("postgres://") or raw_url.startswith("postgres+"):
+            raw_url = re.sub(r"^postgres(?:\+[a-z0-9_]+)?://", "postgresql+psycopg2://", raw_url)
+        elif raw_url.startswith("postgresql://") or raw_url.startswith("postgresql+"):
+            raw_url = re.sub(r"^postgresql(?:\+[a-z0-9_]+)?://", "postgresql+psycopg2://", raw_url)
+        if raw_url.startswith("postgresql+psycopg2://"):
             # psycopg2 rejects Vercel's extra "supa" query parameter
             raw_url = re.sub(r"([?&])(?:supa|pgbouncer)=[^&]*&?", r"\1", raw_url)
             raw_url = re.sub(r"([?&])(?:supa|pgbouncer)=[^&]*&?", r"\1", raw_url).rstrip("?&")
