@@ -168,18 +168,21 @@ def resolve_database_uri() -> str:
     """
     global ACTIVE_DB_ENGINE, DB_ENV_VAR_USED
     for var in DB_URL_ENV_VARS:
-        raw_url = os.environ.get(var, "").strip()
+        raw_url = os.environ.get(var, "").strip().strip('"').strip("'")
         if not raw_url:
             continue
-        if raw_url.startswith("postgres://") or raw_url.startswith("postgres+"):
-            raw_url = re.sub(r"^postgres(?:\+[a-z0-9_]+)?://", "postgresql+psycopg2://", raw_url)
-        elif raw_url.startswith("postgresql://") or raw_url.startswith("postgresql+"):
-            raw_url = re.sub(r"^postgresql(?:\+[a-z0-9_]+)?://", "postgresql+psycopg2://", raw_url)
-        if raw_url.startswith("postgresql+psycopg2://"):
+        if re.match(r"^postgres(?:ql)?(?:\+[a-z0-9_.-]+)?://", raw_url, flags=re.IGNORECASE):
+            raw_url = re.sub(
+                r"^postgres(?:ql)?(?:\+[a-z0-9_.-]+)?://",
+                "postgresql+psycopg2://",
+                raw_url,
+                count=1,
+                flags=re.IGNORECASE,
+            )
             # psycopg2 rejects Vercel's extra "supa" query parameter
             raw_url = re.sub(r"([?&])(?:supa|pgbouncer)=[^&]*&?", r"\1", raw_url)
             raw_url = re.sub(r"([?&])(?:supa|pgbouncer)=[^&]*&?", r"\1", raw_url).rstrip("?&")
-            probe_uri = re.sub(r"^postgresql\+[a-z0-9_]+://", "postgresql://", raw_url)
+            probe_uri = re.sub(r"^postgresql\+[a-z0-9_.-]+://", "postgresql://", raw_url, count=1, flags=re.IGNORECASE)
             if IS_PRODUCTION_HOST or probe_postgres_reachable(probe_uri):
                 ACTIVE_DB_ENGINE = "postgresql"
                 DB_ENV_VAR_USED = var
