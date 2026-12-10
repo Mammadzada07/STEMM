@@ -46,6 +46,21 @@
 </div>
 {% endif %}
 
+<div class="builder-stepper" aria-label="Builder steps">
+    <div class="builder-step is-active" data-step="1">
+        <span class="builder-step-num">1</span>
+        <span data-i18n="step_upload">Upload File</span>
+    </div>
+    <div class="builder-step" data-step="2">
+        <span class="builder-step-num">2</span>
+        <span data-i18n="step_validate">Review &amp; Validate</span>
+    </div>
+    <div class="builder-step" data-step="3">
+        <span class="builder-step-num">3</span>
+        <span data-i18n="step_generate">Generate &amp; Publish</span>
+    </div>
+</div>
+
 <section class="panel smart-builder-panel" id="upload-section">
     <div class="panel-header">
         <h3 class="panel-title">
@@ -167,7 +182,7 @@
                     <tr>
                         <th data-i18n="day">Day</th>
                         <th data-i18n="time">Time</th>
-                        <th data-i18n="course">Course</th>
+                        <th data-i18n="course">Subject</th>
                         <th data-i18n="teacher">Teacher</th>
                         <th data-i18n="room">Room</th>
                         <th data-i18n="group">Group</th>
@@ -229,12 +244,13 @@
         </div>
     </div>
     <div class="panel-body timetable-table-body">
+        <div class="table-sticky-wrap">
         <table class="table">
             <thead>
                 <tr>
                     <th data-i18n="day">Day</th>
                     <th data-i18n="time">Time</th>
-                    <th data-i18n="course">Course</th>
+                    <th data-i18n="course">Subject</th>
                     <th data-i18n="teacher">Teacher</th>
                     <th data-i18n="room">Room</th>
                     <th data-i18n="group">Group</th>
@@ -278,6 +294,7 @@
             {% endif %}
             </tbody>
         </table>
+        </div>
     </div>
 </section>
 {% endblock %}

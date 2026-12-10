@@ -1,4 +1,4 @@
-import os, random, json, io, math, uuid, re, secrets, hashlib, smtplib, shutil
+import os, random, json, io, math, uuid, re, secrets, hashlib, smtplib, shutil, csv
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from datetime import datetime, timedelta, date
@@ -41,6 +41,36 @@ ADMIN_DEFAULT_PASSWORDS = DEFAULT_PASSWORDS + (ADMIN_LEGACY_PASSWORD,)
 def default_passwords_for_role(role):
     """Known initial passwords for a role. Admin additionally includes its legacy bundled password."""
     return ADMIN_DEFAULT_PASSWORDS if str(role or "").lower() == "admin" else DEFAULT_PASSWORDS
+
+
+def validate_password_policy(password, user=None, disallow_current=True):
+    """Enforce password complexity and anti-reuse security policy."""
+    pw = str(password or "")
+    if len(pw) < 8:
+        return False, "Password must be at least 8 characters long."
+    if len(pw.encode("utf-8")) > 72:
+        return False, "Password must be at most 72 bytes long."
+    if re.search(r"\s", pw):
+        return False, "Password must not contain spaces."
+    if not re.search(r"[A-Z]", pw):
+        return False, "Password must include at least one uppercase letter (A-Z)."
+    if not re.search(r"[a-z]", pw):
+        return False, "Password must include at least one lowercase letter (a-z)."
+    if not re.search(r"[0-9]", pw):
+        return False, "Password must include at least one number (0-9)."
+    if not re.search(r"[^A-Za-z0-9\s]", pw):
+        return False, "Password must include at least one special character (e.g. !@#$%^&*)."
+
+    if user is not None:
+        if pw in default_passwords_for_role(user.role):
+            return False, "Password cannot be a default system password."
+        if disallow_current and user.password_hash and check_password_hash(user.password_hash, pw):
+            return False, "New password must be different from your current password."
+        email_local = (user.email or "").split("@")[0].strip().lower()
+        if len(email_local) >= 3 and email_local in pw.lower():
+            return False, "Password must not contain your email username."
+
+    return True, None
 PREDEFINED_ROLE_EMAILS = (
     "admin@karabakh.edu.az",
     "m100224@teacher.test.edu.az",
@@ -2311,12 +2341,12 @@ def force_change_password():
         new_password = request.form.get("new_password", "")
         confirm_password = request.form.get("confirm_password", "")
         error = None
-        if len(new_password) < 8:
-            error = "Password must be at least 8 characters long."
-        elif new_password in default_passwords_for_role(user.role) or check_password_hash(user.password_hash, new_password):
-            error = "New password must be different from the current/default password."
-        elif new_password != confirm_password:
+        if new_password != confirm_password:
             error = "Passwords do not match."
+        else:
+            ok, policy_err = validate_password_policy(new_password, user=user, disallow_current=True)
+            if not ok:
+                error = policy_err
         if error:
             flash(error, "error")
             return render_template("force_change_password.html", user=user)
@@ -2381,9 +2411,11 @@ def reset_password(token):
             flash("Passwords do not match.", "error")
             return render_template("reset_password.html", token=token, user=user, default_password=DEFAULT_PASSWORD)
 
-        if len(new_password) < 6:
-            flash("Password must be at least 6 characters long.", "error")
-            return render_template("reset_password.html", token=token, user=user, default_password=DEFAULT_PASSWORD)
+        if action != "reset_default":
+            ok, policy_err = validate_password_policy(new_password, user=user, disallow_current=True)
+            if not ok:
+                flash(policy_err, "error")
+                return render_template("reset_password.html", token=token, user=user, default_password=DEFAULT_PASSWORD)
 
         user.password_hash = generate_password_hash(new_password)
         user.must_change_password = (new_password in default_passwords_for_role(user.role))
@@ -4392,11 +4424,13 @@ def change_password():
         flash("New passwords do not match.", "error")
         return redirect(url_for("profile"))
 
-    if len(new_password) < 6:
-        flash("New password must be at least 6 characters long.", "error")
+    ok, policy_err = validate_password_policy(new_password, user=user, disallow_current=True)
+    if not ok:
+        flash(policy_err, "error")
         return redirect(url_for("profile"))
 
     user.password_hash = generate_password_hash(new_password)
+    user.must_change_password = False
     db.session.commit()
     flash("Password changed successfully.", "success")
     return redirect(url_for("profile"))
@@ -5130,7 +5164,7 @@ def admin_courses():
                                    courses=courses_list, teachers=teachers, faculties=faculties, t_map=t_map), 400
 
         action_word = "updated" if is_update else "added"
-        flash(f"Course '{saved_course.code} - {saved_course.name}' ({saved_course.credits} credits) {action_word}.", "success")
+        flash(f"Subject '{saved_course.code} - {saved_course.name}' ({saved_course.credits} credits) {action_word}.", "success")
         return redirect(url_for("admin_courses"))
 
     courses_list = Course.query.order_by(Course.code, Course.name).all()
@@ -5142,19 +5176,217 @@ def admin_courses():
                            courses=courses_list, teachers=teachers, faculties=faculties, t_map=t_map)
 
 
+def _build_subjects_export_response(rows, fmt="xlsx", filename_prefix="subjects"):
+    headers = [
+        "Subject Code",
+        "Subject Name",
+        "Credits",
+        "Faculty Code",
+        "Faculty Name",
+        "Provider Faculty",
+        "Department",
+        "Specialty",
+        "Lecture Hours",
+        "Lab Hours",
+        "Lab Split Required",
+        "Assigned Teacher",
+        "2nd Lab Teacher",
+        "Groups Count",
+        "Groups",
+    ]
+    data_rows = []
+    for row in rows:
+        c = row["course"]
+        t = row.get("teacher")
+        lt = row.get("lab_teacher")
+        grp_items = row.get("groups") or []
+        grp_names = ", ".join(
+            g["group"].name if isinstance(g, dict) else g.name
+            for g in grp_items
+            if (g.get("group") if isinstance(g, dict) else g)
+        )
+        data_rows.append([
+            c.code,
+            c.name,
+            c.credits,
+            c.faculty.code if c.faculty else "",
+            c.faculty.name if c.faculty else "",
+            c.provider_faculty.name if c.provider_faculty else "",
+            c.department or "",
+            c.subject_specialty or "",
+            c.lecture_hours if c.lecture_hours is not None else 2,
+            c.lab_hours if c.lab_hours is not None else 2,
+            "Yes" if c.is_lab else "No",
+            t.full_name if t else "Unassigned",
+            lt.full_name if lt and (not t or lt.id != t.id) else "",
+            len(grp_items),
+            grp_names,
+        ])
+
+    stamp = datetime.utcnow().strftime("%Y%m%d")
+    if fmt == "csv" or not EXCEL_AVAILABLE:
+        sio = io.StringIO()
+        writer = csv.writer(sio)
+        writer.writerow(headers)
+        writer.writerows(data_rows)
+        buf = io.BytesIO(sio.getvalue().encode("utf-8-sig"))
+        buf.seek(0)
+        return send_file(
+            buf,
+            as_attachment=True,
+            download_name=f"{filename_prefix}_{stamp}.csv",
+            mimetype="text/csv; charset=utf-8",
+        )
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Subjects"
+    hdr_fill = PatternFill("solid", fgColor="146C63")
+    hdr_font = Font(bold=True, color="FFFFFF")
+    thin_border = Border(
+        left=Side(style="thin", color="D5D2CA"),
+        right=Side(style="thin", color="D5D2CA"),
+        top=Side(style="thin", color="D5D2CA"),
+        bottom=Side(style="thin", color="D5D2CA"),
+    )
+    ws.append(headers)
+    for cell in ws[1]:
+        cell.fill = hdr_fill
+        cell.font = hdr_font
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+        cell.border = thin_border
+    for r_vals in data_rows:
+        ws.append(r_vals)
+    for row_cells in ws.iter_rows(min_row=2, max_row=ws.max_row):
+        for cell in row_cells:
+            cell.border = thin_border
+            cell.alignment = Alignment(vertical="center")
+    ws.freeze_panes = "A2"
+    ws.auto_filter.ref = ws.dimensions
+    for col in ws.columns:
+        max_len = max((len(str(c.value or "")) for c in col), default=10)
+        ws.column_dimensions[col[0].column_letter].width = min(max(max_len + 4, 12), 48)
+    buf = io.BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    return send_file(
+        buf,
+        as_attachment=True,
+        download_name=f"{filename_prefix}_{stamp}.xlsx",
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+
+
+@app.route("/admin/courses/export")
+@role_required("admin")
+def export_courses_excel():
+    fmt = (request.args.get("format") or "xlsx").strip().lower()
+    if fmt not in ("xlsx", "csv"):
+        fmt = "xlsx"
+    if fmt == "xlsx" and not EXCEL_AVAILABLE:
+        flash("Excel export requires pandas and openpyxl.", "error")
+        return redirect(url_for("admin_courses"))
+
+    q_code = (request.args.get("code") or "").strip().lower()
+    q_name = (request.args.get("name") or "").strip().lower()
+    q_faculty = (request.args.get("faculty") or "").strip().lower()
+
+    courses_list = Course.query.order_by(Course.code, Course.name).all()
+    teachers = User.query.filter_by(role="teacher").order_by(User.full_name).all()
+    t_map = {t.id: t for t in teachers}
+    course_rows = build_admin_course_rows(courses_list, t_map)
+
+    filtered_rows = []
+    for row in course_rows:
+        c = row["course"]
+        fac_str = f"{c.faculty.code} {c.faculty.name}".lower() if c.faculty else ""
+        if q_code and q_code not in (c.code or "").lower():
+            continue
+        if q_name and q_name not in (c.name or "").lower():
+            continue
+        if q_faculty and q_faculty not in fac_str:
+            continue
+        filtered_rows.append(row)
+
+    return _build_subjects_export_response(filtered_rows, fmt=fmt, filename_prefix="subjects_catalog")
+
+
+@app.route("/courses/export")
+@login_required
+def export_portal_courses():
+    fmt = (request.args.get("format") or "xlsx").strip().lower()
+    if fmt not in ("xlsx", "csv"):
+        fmt = "xlsx"
+    if fmt == "xlsx" and not EXCEL_AVAILABLE:
+        flash("Excel export requires pandas and openpyxl.", "error")
+        return redirect(url_for("courses"))
+
+    user = db.session.get(User, session["user_id"])
+    q = (request.args.get("q") or "").strip().lower()
+    rows = []
+
+    if session.get("role") == "student":
+        enrollments = Enrollment.query.filter_by(student_id=user.id).all()
+        is_published = get_publish_status()
+        scheduled_course_ids = {e.course_id for e in ScheduleEntry.query.all()} if is_published else set()
+        items = []
+        for e in enrollments:
+            c = db.session.get(Course, e.course_id)
+            if not c:
+                continue
+            t = db.session.get(User, c.teacher_id) if c.teacher_id else None
+            lt = db.session.get(User, c.lab_teacher_id) if c.lab_teacher_id else None
+            items.append({
+                "course": c,
+                "teacher": t,
+                "lab_teacher": lt,
+                "groups": [user.group] if user.group else [],
+                "in_schedule": c.id in scheduled_course_ids,
+            })
+        if is_published and any(item["in_schedule"] for item in items):
+            items = [item for item in items if item["in_schedule"]]
+        rows = items
+    elif session.get("role") == "teacher":
+        my_courses = Course.query.filter_by(teacher_id=user.id).order_by(Course.code, Course.name).all()
+        t_map = {t.id: t for t in User.query.filter_by(role="teacher").all()}
+        rows = build_admin_course_rows(my_courses, t_map)
+    else:
+        all_courses = Course.query.order_by(Course.code, Course.name).all()
+        t_map = {t.id: t for t in User.query.filter_by(role="teacher").all()}
+        rows = build_admin_course_rows(all_courses, t_map)
+
+    if q:
+        filtered = []
+        for r in rows:
+            c = r["course"]
+            t = r.get("teacher")
+            hay = " ".join([
+                c.code or "",
+                c.name or "",
+                c.faculty.code if c.faculty else "",
+                c.faculty.name if c.faculty else "",
+                t.full_name if t else "",
+            ]).lower()
+            if q in hay:
+                filtered.append(r)
+        rows = filtered
+
+    return _build_subjects_export_response(rows, fmt=fmt, filename_prefix="my_subjects")
+
+
 @app.route("/admin/courses/edit/<int:course_id>", methods=["POST"])
 @role_required("admin")
 def edit_admin_course(course_id):
     course = db.session.get(Course, course_id)
     if not course:
-        flash("Course not found.", "error")
+        flash("Subject not found.", "error")
         return redirect(url_for("admin_courses"))
     data = request.form if request.form else (request.get_json(silent=True) or {})
     saved_course, err_msg = validate_and_persist_course(data, course=course)
     if err_msg:
         flash(err_msg, "error")
     else:
-        flash(f"Course '{saved_course.code} - {saved_course.name}' updated.", "success")
+        flash(f"Subject '{saved_course.code} - {saved_course.name}' updated.", "success")
     return redirect(url_for("admin_courses"))
 
 
@@ -5165,7 +5397,7 @@ def delete_admin_course(course_id):
     if err_msg:
         flash(err_msg, "error")
     else:
-        flash(f"Course '{c_label}' deleted.", "success")
+        flash(f"Subject '{c_label}' deleted.", "success")
     return redirect(url_for("admin_courses"))
 
 
@@ -6143,11 +6375,14 @@ def admin_change_password():
     if new_password != confirm_new_password:
         flash("New passwords do not match.", "error")
         return redirect(url_for("admin_settings"))
-    if len(new_password) < 6:
-        flash("New password must be at least 6 characters long.", "error")
+
+    ok, policy_err = validate_password_policy(new_password, user=user, disallow_current=True)
+    if not ok:
+        flash(policy_err, "error")
         return redirect(url_for("admin_settings"))
 
     user.password_hash = generate_password_hash(new_password)
+    user.must_change_password = False
     db.session.commit()
     flash("Admin password updated successfully.", "success")
     return redirect(url_for("admin_settings"))
@@ -6155,15 +6390,23 @@ def admin_change_password():
 @app.route("/admin/reset-user-password", methods=["POST"])
 @role_required("admin")
 def admin_reset_user_password():
-    """Resets any user's password to DEFAULT_PASSWORD (123456789) or a custom password."""
+    """Resets any user's password to DEFAULT_PASSWORD or a policy-compliant custom password."""
     target_user_id = int(request.form.get("user_id", 0) or 0)
     custom_pw = (request.form.get("new_password") or "").strip()
-    new_pw = custom_pw if len(custom_pw) >= 6 else DEFAULT_PASSWORD
 
     target = db.session.get(User, target_user_id)
     if not target:
         flash("User not found.", "error")
         return redirect(get_form_redirect_target("admin_settings"))
+
+    if custom_pw:
+        ok, policy_err = validate_password_policy(custom_pw, user=target, disallow_current=False)
+        if not ok:
+            flash(policy_err, "error")
+            return redirect(get_form_redirect_target("admin_settings"))
+        new_pw = custom_pw
+    else:
+        new_pw = DEFAULT_PASSWORD
 
     target.password_hash = generate_password_hash(new_pw)
     target.must_change_password = True
@@ -8839,7 +9082,7 @@ def export_exams_excel():
     ws = wb.active; ws.title = "Exam Schedule"
     hdr_fill = PatternFill("solid", fgColor="0284C7")
     hdr_font = Font(bold=True, color="FFFFFF")
-    headers = ["Date", "Day", "Start Time", "End Time", "Course Code", "Course Name", "Exam Type", "Group", "Group Size", "Room", "Room Capacity", "Invigilator / Teacher", "Mode", "Notes"]
+    headers = ["Date", "Day", "Start Time", "End Time", "Subject Code", "Subject Name", "Exam Type", "Group", "Group Size", "Room", "Room Capacity", "Invigilator / Teacher", "Mode", "Notes"]
     ws.append(headers)
     for cell in ws[1]:
         cell.fill = hdr_fill; cell.font = hdr_font
@@ -8925,20 +9168,58 @@ def exams_portal():
 @app.context_processor
 def inject_globals():
     university_name = session.get("university_name")
+    session_email = ""
+    sidebar_counts = {}
+    user = None
     if session.get("user_id"):
         user = db.session.get(User, session["user_id"])
         uni = db.session.get(University, user.university_id) if user and user.university_id else University.query.first()
         if uni:
             university_name = uni.name
             session["university_name"] = university_name
+        if user:
+            session_email = user.email or ""
+            try:
+                if user.role == "admin":
+                    sidebar_counts = {
+                        "students": User.query.filter_by(role="student").count(),
+                        "teachers": User.query.filter_by(role="teacher").count(),
+                        "courses": Course.query.count(),
+                        "groups": Group.query.count(),
+                        "rooms": Room.query.count(),
+                        "exams": Exam.query.count(),
+                        "schedule_entries": ScheduleEntry.query.count(),
+                    }
+                elif user.role == "teacher":
+                    assigned_ids = {
+                        r[0]
+                        for r in db.session.query(TeachingAssignment.course_id)
+                        .filter(TeachingAssignment.teacher_id == user.id)
+                        .all()
+                    }
+                    my_courses_count = Course.query.filter(
+                        db.or_(
+                            Course.teacher_id == user.id,
+                            Course.id.in_(assigned_ids) if assigned_ids else db.false(),
+                        )
+                    ).count()
+                    sidebar_counts = {"my_courses": my_courses_count}
+                elif user.role == "student":
+                    sidebar_counts = {
+                        "my_courses": Enrollment.query.filter_by(student_id=user.id).count()
+                    }
+            except Exception:
+                sidebar_counts = {}
 
     return {
         "current_year": datetime.now().year,
         "session_role": session.get("role"),
         "session_name": session.get("full_name"),
+        "session_email": session_email,
         "session_uni": university_name or "EMM",
         "session_avatar": session.get("avatar"),
         "default_password": DEFAULT_PASSWORD,
+        "sidebar_counts": sidebar_counts,
     }
 
 

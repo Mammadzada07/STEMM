@@ -7,7 +7,7 @@ const translations = {
     en: {
         // Navigation & Global Shell
         nav_dashboard: 'Dashboard',
-        nav_courses: 'Courses',
+        nav_courses: 'Subjects',
         nav_grades: 'Grades',
         nav_profile: 'Profile',
         nav_my_classes: 'My Classes',
@@ -51,28 +51,28 @@ const translations = {
         demo_acc: 'Demo Accounts',
 
         account_recovery: 'Account Recovery',
-        recovery_hero_desc: "Reset your university account password securely using a recovery token or restore your role's default password (123456789).",
+        recovery_hero_desc: "Reset your university account password securely using a recovery token or restore your role's default password.",
         recovery_feat_token: 'Instant token-based password reset',
-        recovery_feat_default: 'One-click restore to default (123456789)',
+        recovery_feat_default: 'One-click restore to role default password',
         recovery_feat_roles: 'Supports Student, Teacher & Admin accounts',
         forgot_pw_title: 'Password Reset',
         forgot_pw_subtitle: 'Enter your university email to reset your password',
         recovery_link_ready: 'Recovery Link Ready',
         continue_set_password: 'Continue to Set New Password',
         send_reset_link: 'Reset with Custom Password',
-        instant_reset_default: 'Instant Reset to Default (123456789)',
+        instant_reset_default: 'Instant Reset to Default',
         quick_select_account: 'Quick Select Account:',
         back_to_login: 'Back to Sign In',
 
         reset_pw_title: 'Set New Password',
-        reset_pw_hero_desc: 'Choose a new password for your account or reset directly to the predefined role default (123456789).',
+        reset_pw_hero_desc: 'Choose a strong new password for your account or reset directly to the predefined role default.',
         reset_pw_subtitle: 'Choose a new password for your account',
         new_password_label: 'New Password',
-        new_pw_placeholder: 'Enter at least 6 characters (e.g. 123456789)',
+        new_pw_placeholder: 'At least 8 chars (A-Z, a-z, 0-9, symbol)',
         confirm_password_label: 'Confirm New Password',
         confirm_pw_placeholder: 'Repeat your new password',
         update_password_btn: 'Update Password',
-        reset_to_default_btn: 'Reset to Default (123456789)',
+        reset_to_default_btn: 'Reset to Default',
 
         // Dashboards
         admin_dashboard_title: 'University Administration',
@@ -86,7 +86,7 @@ const translations = {
         generate_timetable: 'Smart Timetable Builder',
         manage_students: 'Manage Students',
         manage_teachers: 'Manage Teachers',
-        manage_courses: 'Manage Courses',
+        manage_courses: 'Manage Subjects',
         manage_rooms: 'Manage Rooms',
         pw_reset_and_settings: 'Password Reset & Settings',
         recent_entries: 'Recently Generated Entries',
@@ -117,7 +117,7 @@ const translations = {
         time: 'Time',
         start_time: 'Start Time',
         end_time: 'End Time',
-        course: 'Course',
+        course: 'Subject',
         teacher: 'Teacher',
         instructor: 'Instructor',
         room: 'Room',
@@ -134,11 +134,11 @@ const translations = {
         year: 'Year',
         color: 'Color',
         code: 'Code',
-        course_code: 'Course Code',
-        course_name: 'Course Name',
+        course_code: 'Subject Code',
+        course_name: 'Subject Name',
         credits: 'Credits',
         assigned_teacher: 'Assigned Teacher',
-        assigned_courses: 'Assigned Courses',
+        assigned_courses: 'Assigned Subjects',
         room_name: 'Room Name',
         capacity: 'Capacity',
         room_type: 'Room Type',
@@ -182,12 +182,12 @@ const translations = {
         preserve_manual_exams: 'Preserve Manual Exams (Hybrid Mode)',
         include_saturdays: 'Include Saturdays',
         auto_generate_exams_btn: 'Auto-Generate Smart Exam Schedule',
-        uses_active_data_hint: 'Uses active courses, student groups, room capacities, and teacher assignments.',
+        uses_active_data_hint: 'Uses active subjects, student groups, room capacities, and teacher assignments.',
         manual_exam_heading: 'Manual Exam Input & Adjustment',
         manual_exam_desc: 'Pin a specific exam date, time, room, and invigilator—or click "Adjust" on any scheduled exam below to modify it.',
         new_manual_entry: 'New Manual Entry',
-        select_course_preset: 'Select Course (Optional Preset)',
-        custom_select_course: '-- Custom / Select Course --',
+        select_course_preset: 'Select Subject (Optional Preset)',
+        custom_select_course: '-- Custom / Select Subject --',
         select_or_type: '-- Select or type below --',
         exam_room: 'Exam Room',
         select_room: '-- Select Room --',
@@ -202,8 +202,8 @@ const translations = {
         update_exam_entry: 'Update Exam Entry',
         table_view: 'Table View',
         day_timeline: 'Day-by-Day Timeline',
-        search_course_teacher: 'Search Course / Teacher',
-        exam_search_placeholder: 'Filter by code, course, teacher...',
+        search_course_teacher: 'Search Subject / Teacher',
+        exam_search_placeholder: 'Filter by code, subject, teacher...',
         scheduling_mode: 'Scheduling Mode',
         all_modes_hybrid: 'All Modes (Hybrid)',
         manual_mode_only: 'Manual Mode Only',
@@ -222,9 +222,9 @@ const translations = {
         all_university_exams: 'All University Exams',
         exam_not_published_title: 'Exam Schedule Not Yet Published',
         exam_not_published_desc: 'The university administration is currently finalizing the exam dates and room assignments. Please check back soon.',
-        search_course_room_placeholder: 'Search course or room...',
+        search_course_room_placeholder: 'Search subject or room...',
         all_groups: 'All Groups',
-        no_exams_portal_desc: 'No exam sessions have been scheduled for your courses/group yet.',
+        no_exams_portal_desc: 'No exam sessions have been scheduled for your subjects/group yet.',
 
         // Smart Timetable Builder & Master Timetable
         builder_title: 'Smart Timetable Builder',
@@ -255,22 +255,22 @@ const translations = {
         complete_timetable: 'Complete Master Timetable',
         total_classes: 'Total Classes',
 
-        // Courses, Course Details & Grades
-        search_placeholder: 'Search courses by code or name...',
+        // Subjects, Subject Details & Grades
+        search_placeholder: 'Search subjects by code or name...',
         all_semesters: 'All Semesters',
         lab_required: 'Lab Required',
         laboratory: 'Laboratory',
         lecture: 'Lecture',
         enrolled: 'Enrolled',
         available: 'Available',
-        my_course: 'My Course',
+        my_course: 'My Subject',
         active_status: 'Active',
         view_details: 'View Details',
-        course_details: 'Course Details',
-        back_to_courses: 'Back to Courses',
+        course_details: 'Subject Details',
+        back_to_courses: 'Back to Subjects',
         your_grade: 'Your Grade',
         my_class_sessions: 'My Class Sessions',
-        no_sessions_group: 'No sessions scheduled for your group in this course yet.',
+        no_sessions_group: 'No sessions scheduled for your group in this subject yet.',
         your_performance: 'Your Performance',
         current_grade: 'Current Grade',
         excellent: 'Excellent',
@@ -280,17 +280,17 @@ const translations = {
         satisfactory: 'Satisfactory',
         at_risk: 'At Risk',
         enrollment_status: 'Enrollment status',
-        not_enrolled_course: 'You are not enrolled in this course.',
+        not_enrolled_course: 'You are not enrolled in this subject.',
         full_schedule: 'Full Schedule',
         no_sessions_yet: 'No sessions scheduled yet.',
-        course_materials: 'Course Materials',
+        course_materials: 'Subject Materials',
         add_material: 'Add Material',
         material_title: 'Material Title',
         file_type: 'File Type',
         url_or_path: 'URL or File Path',
         upload_material: 'Upload Material',
-        no_materials_uploaded: 'No course materials have been uploaded yet.',
-        course_info: 'Course Info',
+        no_materials_uploaded: 'No subject materials have been uploaded yet.',
+        course_info: 'Subject Info',
         your_group: 'Your Group',
         instructor_not_assigned: 'Instructor not yet assigned.',
         academic_perf: 'Academic Performance Overview',
@@ -314,7 +314,7 @@ const translations = {
         notify_admin: 'Notify Admin',
         no_rooms_available: 'No rooms are available for the selected date and time.',
         recent_extra_lesson_notifications: 'Recent Extra Lesson Notifications',
-        no_assigned_courses_extra: 'No assigned courses are available for extra lesson requests.',
+        no_assigned_courses_extra: 'No assigned subjects are available for extra lesson requests.',
         schedule_not_published_title: 'Schedule Not Published Yet',
         schedule_not_published_desc: 'The administration has not published the timetable yet. Your full teaching schedule will be available here once it is released.',
         sessions_assigned_week: 'teaching session(s) assigned to you this week',
@@ -322,7 +322,7 @@ const translations = {
         // Admin Management & Settings
         enrolled_students: 'Enrolled Students',
         faculty_members: 'Faculty Members',
-        academic_courses: 'Academic Courses',
+        academic_courses: 'Academic Subjects',
         campus_rooms: 'Campus Rooms',
         student_groups: 'Student Groups',
         filter_by_code: 'Filter by subject code',
@@ -399,12 +399,12 @@ const translations = {
         faculty_code: 'Faculty Code',
         faculty_name: 'Faculty Name',
         add_faculty_btn: 'Save Faculty',
-        add_edit_course: 'Add / Edit Academic Course',
+        add_edit_course: 'Add / Edit Academic Subject',
         second_lab_teacher: '2nd Lab Subgroup Teacher (Optional)',
         lecture_hours_label: 'Lecture Hours',
         lab_hours_label: 'Lab Hours',
         requires_lab_splitting: 'Laboratory Session (Auto-splits Group into Subgroup 1 & Subgroup 2)',
-        save_course_btn: 'Save Course',
+        save_course_btn: 'Save Subject',
         add_edit_group: 'Add / Edit Student Group',
         save_group_btn: 'Save Group',
         manage_groups: 'Manage Groups',
@@ -428,9 +428,9 @@ const translations = {
         // Milestone 1 & 2: 3NF Timeslots, Competencies, Classmates, Audit Log & Dynamic Filters
         nav_my_group_classmates: 'My Group & Classmates',
         nav_audit_log: 'Audit Log',
-        my_course_competencies_heading: 'My Qualified Course Competencies (BR3)',
-        my_course_competencies_desc: 'Select the courses you are qualified to teach. Only teachers with declared competency can be scheduled for a course.',
-        qualified_courses_badge: 'Qualified Courses',
+        my_course_competencies_heading: 'My Qualified Subject Competencies (BR3)',
+        my_course_competencies_desc: 'Select the subjects you are qualified to teach. Only teachers with declared competency can be scheduled for a subject.',
+        qualified_courses_badge: 'Qualified Subjects',
         save_competencies_btn: 'Save My Competencies',
         classmates_roster_heading: 'Enrolled Classmates in Your Academic Group',
         student_classmates_card_desc: 'View your academic group details, laboratory subgroup capacity split, and enrolled classmates.',
@@ -478,8 +478,8 @@ const translations = {
         'New password must be different from the current/default password.': 'New password must be different from the current/default password.',
         'Your password has been updated.': 'Your password has been updated.',
         logout_btn_force: 'Sign Out',
-        course_limits_heading: 'Course Limits',
-        course_limits_desc: 'Set the base and extra course limit for each academic title. Empty cells mean unconfigured (no limit).',
+        course_limits_heading: 'Subject Limits',
+        course_limits_desc: 'Set the base and extra subject limit for each academic title. Empty cells mean unconfigured (no limit).',
         academic_title_label: 'Academic Title',
         employment_type_label: 'Employment Type',
         employment_full_time: 'Full-time',
@@ -488,20 +488,20 @@ const translations = {
         max_extra_limit_label: 'Max Extra',
         hard_max_label: 'Hard Max',
         save_limits_btn: 'Save Limits',
-        selected_courses_label: 'Selected courses',
+        selected_courses_label: 'Selected subjects',
         extra_label: 'Extra',
-        extra_course_warning: 'This course counts as an extra course',
+        extra_course_warning: 'This subject counts as an extra subject',
         course_limit_reached: 'You have reached the limit',
-        availability_needs_courses: 'Add the courses you will teach first to set your availability hours',
+        availability_needs_courses: 'Add the subjects you will teach first to set your availability hours',
         manage_availability_btn: 'Set availability hours',
-        add_courses_btn: 'Add courses',
+        add_courses_btn: 'Add subjects',
         announcements_heading: 'Announcements',
-        claim_course_btn: 'Claim course',
+        claim_course_btn: 'Claim subject',
         auto_assigned_badge: 'Auto-assigned',
-        course_claimed: 'Course assigned to you',
+        course_claimed: 'Subject assigned to you',
         announcement_already_claimed: 'This announcement has already been claimed',
-        cross_faculty_heading: 'Cross-faculty course announcements',
-        auto_assign_open_btn: 'Auto-assign open courses',
+        cross_faculty_heading: 'Cross-faculty subject announcements',
+        auto_assign_open_btn: 'Auto-assign open subjects',
         overflow_warning: 'No suitable teacher found — all teachers have reached their limit',
         host_faculty_label: 'Host',
         target_faculty_label: 'Target',
@@ -512,7 +512,108 @@ const translations = {
         cf_status_claimed: 'Claimed',
         cf_status_auto_assigned: 'Auto-assigned',
         cf_status_unassigned_overflow: 'Overflow',
-        no_cross_faculty: 'No open course announcements.'
+        no_cross_faculty: 'No open subject announcements.',
+        nav_section_overview: 'Overview',
+        nav_section_scheduling: 'Scheduling',
+        nav_section_directory: 'Directory',
+        nav_section_system: 'System',
+        nav_section_academics: 'Academics',
+        nav_section_teaching: 'Teaching',
+        nav_section_account: 'Account',
+        theme_dark: 'Dark',
+        theme_light: 'Light',
+        theme_switched_dark: 'Dark mode enabled (eye comfort)',
+        theme_switched_light: 'Soft light mode enabled',
+        show_form: 'Add New',
+        hide_form: 'Hide Form',
+        editing_badge: 'Editing',
+        no_matching_records: 'No matching records found.',
+        showing_count: 'Showing',
+        of_count: 'of',
+        search_courses_filter: 'Search subjects by code or name...',
+        autosaves_hint: 'Autosaves automatically',
+        saved_label: 'Saved',
+        saving_label: 'Saving...',
+        list_view: 'List View',
+        select_all: 'Select All',
+        clear_all_slots: 'Clear All',
+        slots_selected: 'slots selected',
+        step_upload: 'Upload File',
+        step_validate: 'Review & Validate',
+        step_generate: 'Generate & Publish',
+        click_row_hint: 'Click any row to view full details',
+        settings_jump_uni: 'University',
+        settings_jump_pub: 'Publication',
+        settings_jump_deadline: 'Deadline',
+        settings_jump_slots: 'Timeslots',
+        settings_jump_faculties: 'Faculties',
+        settings_jump_passwords: 'Passwords',
+        danger_zone: 'Danger Zone',
+        view_courses_desc: 'Browse your enrolled subjects, instructors, and lecture materials.',
+        view_grades_desc: 'Track your grades, attendance rates, and subject pass status.',
+        open_courses: 'View Subjects',
+        open_grades: 'View Grades',
+        toggle_password_aria: 'Toggle password visibility',
+        available_status_short: 'Available',
+        off_status_short: 'Off',
+        add_session_btn: 'Add Session',
+        add_teacher_btn: 'Add Teacher',
+        add_student_btn: 'Add Student',
+        add_course_btn: 'Add Subject',
+        add_room_btn: 'Add Room',
+        add_group_btn: 'Add Group',
+        quick_jump_label: 'Quick Jump',
+        confirm_delete_title: 'Confirm Deletion',
+        confirm_delete_message: 'Are you sure you want to delete this item? This action cannot be undone.',
+        confirm_delete_btn: 'Yes, Delete',
+        confirm_clear_exams_msg: 'Are you sure you want to clear all scheduled exams?',
+        confirm_clear_smart_exams_msg: 'Are you sure you want to clear smart auto-generated exams? Manual exams will be kept.',
+        confirm_reset_db_title: 'Reset Database',
+        confirm_reset_db_msg: 'Are you sure you want to reset the database to factory defaults? All current edits will be lost.',
+        confirm_proceed_btn: 'Yes, Confirm',
+        pw_policy_heading: 'Password Security Policy',
+        pw_strength_label: 'Password strength',
+        pw_strength_weak: 'Weak',
+        pw_strength_fair: 'Fair',
+        pw_strength_good: 'Good',
+        pw_strength_strong: 'Strong',
+        pw_rule_len: 'At least 8 characters (max 72)',
+        pw_rule_upper: 'One uppercase letter (A-Z)',
+        pw_rule_lower: 'One lowercase letter (a-z)',
+        pw_rule_digit: 'One number (0-9)',
+        pw_rule_special: 'One special character (!@#$...)',
+        pw_rule_nospace: 'No spaces allowed',
+        pw_rule_noemail: 'Must not contain email username',
+        pw_rule_noreuse: 'Differs from current & default passwords',
+        pw_rule_match: 'Passwords match',
+        pw_rule_first_login: 'First-login password change enforced',
+        pw_rule_bcrypt: 'Passwords stored with bcrypt hashing',
+        pw_policy_failed_toast: 'Please satisfy all password security requirements.',
+        export_subjects_excel: 'Export Excel',
+        export_subjects_csv: 'Export CSV',
+        nav_search: 'Search',
+        nav_group_timetables: 'Timetables',
+        nav_group_people: 'People',
+        nav_group_campus: 'Academics & Campus',
+        nav_group_teacher_schedule: 'Timetable & Hours',
+        nav_group_teacher_classes: 'Classes & Grading',
+        nav_group_student_studies: 'Studies',
+        portal_admin: 'Admin Portal',
+        portal_teacher: 'Teacher Portal',
+        portal_student: 'Student Portal',
+        switcher_quick_jump: 'Quick Jump',
+        switcher_preferences: 'Preferences',
+        switcher_toggle_theme: 'Toggle Theme',
+        switcher_switch_lang: 'Switch Language (EN / AZ)',
+        cmd_search_short: 'Quick search...',
+        cmd_placeholder: 'Search pages, schedules, or actions...',
+        cmd_empty_hint: 'No matching pages or actions found.',
+        cmd_section_nav: 'Navigation',
+        cmd_section_actions: 'Quick Actions',
+        cmd_action_toggle_sidebar: 'Toggle Sidebar',
+        cmd_hint_navigate: 'Navigate',
+        cmd_hint_open: 'Open',
+        cmd_hint_close: 'Close'
     },
     az: {
         // Navigation & Global Shell
@@ -561,28 +662,28 @@ const translations = {
         demo_acc: 'Demo Hesablar',
 
         account_recovery: 'Hesabın Bərpası',
-        recovery_hero_desc: 'Universitet hesabınızın şifrəsini bərpa tokeni ilə təhlükəsiz yeniləyin və ya standart şifrəni (123456789) bərpa edin.',
+        recovery_hero_desc: 'Universitet hesabınızın şifrəsini bərpa tokeni ilə təhlükəsiz yeniləyin və ya standart şifrəni bərpa edin.',
         recovery_feat_token: 'Token vasitəsilə ani şifrə sıfırlama',
-        recovery_feat_default: 'Bir kliklə standart şifrəyə (123456789) bərpa',
+        recovery_feat_default: 'Bir kliklə standart rol şifrəsinə bərpa',
         recovery_feat_roles: 'Tələbə, Müəllim və Admin hesablarını dəstəkləyir',
         forgot_pw_title: 'Şifrənin Sıfırlanması',
         forgot_pw_subtitle: 'Şifrənizi sıfırlamaq üçün universitet e-poçtunuzu daxil edin',
         recovery_link_ready: 'Bərpa Keçidi Hazırdır',
         continue_set_password: 'Yeni Şifrə Təyin Etməyə Davam Et',
         send_reset_link: 'Fərdi Şifrə ilə Sıfırla',
-        instant_reset_default: 'Standart Şifrəyə (123456789) Ani Sıfırla',
+        instant_reset_default: 'Standart Şifrəyə Ani Sıfırla',
         quick_select_account: 'Hesabı Sürətli Seç:',
         back_to_login: 'Giriş Səhifəsinə Qayıt',
 
         reset_pw_title: 'Yeni Şifrə Təyin Et',
-        reset_pw_hero_desc: 'Hesabınız üçün yeni şifrə seçin və ya birbaşa standart rol şifrəsinə (123456789) sıfırlayın.',
+        reset_pw_hero_desc: 'Hesabınız üçün güclü yeni şifrə seçin və ya birbaşa standart rol şifrəsinə sıfırlayın.',
         reset_pw_subtitle: 'Hesabınız üçün yeni şifrə seçin',
         new_password_label: 'Yeni Şifrə',
-        new_pw_placeholder: 'Ən azı 6 simvol daxil edin (məs. 123456789)',
+        new_pw_placeholder: 'Ən azı 8 simvol (A-Z, a-z, 0-9, simvol)',
         confirm_password_label: 'Yeni Şifrəni Təsdiqləyin',
         confirm_pw_placeholder: 'Yeni şifrənizi təkrar daxil edin',
         update_password_btn: 'Şifrəni Yenilə',
-        reset_to_default_btn: 'Standart Şifrəyə Sıfırla (123456789)',
+        reset_to_default_btn: 'Standart Şifrəyə Sıfırla',
 
         // Dashboards
         admin_dashboard_title: 'Universitet İdarəetməsi',
@@ -1022,7 +1123,108 @@ const translations = {
         cf_status_claimed: 'Götürülüb',
         cf_status_auto_assigned: 'Avtomatik təyin',
         cf_status_unassigned_overflow: 'Limit dolu',
-        no_cross_faculty: 'Açıq fənn elanı yoxdur.'
+        no_cross_faculty: 'Açıq fənn elanı yoxdur.',
+        nav_section_overview: 'İcmal',
+        nav_section_scheduling: 'Planlaşdırma',
+        nav_section_directory: 'Kataloq',
+        nav_section_system: 'Sistem',
+        nav_section_academics: 'Tədris',
+        nav_section_teaching: 'Tədris',
+        nav_section_account: 'Hesab',
+        theme_dark: 'Tünd',
+        theme_light: 'Açıq',
+        theme_switched_dark: 'Tünd rejim aktiv edildi',
+        theme_switched_light: 'Yumşaq açıq rejim aktiv edildi',
+        show_form: 'Yeni əlavə et',
+        hide_form: 'Formu gizlət',
+        editing_badge: 'Redaktə',
+        no_matching_records: 'Uyğun məlumat tapılmadı.',
+        showing_count: 'Göstərilir',
+        of_count: '/',
+        search_courses_filter: 'Fənn kodu və ya adı ilə axtar...',
+        autosaves_hint: 'Avtomatik yadda saxlanılır',
+        saved_label: 'Yadda saxlanıldı',
+        saving_label: 'Saxlanılır...',
+        list_view: 'Siyahı',
+        select_all: 'Hamısını seç',
+        clear_all_slots: 'Hamısını təmizlə',
+        slots_selected: 'slot seçilib',
+        step_upload: 'Fayl yüklə',
+        step_validate: 'Yoxla',
+        step_generate: 'Yarat və paylaş',
+        click_row_hint: 'Ətraflı məlumat üçün sətirə klikləyin',
+        settings_jump_uni: 'Universitet',
+        settings_jump_pub: 'Paylaşım',
+        settings_jump_deadline: 'Son tarix',
+        settings_jump_slots: 'Dərs saatları',
+        settings_jump_faculties: 'Fakültələr',
+        settings_jump_passwords: 'Şifrələr',
+        danger_zone: 'Təhlükəli zona',
+        view_courses_desc: 'Fənlərinizə, müəllimlərə və dərs materiallarına baxın.',
+        view_grades_desc: 'Qiymətlərinizi, davamiyyəti və nəticələri izləyin.',
+        open_courses: 'Fənlərə bax',
+        open_grades: 'Qiymətlərə bax',
+        toggle_password_aria: 'Şifrəni göstər/gizlət',
+        available_status_short: 'Uyğun',
+        off_status_short: 'Qapalı',
+        add_session_btn: 'Dərs əlavə et',
+        add_teacher_btn: 'Müəllim əlavə et',
+        add_student_btn: 'Tələbə əlavə et',
+        add_course_btn: 'Fənn əlavə et',
+        add_room_btn: 'Otaq əlavə et',
+        add_group_btn: 'Qrup əlavə et',
+        quick_jump_label: 'Sürətli keçid',
+        confirm_delete_title: 'Silinməni Təsdiqlə',
+        confirm_delete_message: 'Bunu həqiqətən silmək istəyirsinizmi? Bu əməliyyat geri qaytarıla bilməz.',
+        confirm_delete_btn: 'Bəli, Sil',
+        confirm_clear_exams_msg: 'Bütün planlaşdırılmış imtahanları silmək istədiyinizə əminsinizmi?',
+        confirm_clear_smart_exams_msg: 'Avtomatik yaradılmış imtahanları silmək istədiyinizə əminsinizmi? Əllə əlavə edilənlər saxlanılacaq.',
+        confirm_reset_db_title: 'Verilənlər Bazasını Sıfırla',
+        confirm_reset_db_msg: 'Verilənlər bazasını ilkin vəziyyətə sıfırlamaq istədiyinizə əminsinizmi? Bütün dəyişikliklər silinəcək.',
+        confirm_proceed_btn: 'Bəli, Təsdiqlə',
+        pw_policy_heading: 'Şifrə Təhlükəsizlik Siyasəti',
+        pw_strength_label: 'Şifrə gücü',
+        pw_strength_weak: 'Zəif',
+        pw_strength_fair: 'Orta',
+        pw_strength_good: 'Yaxşı',
+        pw_strength_strong: 'Güclü',
+        pw_rule_len: 'Ən azı 8 simvol (maks. 72)',
+        pw_rule_upper: 'Ən azı 1 böyük hərf (A–Z)',
+        pw_rule_lower: 'Ən azı 1 kiçik hərf (a–z)',
+        pw_rule_digit: 'Ən azı 1 rəqəm (0–9)',
+        pw_rule_special: 'Ən azı 1 xüsusi simvol (!@#$...)',
+        pw_rule_nospace: 'Boşluq olmamalıdır',
+        pw_rule_noemail: 'E-poçt istifadəçi adını ehtiva etməməlidir',
+        pw_rule_noreuse: 'Cari və standart şifrədən fərqli olmalıdır',
+        pw_rule_match: 'Şifrələr uyğundur',
+        pw_rule_first_login: 'İlk girişdə şifrə dəyişimi məcburidir',
+        pw_rule_bcrypt: 'Şifrələr bcrypt ilə təhlükəsiz saxlanılır',
+        pw_policy_failed_toast: 'Zəhmət olmasa bütün şifrə təhlükəsizlik tələblərini yerinə yetirin.',
+        export_subjects_excel: 'Excel İxrac Et',
+        export_subjects_csv: 'CSV İxrac Et',
+        nav_search: 'Axtarış',
+        nav_group_timetables: 'Cədvəllər',
+        nav_group_people: 'İnsanlar',
+        nav_group_campus: 'Tədris və Kampus',
+        nav_group_teacher_schedule: 'Cədvəl və Saatlar',
+        nav_group_teacher_classes: 'Dərslər və Qiymətləndirmə',
+        nav_group_student_studies: 'Təhsil',
+        portal_admin: 'Admin Portalı',
+        portal_teacher: 'Müəllim Portalı',
+        portal_student: 'Tələbə Portalı',
+        switcher_quick_jump: 'Sürətli Keçid',
+        switcher_preferences: 'Seçimlər',
+        switcher_toggle_theme: 'Temanı Dəyiş',
+        switcher_switch_lang: 'Dili Dəyiş (EN / AZ)',
+        cmd_search_short: 'Sürətli axtarış...',
+        cmd_placeholder: 'Səhifələri, cədvəlləri və ya əməliyyatları axtarın...',
+        cmd_empty_hint: 'Uyğun səhifə və ya əməliyyat tapılmadı.',
+        cmd_section_nav: 'Naviqasiya',
+        cmd_section_actions: 'Sürətli Əməliyyatlar',
+        cmd_action_toggle_sidebar: 'Yan Paneli Aç/Bağla',
+        cmd_hint_navigate: 'Hərəkət et',
+        cmd_hint_open: 'Aç',
+        cmd_hint_close: 'Bağla'
     }
 };
 
@@ -1093,7 +1295,12 @@ const dynamicDict = {
         'Manage Rooms': 'Manage Rooms',
         'Manage Students': 'Manage Students',
         'Manage Teachers': 'Manage Teachers',
-        'Manage Courses': 'Manage Courses',
+        'Manage Courses': 'Manage Subjects',
+        'Manage Subjects': 'Manage Subjects',
+        'Subject': 'Subject',
+        'Subjects': 'Subjects',
+        'Subject Name': 'Subject Name',
+        'Subject Code': 'Subject Code',
         'System Settings': 'System Settings',
         'Full Generated Timetable': 'Full Generated Timetable',
         'Complete Master Timetable': 'Complete Master Timetable',
@@ -1199,6 +1406,11 @@ const dynamicDict = {
         'Manage Students': 'Tələbələri İdarə Et',
         'Manage Teachers': 'Müəllimləri İdarə Et',
         'Manage Courses': 'Fənləri İdarə Et',
+        'Manage Subjects': 'Fənləri İdarə Et',
+        'Subject': 'Fənn',
+        'Subjects': 'Fənlər',
+        'Subject Name': 'Fənn Adı',
+        'Subject Code': 'Fənn Kodu',
         'System Settings': 'Sistem Tənzimləmələri',
         'Full Generated Timetable': 'Tam Yaradılmış Cədvəl',
         'Complete Master Timetable': 'Tam Master Cədvəl',
@@ -1361,6 +1573,8 @@ function applyTranslations(lang) {
     document.querySelectorAll('option, th, label, button, a, h1, h2, h3, h4, span, p, strong').forEach(el => {
         if (el.hasAttribute('data-i18n') || el.hasAttribute('data-i18n-dynamic')) return;
         if (el.id === 'langToggle' || el.id === 'langToggleLogin' || el.closest('#langToggle, #langToggleLogin')) return;
+        if (el.id === 'themeToggle' || el.id === 'themeToggleLogin' || el.closest('#themeToggle, #themeToggleLogin')) return;
+        if (el.closest('#confirm-action-modal, #command-palette-modal, .pw-policy-box') || el.tagName === 'KBD') return;
         if (el.children.length > 0) return;
         const orig = el.getAttribute('data-orig-leaf') || el.textContent.trim();
         if (!orig) return;
@@ -1389,7 +1603,48 @@ function applyTranslations(lang) {
     });
 
     document.documentElement.lang = lang;
+    updateThemeToggleUI();
     window.dispatchEvent(new CustomEvent('stemm:langchange', { detail: { lang } }));
+}
+
+function getPreferredTheme() {
+    const saved = localStorage.getItem('appTheme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+    }
+    return 'light';
+}
+
+function updateThemeToggleUI() {
+    const theme = document.documentElement.getAttribute('data-theme') || getPreferredTheme();
+    document.querySelectorAll('#themeToggle, #themeToggleLogin').forEach(btn => {
+        const icon = btn.querySelector('i');
+        const label = btn.querySelector('span');
+        const isDark = theme === 'dark';
+        if (icon) {
+            icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        }
+        if (label) {
+            label.textContent = isDark
+                ? window.t('theme_light', 'Light')
+                : window.t('theme_dark', 'Dark');
+        }
+        btn.setAttribute('aria-pressed', String(isDark));
+    });
+}
+
+function applyTheme(theme, notify = false) {
+    const next = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('appTheme', next);
+    updateThemeToggleUI();
+    if (notify && typeof showToast === 'function') {
+        const msg = next === 'dark'
+            ? window.t('theme_switched_dark', 'Dark mode enabled (eye comfort)')
+            : window.t('theme_switched_light', 'Soft light mode enabled');
+        showToast(msg, 'success');
+    }
 }
 
 window.applyCurrentTranslations = function () {
@@ -1397,36 +1652,50 @@ window.applyCurrentTranslations = function () {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Mobile Sidebar Toggle
-    const mobileToggle = document.getElementById('mobile-toggle');
-    const sidebar = document.getElementById('sidebar');
-
-    if (mobileToggle && sidebar) {
-        mobileToggle.addEventListener('click', () => {
-            sidebar.classList.toggle('show');
+    // Initialize Theme
+    applyTheme(getPreferredTheme(), false);
+    document.querySelectorAll('#themeToggle, #themeToggleLogin').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            applyTheme(current === 'dark' ? 'light' : 'dark', true);
         });
+    });
 
-        document.addEventListener('click', (e) => {
-            if (window.innerWidth <= 768) {
-                if (!sidebar.contains(e.target) && !mobileToggle.contains(e.target) && sidebar.classList.contains('show')) {
-                    sidebar.classList.remove('show');
-                }
-            }
+    // Sidebar, Workspace Switcher, Accordions & Command Palette
+    initializeDashboardSidebar();
+
+    // Dismissible flash alerts
+    document.querySelectorAll('.alert-dismiss').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const alertEl = btn.closest('.alert');
+            if (alertEl) alertEl.remove();
         });
-    }
+    });
 
-    // Course Search/Filter
+    // Course Search/Filter (cards + count + empty state)
     const courseSearch = document.getElementById('courseSearch');
     if (courseSearch) {
         courseSearch.addEventListener('input', (e) => {
-            const term = e.target.value.toLowerCase();
+            const term = e.target.value.trim().toLowerCase();
             const cards = document.querySelectorAll('.course-card');
+            let visible = 0;
 
             cards.forEach(card => {
-                const title = card.querySelector('.course-title')?.innerText.toLowerCase() || '';
-                const code = card.querySelector('.course-code-badge')?.innerText.toLowerCase() || '';
-                card.style.display = (title.includes(term) || code.includes(term)) ? 'flex' : 'none';
+                const text = card.innerText.toLowerCase();
+                const match = !term || text.includes(term);
+                card.style.display = match ? 'flex' : 'none';
+                if (match) visible++;
             });
+
+            const countBadge = document.getElementById('course-count-badge');
+            if (countBadge) {
+                countBadge.textContent = visible;
+            }
+            const emptyState = document.getElementById('course-search-empty');
+            if (emptyState) {
+                emptyState.hidden = visible > 0 || cards.length === 0;
+            }
         });
     }
 
@@ -1483,6 +1752,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     initializeExcelTimetableBuilder();
     initializeAdminTools();
+    initializePasswordToggles();
+    initializePasswordPolicies();
+    initializeConfirmModal();
+    initializeCollapsiblePanels();
+    initializeCompetencySearch();
 
     // Initialize Language
     applyTranslations(currentLang);
@@ -1558,6 +1832,16 @@ function initializeExcelTimetableBuilder() {
         });
     }
 
+    function setBuilderStep(stepNum) {
+        const steps = document.querySelectorAll('.builder-step[data-step]');
+        if (!steps.length) return;
+        steps.forEach(el => {
+            const n = parseInt(el.dataset.step, 10);
+            el.classList.toggle('is-done', n < stepNum);
+            el.classList.toggle('is-active', n === stepNum);
+        });
+    }
+
     function handleSelectedFile(file) {
         const isExcel = /\.(xlsx|xls)$/i.test(file.name);
         if (!isExcel) {
@@ -1572,6 +1856,7 @@ function initializeExcelTimetableBuilder() {
         document.getElementById('results-section').hidden = true;
         renderLatestGeneratedPanel([], 'No timetable has been generated for the latest uploaded file yet.');
         btnExport.hidden = true;
+        setBuilderStep(1);
     }
 
     function showFilePreview(filename) {
@@ -1598,6 +1883,7 @@ function initializeExcelTimetableBuilder() {
         btnAnalyze.disabled = true;
         document.getElementById('analysis-section').hidden = true;
         clearResults();
+        setBuilderStep(1);
     }
 
     async function uploadAndAnalyze() {
@@ -1648,7 +1934,7 @@ function initializeExcelTimetableBuilder() {
         const cards = [
             { label: window.t('nav_teachers', 'Teachers'), value: summary.teachers || 0, icon: 'fa-chalkboard-user' },
             { label: window.t('nav_rooms', 'Rooms'), value: summary.rooms || 0, icon: 'fa-door-open' },
-            { label: window.t('nav_courses', 'Courses'), value: summary.courses || 0, icon: 'fa-book-open' },
+            { label: window.t('nav_courses', 'Subjects'), value: summary.courses || 0, icon: 'fa-book-open' },
             { label: window.t('nav_groups', 'Groups'), value: summary.groups || 0, icon: 'fa-users' },
             { label: 'Time Slots', value: summary.time_slots || 0, icon: 'fa-clock' },
             { label: 'Warnings', value: summary.warnings || 0, icon: 'fa-triangle-exclamation' }
@@ -1672,6 +1958,7 @@ function initializeExcelTimetableBuilder() {
         } else {
             btnGenerate.removeAttribute('title');
         }
+        setBuilderStep(2);
         window.applyCurrentTranslations();
     }
 
@@ -1740,17 +2027,17 @@ function initializeExcelTimetableBuilder() {
     function renderResults(data) {
         const summary = data.summary || {};
         const resultCards = [
-            { label: 'Scheduled Sessions', value: summary.scheduled_sessions || 0, icon: 'fa-calendar-check', color: '#0f766e', bg: '#f0fdfa' },
-            { label: 'Unresolved Sessions', value: summary.unresolved_sessions || 0, icon: 'fa-calendar-xmark', color: '#d97706', bg: '#fef3c7' },
-            { label: 'Conflicts', value: summary.conflict_count || 0, icon: 'fa-triangle-exclamation', color: '#dc2626', bg: '#fee2e2' },
-            { label: 'Optimization Score', value: `${summary.optimization_score || 0}%`, icon: 'fa-gauge-high', color: '#2563eb', bg: '#dbeafe' }
+            { label: 'Scheduled Sessions', value: summary.scheduled_sessions || 0, icon: 'fa-calendar-check', cardCls: 'result-stat-primary', iconCls: '' },
+            { label: 'Unresolved Sessions', value: summary.unresolved_sessions || 0, icon: 'fa-calendar-xmark', cardCls: 'result-stat-warning', iconCls: 'stat-icon-amber' },
+            { label: 'Conflicts', value: summary.conflict_count || 0, icon: 'fa-triangle-exclamation', cardCls: 'result-stat-danger', iconCls: 'stat-icon-rose' },
+            { label: 'Optimization Score', value: `${summary.optimization_score || 0}%`, icon: 'fa-gauge-high', cardCls: 'result-stat-info', iconCls: 'stat-icon-blue' }
         ];
         document.getElementById('result-summary-cards').innerHTML = resultCards.map(card => `
-            <div class="stat-card result-stat-card" style="border-left-color:${card.color}">
-                <div class="stat-icon" style="background:${card.bg};color:${card.color}"><i class="fa-solid ${card.icon}"></i></div>
+            <div class="stat-card result-stat-card ${card.cardCls}">
+                <div class="stat-icon ${card.iconCls}"><i class="fa-solid ${card.icon}"></i></div>
                 <div class="stat-details">
                     <h3>${escapeHtml(card.label)}</h3>
-                    <p style="color:${card.color}">${escapeHtml(card.value)}</p>
+                    <p>${escapeHtml(card.value)}</p>
                 </div>
             </div>
         `).join('');
@@ -1762,6 +2049,7 @@ function initializeExcelTimetableBuilder() {
         renderConflicts(data.conflicts || []);
         document.getElementById('results-section').hidden = false;
         btnExport.hidden = false;
+        setBuilderStep(3);
         window.applyCurrentTranslations();
         const latestPanel = document.getElementById('latest-generated-panel');
         (latestPanel || document.getElementById('results-section')).scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1979,7 +2267,8 @@ function initializeAdminTools() {
 function applyAdminFilters(scope) {
     if (!scope) return;
     const inputs = Array.from(document.querySelectorAll(`.admin-filter-input[data-admin-filter-target="${scope}"]`));
-    const rows = document.querySelectorAll(`.admin-data-row[data-filter-scope="${scope}"]`);
+    const rows = Array.from(document.querySelectorAll(`.admin-data-row[data-filter-scope="${scope}"]`));
+    let visibleCount = 0;
 
     rows.forEach(row => {
         const visible = inputs.every(input => {
@@ -1989,13 +2278,230 @@ function applyAdminFilters(scope) {
             return String(row.dataset[field] || '').toLowerCase().includes(value);
         });
         row.hidden = !visible;
+        if (visible) visibleCount++;
         if (!visible && row.dataset.detailTarget) {
             const detail = document.getElementById(row.dataset.detailTarget);
             if (detail) detail.hidden = true;
             row.classList.remove('is-open');
         }
     });
+
+    // Empty state row inside matching table tbody
+    const firstRow = rows[0];
+    if (firstRow && firstRow.parentElement) {
+        const tbody = firstRow.parentElement;
+        let emptyRow = tbody.querySelector(`.table-empty-row[data-empty-scope="${scope}"]`);
+        if (visibleCount === 0 && rows.length > 0) {
+            if (!emptyRow) {
+                const table = tbody.closest('table');
+                const colCount = table ? table.querySelectorAll('thead th').length : 8;
+                emptyRow = document.createElement('tr');
+                emptyRow.className = 'table-empty-row';
+                emptyRow.setAttribute('data-empty-scope', scope);
+                emptyRow.innerHTML = `<td colspan="${colCount}"><i class="fa-solid fa-magnifying-glass" style="margin-right: 6px;"></i><span data-i18n="no_matching_records">${escapeHtml(window.t('no_matching_records', 'No matching records found.'))}</span></td>`;
+                tbody.appendChild(emptyRow);
+            }
+            emptyRow.hidden = false;
+        } else if (emptyRow) {
+            emptyRow.hidden = true;
+        }
+    }
+
+    // Live filter status bar ("Showing X of Y" + Clear Filters)
+    const hasActiveFilter = inputs.some(input => input.value.trim().length > 0);
+    const filterBar = inputs[0]?.closest('.admin-filter-bar');
+    const host = filterBar?.closest('.filter-toolbar') || filterBar?.parentElement;
+    if (host && filterBar) {
+        let statusBar = host.querySelector(`.filter-status-bar[data-status-scope="${scope}"]`);
+        if (hasActiveFilter) {
+            if (!statusBar) {
+                statusBar = document.createElement('div');
+                statusBar.className = 'filter-status-bar';
+                statusBar.setAttribute('data-status-scope', scope);
+                filterBar.insertAdjacentElement('afterend', statusBar);
+            }
+            statusBar.hidden = false;
+            statusBar.innerHTML = `
+                <span><i class="fa-solid fa-filter text-primary" style="margin-right: 6px;"></i>${escapeHtml(window.t('showing_count', 'Showing'))} <strong>${visibleCount}</strong> ${escapeHtml(window.t('of_count', 'of'))} <strong>${rows.length}</strong></span>
+                <button type="button" class="btn btn-outline btn-sm" data-clear-scope="${escapeHtml(scope)}">
+                    <i class="fa-solid fa-rotate-left"></i> ${escapeHtml(window.t('clear_filters', 'Clear Filters'))}
+                </button>
+            `;
+            statusBar.querySelector('[data-clear-scope]')?.addEventListener('click', () => {
+                inputs.forEach(inp => { inp.value = ''; });
+                applyAdminFilters(scope);
+            });
+        } else if (statusBar) {
+            statusBar.hidden = true;
+        }
+    }
 }
+
+function initializePasswordToggles() {
+    document.querySelectorAll('input[type="password"]').forEach(input => {
+        if (input.closest('.password-field-wrap')) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'password-field-wrap';
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'password-toggle-btn';
+        btn.setAttribute('aria-label', window.t('toggle_password_aria', 'Toggle password visibility'));
+        btn.innerHTML = '<i class="fa-regular fa-eye"></i>';
+        btn.addEventListener('click', () => {
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.innerHTML = isHidden
+                ? '<i class="fa-regular fa-eye-slash"></i>'
+                : '<i class="fa-regular fa-eye"></i>';
+        });
+        wrap.appendChild(btn);
+    });
+}
+
+function updateCollapsibleToggleUI(panel) {
+    if (!panel) return;
+    const isCollapsed = panel.classList.contains('is-collapsed');
+    const toggleBtn = panel.querySelector('.panel-collapsible-toggle');
+    if (toggleBtn) {
+        toggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
+        const label = toggleBtn.querySelector('[data-toggle-label]');
+        if (label) {
+            const openText = toggleBtn.dataset.openLabel || window.t('show_form', 'Add New');
+            const closeText = toggleBtn.dataset.closeLabel || window.t('hide_form', 'Hide Form');
+            label.textContent = isCollapsed ? openText : closeText;
+        }
+    }
+}
+
+window.openCollapsiblePanel = function (panelId, isEditing = false) {
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+    panel.classList.remove('is-collapsed');
+    panel.classList.toggle('is-editing', Boolean(isEditing));
+    updateCollapsibleToggleUI(panel);
+};
+
+window.closeCollapsiblePanel = function (panelId) {
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+    panel.classList.add('is-collapsed');
+    panel.classList.remove('is-editing');
+    updateCollapsibleToggleUI(panel);
+};
+
+window.toggleCollapsiblePanel = function (panelId) {
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+    const willOpen = panel.classList.contains('is-collapsed');
+    panel.classList.toggle('is-collapsed', !willOpen);
+    if (!willOpen) panel.classList.remove('is-editing');
+    updateCollapsibleToggleUI(panel);
+};
+
+function initializeCollapsiblePanels() {
+    document.querySelectorAll('.panel-collapsible[data-collapsible-panel]').forEach(panel => {
+        updateCollapsibleToggleUI(panel);
+        const header = panel.querySelector('.panel-collapsible-header');
+        if (header) {
+            header.addEventListener('click', (e) => {
+                if (e.target.closest('a, input, select, form')) return;
+                window.toggleCollapsiblePanel(panel.id);
+            });
+        }
+    });
+}
+
+window.syncCompetencyCheckedStyles = function (container) {
+    const root = typeof container === 'string' ? document.getElementById(container) : container;
+    if (!root) return;
+    root.querySelectorAll('.competency-option').forEach(opt => {
+        const cb = opt.querySelector('input[type="checkbox"]');
+        opt.classList.toggle('is-checked', Boolean(cb && cb.checked));
+    });
+};
+
+function initializeCompetencySearch() {
+    document.querySelectorAll('input[data-competency-search]').forEach(input => {
+        const gridId = input.dataset.competencySearch;
+        const grid = document.getElementById(gridId);
+        if (!grid) return;
+
+        input.addEventListener('input', () => {
+            const q = input.value.trim().toLowerCase();
+            grid.querySelectorAll('.competency-option').forEach(opt => {
+                const match = !q || opt.innerText.toLowerCase().includes(q);
+                opt.hidden = !match;
+            });
+        });
+
+        grid.addEventListener('change', (e) => {
+            if (e.target.matches('input[type="checkbox"]')) {
+                window.syncCompetencyCheckedStyles(grid);
+            }
+        });
+        window.syncCompetencyCheckedStyles(grid);
+    });
+}
+
+window.buildPortalWeeklyGrid = function (itemSelector, gridContainerId) {
+    const container = document.getElementById(gridContainerId);
+    if (!container) return;
+    const items = Array.from(document.querySelectorAll(itemSelector));
+    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+    const entries = items
+        .filter(el => el.style.display !== 'none' && !el.hidden)
+        .map(el => ({
+            day: el.dataset.dayLabel || '',
+            start: el.dataset.timeStart || '',
+            end: el.dataset.timeEnd || '',
+            code: el.dataset.code || '',
+            title: el.dataset.title || '',
+            meta1: el.dataset.meta1 || '',
+            meta2: el.dataset.meta2 || '',
+            isLab: el.dataset.isLab === '1'
+        }));
+
+    const slots = Array.from(new Set(entries.map(e => `${e.start}|${e.end}`))).filter(s => s !== '|').sort();
+    if (!slots.length) {
+        container.innerHTML = `<div class="weekly-grid-empty">${escapeHtml(window.t('no_matching_records', 'No matching records found.'))}</div>`;
+        container.style.gridTemplateColumns = '1fr';
+        return;
+    }
+
+    const byKey = {};
+    entries.forEach(e => {
+        const k = `${e.day.toLowerCase()}|${e.start}|${e.end}`;
+        byKey[k] = byKey[k] || [];
+        byKey[k].push(e);
+    });
+
+    container.style.gridTemplateColumns = `96px repeat(${days.length}, minmax(150px, 1fr))`;
+    let html = `<div class="wg-header wg-corner">${escapeHtml(window.t('time', 'Time'))}</div>`;
+    days.forEach(d => {
+        html += `<div class="wg-header">${escapeHtml(window.tDynamic ? window.tDynamic(d) : d)}</div>`;
+    });
+
+    slots.forEach(slot => {
+        const [start, end] = slot.split('|');
+        html += `<div class="wg-time">${escapeHtml(start)}<span>${escapeHtml(end)}</span></div>`;
+        days.forEach(d => {
+            const list = byKey[`${d.toLowerCase()}|${start}|${end}`] || [];
+            html += `<div class="wg-cell">${list.map(e => `
+                <div class="wg-class ${e.isLab ? 'wg-class-lab' : ''}">
+                    <div class="wg-class-code">${escapeHtml(e.code)}</div>
+                    <div class="wg-class-name">${escapeHtml(e.title)}</div>
+                    ${e.meta1 ? `<div class="wg-class-meta"><i class="fa-solid fa-door-open"></i>${escapeHtml(e.meta1)}</div>` : ''}
+                    ${e.meta2 ? `<div class="wg-class-meta"><i class="fa-solid fa-user"></i>${escapeHtml(e.meta2)}</div>` : ''}
+                </div>
+            `).join('')}</div>`;
+        });
+    });
+
+    container.innerHTML = html;
+};
 
 async function fetchJson(url, options) {
     const response = await fetch(url, options);
@@ -2036,13 +2542,680 @@ function escapeHtml(value) {
 }
 
 function showToast(message, type = 'success') {
+    let container = document.getElementById('toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+    }
     const toast = document.createElement('div');
     const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
     toast.className = `toast-notification toast-${type === 'success' ? 'success' : 'error'}`;
     toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${escapeHtml(message)}</span>`;
-    document.body.appendChild(toast);
+    container.appendChild(toast);
     setTimeout(() => {
         toast.classList.add('toast-hide');
-        setTimeout(() => toast.remove(), 300);
+        setTimeout(() => toast.remove(), 250);
     }, 3500);
+}
+
+function initializeConfirmModal() {
+    const modal = document.getElementById('confirm-action-modal');
+    const titleEl = document.getElementById('confirm-modal-title');
+    const msgEl = document.getElementById('confirm-modal-message');
+    const itemEl = document.getElementById('confirm-modal-item');
+    const cancelBtn = document.getElementById('confirm-modal-cancel');
+    const okBtn = document.getElementById('confirm-modal-ok');
+    let pendingForm = null;
+    let pendingSubmitter = null;
+
+    function closeModal() {
+        if (!modal) return;
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        pendingForm = null;
+        pendingSubmitter = null;
+    }
+
+    function openModal(form, submitter) {
+        pendingForm = form;
+        pendingSubmitter = submitter || null;
+        const titleKey = form.dataset.confirmTitleKey || 'confirm_delete_title';
+        const msgKey = form.dataset.confirmMsgKey || 'confirm_delete_message';
+        const btnKey = form.dataset.confirmBtnKey || 'confirm_delete_btn';
+        const itemLabel = (form.dataset.confirmItem || '').trim();
+
+        if (titleEl) titleEl.textContent = window.t(titleKey, 'Confirm Deletion');
+        if (msgEl) msgEl.textContent = window.t(msgKey, 'Are you sure you want to delete this item? This action cannot be undone.');
+        if (okBtn) {
+            const iconHtml = '<i class="fa-solid fa-trash"></i> ';
+            okBtn.innerHTML = iconHtml + escapeHtml(window.t(btnKey, 'Yes, Delete'));
+        }
+        if (itemEl) {
+            if (itemLabel) {
+                itemEl.textContent = itemLabel;
+                itemEl.hidden = false;
+            } else {
+                itemEl.hidden = true;
+            }
+        }
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        if (cancelBtn) cancelBtn.focus();
+    }
+
+    if (modal) {
+        if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+                closeModal();
+            }
+        });
+        if (okBtn) {
+            okBtn.addEventListener('click', () => {
+                const formToSubmit = pendingForm;
+                const submitter = pendingSubmitter;
+                if (!formToSubmit) {
+                    closeModal();
+                    return;
+                }
+                formToSubmit.dataset.confirmApproved = '1';
+                if (submitter && submitter.name) {
+                    let hiddenSubmit = formToSubmit.querySelector('input[data-confirm-submitter="1"]');
+                    if (!hiddenSubmit) {
+                        hiddenSubmit = document.createElement('input');
+                        hiddenSubmit.type = 'hidden';
+                        hiddenSubmit.setAttribute('data-confirm-submitter', '1');
+                        formToSubmit.appendChild(hiddenSubmit);
+                    }
+                    hiddenSubmit.name = submitter.name;
+                    hiddenSubmit.value = submitter.value || '';
+                }
+                closeModal();
+                HTMLFormElement.prototype.submit.call(formToSubmit);
+            });
+        }
+    }
+
+    document.addEventListener('submit', (e) => {
+        const form = e.target;
+        if (!form || form.tagName !== 'FORM') return;
+        if (form.dataset.confirmApproved === '1') return;
+
+        const action = form.getAttribute('action') || '';
+        const isDeleteAction =
+            form.hasAttribute('data-confirm') ||
+            form.hasAttribute('data-confirm-delete') ||
+            /\/delete(\/|$)/i.test(action) ||
+            Boolean(form.querySelector('button[type="submit"] .fa-trash'));
+
+        if (!isDeleteAction) return;
+
+        if (!modal) {
+            const fallbackMsg = window.t(form.dataset.confirmMsgKey || 'confirm_delete_message', 'Are you sure you want to delete this item?');
+            if (!window.confirm(fallbackMsg)) {
+                e.preventDefault();
+            }
+            return;
+        }
+
+        e.preventDefault();
+        openModal(form, e.submitter || null);
+    });
+}
+
+function initializePasswordPolicies() {
+    const inputs = Array.from(document.querySelectorAll('input[data-password-policy="true"]'));
+    if (!inputs.length) return;
+    const encoder = new TextEncoder();
+
+    inputs.forEach(input => {
+        const form = input.closest('form');
+        const confirmSelector = input.dataset.confirmInput || '';
+        const confirmInput = confirmSelector ? document.querySelector(confirmSelector) : null;
+        const emailRaw = (input.dataset.userEmail || '').trim().toLowerCase();
+        const emailLocal = emailRaw.includes('@') ? emailRaw.split('@')[0].trim() : '';
+        const isOptional = input.dataset.policyOptional === 'true';
+
+        const box = document.createElement('div');
+        box.className = 'pw-policy-box';
+
+        const rules = [
+            { id: 'len', key: 'pw_rule_len', fallback: 'At least 8 characters (max 72)', test: v => v.length >= 8 && encoder.encode(v).length <= 72 },
+            { id: 'upper', key: 'pw_rule_upper', fallback: 'One uppercase letter (A–Z)', test: v => /[A-Z]/.test(v) },
+            { id: 'lower', key: 'pw_rule_lower', fallback: 'One lowercase letter (a–z)', test: v => /[a-z]/.test(v) },
+            { id: 'digit', key: 'pw_rule_digit', fallback: 'One number (0–9)', test: v => /[0-9]/.test(v) },
+            { id: 'special', key: 'pw_rule_special', fallback: 'One special character (!@#$...)', test: v => /[^A-Za-z0-9\s]/.test(v) },
+            { id: 'nospace', key: 'pw_rule_nospace', fallback: 'No spaces allowed', test: v => v.length > 0 && !/\s/.test(v) }
+        ];
+        if (emailLocal.length >= 3) {
+            rules.push({
+                id: 'noemail',
+                key: 'pw_rule_noemail',
+                fallback: 'Must not contain email username',
+                test: v => v.length > 0 && !v.toLowerCase().includes(emailLocal)
+            });
+        }
+        if (confirmInput) {
+            rules.push({
+                id: 'match',
+                key: 'pw_rule_match',
+                fallback: 'Passwords match',
+                test: v => v.length > 0 && confirmInput.value === v
+            });
+        }
+
+        function renderStructure() {
+            box.innerHTML = `
+                <div class="pw-strength-header">
+                    <span>${escapeHtml(window.t('pw_strength_label', 'Password strength'))}</span>
+                    <span class="pw-strength-label"></span>
+                </div>
+                <div class="pw-strength-track">
+                    <div class="pw-strength-seg"></div>
+                    <div class="pw-strength-seg"></div>
+                    <div class="pw-strength-seg"></div>
+                    <div class="pw-strength-seg"></div>
+                </div>
+                <ul class="pw-policy-list">
+                    ${rules.map(r => `
+                        <li class="pw-policy-item" data-rule-id="${r.id}">
+                            <i class="fa-regular fa-circle"></i>
+                            <span>${escapeHtml(window.t(r.key, r.fallback))}</span>
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+        }
+
+        renderStructure();
+        const anchor = input.closest('.password-field-wrap') || input;
+        anchor.insertAdjacentElement('afterend', box);
+
+        function evaluate(markErrors = false) {
+            const val = input.value || '';
+            const segs = Array.from(box.querySelectorAll('.pw-strength-seg'));
+            const strengthLabel = box.querySelector('.pw-strength-label');
+            let metCount = 0;
+            let allOk = true;
+
+            rules.forEach(r => {
+                const met = r.test(val);
+                if (met) metCount++;
+                else allOk = false;
+                const item = box.querySelector(`.pw-policy-item[data-rule-id="${r.id}"]`);
+                if (item) {
+                    item.classList.toggle('is-met', met);
+                    item.classList.toggle('is-error', Boolean(markErrors && !met));
+                    const icon = item.querySelector('i');
+                    if (icon) {
+                        icon.className = met ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle';
+                    }
+                }
+            });
+
+            // 4-segment visual meter based on core complexity rules
+            const coreChecks = ['len', 'upper', 'lower', 'digit', 'special', 'nospace'];
+            const coreScore = coreChecks.filter(id => {
+                const r = rules.find(x => x.id === id);
+                return r && r.test(val);
+            }).length;
+
+            let level = '';
+            let activeSegs = 0;
+            let text = '';
+            if (val.length > 0) {
+                if (coreScore <= 2) {
+                    level = 'is-weak'; activeSegs = 1; text = window.t('pw_strength_weak', 'Weak');
+                } else if (coreScore <= 4) {
+                    level = 'is-fair'; activeSegs = 2; text = window.t('pw_strength_fair', 'Fair');
+                } else if (coreScore === 5) {
+                    level = 'is-good'; activeSegs = 3; text = window.t('pw_strength_good', 'Good');
+                } else {
+                    level = 'is-strong'; activeSegs = 4; text = window.t('pw_strength_strong', 'Strong');
+                }
+            }
+
+            segs.forEach((seg, idx) => {
+                seg.className = 'pw-strength-seg' + (idx < activeSegs && level ? ` ${level}` : '');
+            });
+            if (strengthLabel) {
+                strengthLabel.className = 'pw-strength-label' + (level ? ` ${level}` : '');
+                strengthLabel.textContent = text;
+            }
+            return allOk;
+        }
+
+        input.addEventListener('input', () => evaluate(false));
+        if (confirmInput) {
+            confirmInput.addEventListener('input', () => evaluate(false));
+        }
+        window.addEventListener('stemm:langchange', () => {
+            renderStructure();
+            evaluate(false);
+        });
+
+        if (form) {
+            form.addEventListener('submit', (e) => {
+                const submitter = e.submitter;
+                if (submitter && submitter.value === 'reset_default') return;
+                if (isOptional && !(input.value || '').trim()) return;
+                const ok = evaluate(true);
+                if (!ok) {
+                    e.preventDefault();
+                    input.focus();
+                    showToast(window.t('pw_policy_failed_toast', 'Please satisfy all password security requirements.'), 'error');
+                }
+            });
+        }
+
+        evaluate(false);
+    });
+}
+
+window.exportSubjectsWithFilters = function (baseUrl, format = 'xlsx') {
+    const params = new URLSearchParams();
+    params.set('format', format);
+
+    const codeInput = document.querySelector('.admin-filter-input[data-admin-filter-target="courses"][data-admin-filter-field="code"]');
+    const nameInput = document.querySelector('.admin-filter-input[data-admin-filter-target="courses"][data-admin-filter-field="name"]');
+    const facInput = document.querySelector('.admin-filter-input[data-admin-filter-target="courses"][data-admin-filter-field="faculty"]');
+    const portalSearch = document.getElementById('courseSearch');
+
+    if (codeInput && codeInput.value.trim()) params.set('code', codeInput.value.trim());
+    if (nameInput && nameInput.value.trim()) params.set('name', nameInput.value.trim());
+    if (facInput && facInput.value.trim()) params.set('faculty', facInput.value.trim());
+    if (portalSearch && portalSearch.value.trim()) params.set('q', portalSearch.value.trim());
+
+    window.location.href = `${baseUrl}?${params.toString()}`;
+};
+
+function initializeDashboardSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    if (!sidebar) return;
+
+    const toggleBtn = document.getElementById('sidebar-toggle');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    const switcher = document.getElementById('sidebar-switcher');
+    const switcherBtn = document.getElementById('sidebar-switcher-btn');
+    const switcherMenu = document.getElementById('sidebar-switcher-menu');
+    const settingsLink = document.getElementById('sidebar-settings-link');
+
+    // 1. OS-aware keyboard shortcut labels (⌘ on macOS, Ctrl on Windows/Linux)
+    const platformHint = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '';
+    const isMac = /mac/i.test(platformHint);
+    document.querySelectorAll('[data-shortcut-key]').forEach(el => {
+        const key = el.dataset.shortcutKey || 'K';
+        el.textContent = isMac ? `⌘${key}` : `Ctrl ${key}`;
+    });
+
+    // 2. Desktop collapse & mobile drawer toggle
+    const isMobileViewport = () => window.innerWidth <= 768;
+
+    const updateToggleAria = () => {
+        if (!toggleBtn) return;
+        const expanded = isMobileViewport()
+            ? sidebar.classList.contains('show')
+            : document.documentElement.getAttribute('data-sidebar-collapsed') !== 'true';
+        toggleBtn.setAttribute('aria-expanded', String(expanded));
+    };
+
+    const closeMobileDrawer = () => {
+        sidebar.classList.remove('show');
+        if (backdrop) backdrop.classList.remove('show');
+        updateToggleAria();
+    };
+
+    const toggleSidebar = () => {
+        if (isMobileViewport()) {
+            const willOpen = !sidebar.classList.contains('show');
+            sidebar.classList.toggle('show', willOpen);
+            if (backdrop) backdrop.classList.toggle('show', willOpen);
+            updateToggleAria();
+        } else {
+            const isCollapsed = document.documentElement.getAttribute('data-sidebar-collapsed') === 'true';
+            if (isCollapsed) {
+                document.documentElement.removeAttribute('data-sidebar-collapsed');
+                localStorage.setItem('sidebarCollapsed', 'false');
+            } else {
+                document.documentElement.setAttribute('data-sidebar-collapsed', 'true');
+                localStorage.setItem('sidebarCollapsed', 'true');
+            }
+            updateToggleAria();
+        }
+    };
+
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', toggleSidebar);
+    }
+    if (backdrop) {
+        backdrop.addEventListener('click', closeMobileDrawer);
+    }
+    document.addEventListener('click', (e) => {
+        if (isMobileViewport() && sidebar.classList.contains('show')) {
+            if (!sidebar.contains(e.target) && (!toggleBtn || !toggleBtn.contains(e.target))) {
+                closeMobileDrawer();
+            }
+        }
+    });
+    window.addEventListener('resize', () => {
+        if (!isMobileViewport() && sidebar.classList.contains('show')) {
+            closeMobileDrawer();
+        } else {
+            updateToggleAria();
+        }
+    });
+    updateToggleAria();
+
+    // 3. Workspace / Portal Switcher Popover
+    const setSwitcherOpen = (open) => {
+        if (!switcherMenu || !switcherBtn) return;
+        switcherMenu.hidden = !open;
+        switcherBtn.setAttribute('aria-expanded', String(open));
+    };
+
+    if (switcherBtn && switcherMenu) {
+        switcherBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setSwitcherOpen(switcherMenu.hidden);
+        });
+        document.addEventListener('click', (e) => {
+            if (!switcherMenu.hidden && switcher && !switcher.contains(e.target)) {
+                setSwitcherOpen(false);
+            }
+        });
+        switcherMenu.querySelectorAll('[data-switcher-action="toggle-theme"]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setSwitcherOpen(false);
+                document.getElementById('themeToggle')?.click();
+            });
+        });
+        switcherMenu.querySelectorAll('[data-switcher-action="toggle-lang"]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setSwitcherOpen(false);
+                document.getElementById('langToggle')?.click();
+            });
+        });
+    }
+
+    // 4. Collapsible Nested Nav Groups
+    let savedGroups = {};
+    try {
+        savedGroups = JSON.parse(localStorage.getItem('sidebarNavGroups') || '{}') || {};
+    } catch (err) {
+        savedGroups = {};
+    }
+
+    document.querySelectorAll('.nav-group-toggle[data-nav-group]').forEach(btn => {
+        const parent = btn.closest('.nav-parent');
+        const groupId = btn.dataset.navGroup;
+        if (!parent || !groupId) return;
+
+        const hasActive = parent.dataset.hasActive === 'true';
+        const shouldOpen = hasActive ? true : savedGroups[groupId] !== false;
+        parent.classList.toggle('is-open', shouldOpen);
+        btn.setAttribute('aria-expanded', String(shouldOpen));
+
+        btn.addEventListener('click', () => {
+            const nextOpen = !parent.classList.contains('is-open');
+            parent.classList.toggle('is-open', nextOpen);
+            btn.setAttribute('aria-expanded', String(nextOpen));
+            savedGroups[groupId] = nextOpen;
+            try {
+                localStorage.setItem('sidebarNavGroups', JSON.stringify(savedGroups));
+            } catch (err) {}
+        });
+    });
+
+    // 5. Command Palette Modal (⌘K / Ctrl+K)
+    const cmdModal = document.getElementById('command-palette-modal');
+    const cmdInput = document.getElementById('cmd-input');
+    const cmdResults = document.getElementById('cmd-results');
+    const cmdEmpty = document.getElementById('cmd-empty');
+    const cmdEscBtn = document.getElementById('cmd-esc-btn');
+    const cmdCloseBtn = document.getElementById('cmd-close-btn');
+
+    let filteredItems = [];
+    let selectedIndex = 0;
+
+    const buildCmdItems = () => {
+        const items = [];
+        sidebar.querySelectorAll('a.nav-item[data-cmd-item="true"]').forEach(link => {
+            const labelEl = link.querySelector('.nav-label');
+            const title = (labelEl ? labelEl.textContent : link.textContent).trim();
+            const href = link.getAttribute('href');
+            if (!title || !href) return;
+            const sectionRaw = link.dataset.cmdSection || '';
+            const section = sectionRaw
+                ? (window.tDynamic ? window.tDynamic(sectionRaw) : sectionRaw)
+                : window.t('cmd_section_nav', 'Navigation');
+            const iconSvg = link.querySelector('.nav-icon')?.outerHTML || '';
+            items.push({
+                title,
+                section,
+                iconHtml: iconSvg,
+                action: () => { window.location.href = href; }
+            });
+        });
+
+        // Admin Settings quick-jump anchors when available
+        const settingsHref = settingsLink?.getAttribute('href') || '';
+        if (settingsHref.includes('/admin/settings')) {
+            const settingsIcon = settingsLink.querySelector('.nav-icon')?.outerHTML || '';
+            const settingsSection = window.t('nav_settings', 'Settings');
+            [
+                { key: 'settings_jump_uni', fallback: 'University', hash: '#uni-settings-panel' },
+                { key: 'settings_jump_pub', fallback: 'Publication', hash: '#publication-controls-panel' },
+                { key: 'settings_jump_deadline', fallback: 'Deadline', hash: '#availability-deadline-panel' },
+                { key: 'settings_jump_slots', fallback: 'Timeslots', hash: '#timeslots-panel' },
+                { key: 'settings_jump_faculties', fallback: 'Faculties', hash: '#faculties-panel' },
+                { key: 'settings_jump_passwords', fallback: 'Passwords', hash: '#password-reset-panel' }
+            ].forEach(anchor => {
+                items.push({
+                    title: `${settingsSection}: ${window.t(anchor.key, anchor.fallback)}`,
+                    section: settingsSection,
+                    iconHtml: settingsIcon,
+                    action: () => { window.location.href = `${settingsHref}${anchor.hash}`; }
+                });
+            });
+        }
+
+        // Quick Actions
+        const actionsSection = window.t('cmd_section_actions', 'Quick Actions');
+        const themeIcon = switcherMenu?.querySelector('[data-switcher-action="toggle-theme"] svg')?.outerHTML || '';
+        const langIcon = switcherMenu?.querySelector('[data-switcher-action="toggle-lang"] svg')?.outerHTML || '';
+        const sidebarIcon = toggleBtn?.querySelector('.toggle-icon-close')?.outerHTML || '';
+        items.push(
+            {
+                title: window.t('switcher_toggle_theme', 'Toggle Theme'),
+                section: actionsSection,
+                iconHtml: themeIcon,
+                action: () => document.getElementById('themeToggle')?.click()
+            },
+            {
+                title: window.t('switcher_switch_lang', 'Switch Language (EN / AZ)'),
+                section: actionsSection,
+                iconHtml: langIcon,
+                action: () => document.getElementById('langToggle')?.click()
+            },
+            {
+                title: window.t('cmd_action_toggle_sidebar', 'Toggle Sidebar'),
+                section: actionsSection,
+                iconHtml: sidebarIcon,
+                action: () => toggleSidebar()
+            }
+        );
+
+        return items;
+    };
+
+    const renderCmdResults = () => {
+        if (!cmdResults || !cmdEmpty) return;
+        const query = (cmdInput?.value || '').trim().toLowerCase();
+        const all = buildCmdItems();
+        filteredItems = all.filter(item =>
+            !query ||
+            item.title.toLowerCase().includes(query) ||
+            item.section.toLowerCase().includes(query)
+        );
+
+        if (!filteredItems.length) {
+            cmdResults.innerHTML = '';
+            cmdResults.hidden = true;
+            cmdEmpty.hidden = false;
+            selectedIndex = -1;
+            return;
+        }
+
+        cmdResults.hidden = false;
+        cmdEmpty.hidden = true;
+        if (selectedIndex < 0 || selectedIndex >= filteredItems.length) {
+            selectedIndex = 0;
+        }
+
+        let html = '';
+        let lastSection = '';
+        filteredItems.forEach((item, idx) => {
+            if (item.section !== lastSection) {
+                html += `<div class="cmd-section-title">${escapeHtml(item.section)}</div>`;
+                lastSection = item.section;
+            }
+            html += `
+                <button type="button" class="cmd-item ${idx === selectedIndex ? 'is-selected' : ''}" data-cmd-idx="${idx}" role="option" aria-selected="${idx === selectedIndex}">
+                    <span class="cmd-item-left">
+                        <span class="cmd-item-icon">${item.iconHtml}</span>
+                        <span class="cmd-item-title">${escapeHtml(item.title)}</span>
+                    </span>
+                    <span class="cmd-item-tag">${escapeHtml(item.section)}</span>
+                </button>
+            `;
+        });
+        cmdResults.innerHTML = html;
+
+        cmdResults.querySelectorAll('.cmd-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.dataset.cmdIdx || '-1', 10);
+                const chosen = filteredItems[idx];
+                closeCommandPalette();
+                if (chosen) chosen.action();
+            });
+            btn.addEventListener('mouseenter', () => {
+                const idx = parseInt(btn.dataset.cmdIdx || '0', 10);
+                selectedIndex = idx;
+                updateCmdSelection();
+            });
+        });
+    };
+
+    const updateCmdSelection = () => {
+        if (!cmdResults) return;
+        const buttons = cmdResults.querySelectorAll('.cmd-item');
+        buttons.forEach(btn => {
+            const idx = parseInt(btn.dataset.cmdIdx || '-1', 10);
+            const active = idx === selectedIndex;
+            btn.classList.toggle('is-selected', active);
+            btn.setAttribute('aria-selected', String(active));
+            if (active) {
+                btn.scrollIntoView({ block: 'nearest' });
+            }
+        });
+    };
+
+    const openCommandPalette = () => {
+        if (!cmdModal) return;
+        setSwitcherOpen(false);
+        cmdModal.hidden = false;
+        selectedIndex = 0;
+        if (cmdInput) {
+            cmdInput.value = '';
+        }
+        renderCmdResults();
+        setTimeout(() => cmdInput?.focus(), 10);
+    };
+
+    const closeCommandPalette = () => {
+        if (!cmdModal) return;
+        cmdModal.hidden = true;
+    };
+
+    document.querySelectorAll('[data-open-cmd="true"]').forEach(trigger => {
+        trigger.addEventListener('click', (e) => {
+            e.preventDefault();
+            openCommandPalette();
+        });
+    });
+
+    if (cmdInput) {
+        cmdInput.addEventListener('input', () => {
+            selectedIndex = 0;
+            renderCmdResults();
+        });
+        cmdInput.addEventListener('keydown', (e) => {
+            if (!filteredItems.length) return;
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                selectedIndex = (selectedIndex + 1) % filteredItems.length;
+                updateCmdSelection();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                selectedIndex = (selectedIndex - 1 + filteredItems.length) % filteredItems.length;
+                updateCmdSelection();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                const chosen = filteredItems[selectedIndex];
+                closeCommandPalette();
+                if (chosen) chosen.action();
+            }
+        });
+    }
+
+    if (cmdModal) {
+        cmdModal.addEventListener('click', (e) => {
+            if (e.target === cmdModal) closeCommandPalette();
+        });
+    }
+    if (cmdEscBtn) cmdEscBtn.addEventListener('click', closeCommandPalette);
+    if (cmdCloseBtn) cmdCloseBtn.addEventListener('click', closeCommandPalette);
+
+    window.addEventListener('stemm:langchange', () => {
+        if (cmdModal && !cmdModal.hidden) {
+            renderCmdResults();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            if (cmdModal && !cmdModal.hidden) {
+                closeCommandPalette();
+            } else {
+                openCommandPalette();
+            }
+            return;
+        }
+        if ((e.metaKey || e.ctrlKey) && e.key === ',') {
+            if (e.target && e.target.closest('input, textarea, select, [contenteditable="true"]')) {
+                return;
+            }
+            const href = settingsLink?.getAttribute('href');
+            if (href) {
+                e.preventDefault();
+                window.location.href = href;
+            }
+            return;
+        }
+        if (e.key === 'Escape') {
+            if (cmdModal && !cmdModal.hidden) {
+                closeCommandPalette();
+            } else if (switcherMenu && !switcherMenu.hidden) {
+                setSwitcherOpen(false);
+            } else if (sidebar.classList.contains('show')) {
+                closeMobileDrawer();
+            }
+        }
+    });
 }

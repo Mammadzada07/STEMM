@@ -3,11 +3,20 @@
 {% block page_title %}<span data-i18n="manage_groups">Manage Groups</span>{% endblock %}
 
 {% block content %}
-<div class="panel" style="margin-bottom: 22px;" id="group-form-panel">
-    <div class="panel-header">
-        <h3 class="panel-title"><i class="fa-solid fa-plus-circle text-primary"></i> <span data-i18n="add_edit_group">Add / Edit Student Group</span></h3>
+<div class="panel panel-collapsible is-collapsed" style="margin-bottom: 22px;" id="group-form-panel" data-collapsible-panel>
+    <div class="panel-header panel-collapsible-header">
+        <h3 class="panel-title">
+            <i class="fa-solid fa-plus-circle text-primary"></i>
+            <span data-i18n="add_edit_group">Add / Edit Student Group</span>
+            <span class="badge badge-warning editing-badge" data-i18n="editing_badge">Editing</span>
+        </h3>
+        <button type="button" class="btn btn-primary btn-sm panel-collapsible-toggle" data-open-label="Add Group" data-close-label="Hide Form">
+            <i class="fa-solid fa-plus"></i>
+            <span data-toggle-label data-i18n="add_group_btn">Add Group</span>
+            <i class="fa-solid fa-chevron-down"></i>
+        </button>
     </div>
-    <div class="panel-body">
+    <div class="panel-body panel-collapsible-body">
         <form method="POST" action="{{ url_for('admin_groups') }}">
             <input type="hidden" name="group_id" id="form_group_id" value="">
             <div class="admin-filter-bar admin-filter-bar-wide">
@@ -69,10 +78,14 @@
 
 <div class="panel">
     <div class="panel-header">
-        <h3 class="panel-title"><i class="fa-solid fa-users text-primary"></i> <span data-i18n="student_groups">Student Groups</span></h3>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <h3 class="panel-title"><i class="fa-solid fa-users text-primary"></i> <span data-i18n="student_groups">Student Groups</span></h3>
+            <span class="row-hint-inline" data-i18n="click_row_hint">Click any row to view full details</span>
+        </div>
         <span class="badge badge-primary">{{ group_rows|length }} <span data-i18n="nav_groups">Groups</span></span>
     </div>
     <div class="panel-body">
+        <div class="filter-toolbar">
         <div class="admin-filter-bar">
             <div class="form-group">
                 <label class="form-label" data-i18n="group_name">Group Name</label>
@@ -87,8 +100,9 @@
                 <input class="form-control admin-filter-input" data-admin-filter-target="groups" data-admin-filter-field="year" type="search" placeholder="Filter by year">
             </div>
         </div>
+        </div>
 
-        <div class="table-responsive">
+        <div class="table-responsive table-sticky-wrap">
             <table class="table admin-table">
                 <thead>
                     <tr>
@@ -111,7 +125,7 @@
                         data-faculty="{{ ((g.faculty.code ~ ' ' ~ g.faculty.name) if g.faculty else '')|lower }}"
                         data-year="{{ g.year }}"
                         data-detail-target="group-detail-{{ g.id }}">
-                        <td><span class="badge badge-primary"><strong>{{ g.name }}</strong></span></td>
+                        <td><i class="fa-solid fa-chevron-right row-expand-chevron"></i><span class="badge badge-primary"><strong>{{ g.name }}</strong></span></td>
                         <td>
                             {% if g.faculty %}
                             <span class="badge badge-primary">{{ g.faculty.code }}</span>
@@ -137,7 +151,7 @@
                                         onclick="editGroupRow('{{ g.id }}', '{{ g.name|replace("'", "\\'") }}', '{{ (g.major or '')|replace("'", "\\'") }}', '{{ g.faculty_id or '' }}', '{{ g.size }}', '{{ g.year }}', '{{ g.shift or 'Səhər' }}', '{{ g.major_id or '' }}')">
                                     <i class="fa-solid fa-pen"></i> <span data-i18n="edit_btn">Edit</span>
                                 </button>
-                                <form action="{{ url_for('delete_admin_group', group_id=g.id) }}" method="POST" style="display: inline;">
+                                <form action="{{ url_for('delete_admin_group', group_id=g.id) }}" method="POST" style="display: inline;" data-confirm-delete="true" data-confirm-item="{{ g.name }}">
                                     <button type="submit" class="btn btn-outline btn-danger-outline btn-sm" title="Delete Group">
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
@@ -216,6 +230,7 @@ function editGroupRow(id, name, major, facultyId, size, year, shift, majorId) {
     document.getElementById('form_group_year').value = year;
     document.getElementById('form_group_shift').value = shift;
     document.getElementById('btn-cancel-group-edit').style.display = 'inline-flex';
+    if (window.openCollapsiblePanel) window.openCollapsiblePanel('group-form-panel', true);
     document.getElementById('group-form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function resetGroupForm() {
@@ -227,6 +242,7 @@ function resetGroupForm() {
     document.getElementById('form_group_size').value = '25';
     document.getElementById('form_group_year').value = '1';
     document.getElementById('btn-cancel-group-edit').style.display = 'none';
+    if (window.closeCollapsiblePanel) window.closeCollapsiblePanel('group-form-panel');
 }
 </script>
 {% endblock %}

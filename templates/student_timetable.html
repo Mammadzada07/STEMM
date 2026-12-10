@@ -4,100 +4,124 @@
 
 {% block content %}
 {% if not is_published %}
-<div class="panel" style="padding: 60px 24px; text-align: center;">
-    <div style="width: 72px; height: 72px; background: #fef3c7; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px;">
-        <i class="fa-solid fa-clock" style="font-size: 32px; color: #b45309;"></i>
+<div class="panel empty-state">
+    <div class="empty-state-icon empty-state-icon-warning">
+        <i class="fa-solid fa-clock"></i>
     </div>
-    <h2 style="font-size: 20px; margin-bottom: 10px; color: var(--text-primary);" data-i18n="tt_not_published_title">Timetable Not Published Yet</h2>
-    <p style="color: var(--text-muted); max-width: 440px; margin: 0 auto; line-height: 1.65;" data-i18n="tt_not_published_desc">The administration has not published the timetable yet. Please check back later — you'll be able to view your full weekly schedule here once it is released.</p>
+    <h2 style="font-size: 20px;" data-i18n="tt_not_published_title">Timetable Not Published Yet</h2>
+    <p data-i18n="tt_not_published_desc">The administration has not published the timetable yet. Please check back later — you'll be able to view your full weekly schedule here once it is released.</p>
 </div>
 {% else %}
 <div class="excel-builder-header">
     <div>
         <h2 class="excel-builder-title">
             <i class="fa-solid fa-calendar-week text-primary"></i> <span data-i18n="weekly_schedule">Weekly Schedule</span>
-            {% if user_group %}<span class="badge badge-info" style="font-size: 13px;">{{ user_group.name }}</span>{% endif %}
+            {% if user_group %}<span class="badge badge-info">{{ user_group.name }}</span>{% endif %}
         </h2>
         <p class="excel-builder-subtitle">{{ total }} <span data-i18n="classes_scheduled_week">class session(s) scheduled for your group this week</span></p>
     </div>
-    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        {% for day in days_order %}
-        {% if timetable_by_day[day] %}
-        <span class="badge badge-primary" style="padding: 5px 12px; font-size: 12px;">
-            <span data-i18n-dynamic="true">{{ day }}</span>: {{ timetable_by_day[day]|length }}
-        </span>
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <div class="day-pill-bar">
+            <button type="button" class="day-pill is-active" data-day-pill="" onclick="selectStudentDayPill('')"><span data-i18n="all_days">All Days</span></button>
+            {% for day in days_order %}
+            {% if timetable_by_day[day] %}
+            <button type="button" class="day-pill" data-day-pill="{{ day|lower }}" onclick="selectStudentDayPill('{{ day|lower }}')">
+                <span data-i18n-dynamic="true">{{ day[:3] }}</span> <span>({{ timetable_by_day[day]|length }})</span>
+            </button>
+            {% endif %}
+            {% endfor %}
+        </div>
+        {% if total > 0 %}
+        <div class="segmented-tabs">
+            <button type="button" class="segmented-tab is-active" id="st-view-list-btn" onclick="switchStudentView('list')">
+                <i class="fa-solid fa-list"></i> <span data-i18n="list_view">List View</span>
+            </button>
+            <button type="button" class="segmented-tab" id="st-view-grid-btn" onclick="switchStudentView('grid')">
+                <i class="fa-solid fa-calendar-week"></i> <span data-i18n="weekly_grid">Weekly Grid</span>
+            </button>
+        </div>
         {% endif %}
-        {% endfor %}
     </div>
 </div>
 
 {% if total == 0 %}
-<div class="panel" style="padding: 48px; text-align: center;">
-    <i class="fa-regular fa-calendar-xmark" style="font-size: 42px; color: var(--border-bright); margin-bottom: 12px; display: block;"></i>
-    <p style="color: var(--text-muted); font-size: 14px;" data-i18n="no_timetable">No timetable generated for your group yet.</p>
+<div class="panel empty-state">
+    <div class="empty-state-icon"><i class="fa-regular fa-calendar-xmark"></i></div>
+    <p data-i18n="no_timetable">No timetable generated for your group yet.</p>
 </div>
 {% else %}
-<div class="panel" style="margin-bottom: 18px;">
-    <div class="panel-body">
-        <div class="admin-filter-bar admin-filter-bar-wide" style="margin-bottom: 0;">
-            <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label" data-i18n="course">Course (Code / Name)</label>
-                <input type="search" id="st-filter-course" class="form-control" placeholder="Search course code or name" oninput="filterStudentTimetable()">
-            </div>
-            <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label" data-i18n="teacher">Teacher</label>
-                <input type="search" id="st-filter-teacher" class="form-control" placeholder="Search teacher" oninput="filterStudentTimetable()">
-            </div>
-            <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label" data-i18n="room">Room</label>
-                <input type="search" id="st-filter-room" class="form-control" placeholder="Search room" oninput="filterStudentTimetable()">
-            </div>
-            <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label" data-i18n="day">Day of Week</label>
-                <select id="st-filter-day" class="form-control" onchange="filterStudentTimetable()">
-                    <option value="" data-i18n="all_days">All Days</option>
-                    {% for day in days_order %}
-                    <option value="{{ day|lower }}" data-i18n-dynamic="true">{{ day }}</option>
-                    {% endfor %}
-                </select>
-            </div>
+<div class="filter-toolbar">
+    <div class="admin-filter-bar admin-filter-bar-wide">
+        <div class="form-group">
+            <label class="form-label" data-i18n="course">Subject (Code / Name)</label>
+            <input type="search" id="st-filter-course" class="form-control" placeholder="Search course code or name" oninput="filterStudentTimetable()">
         </div>
+        <div class="form-group">
+            <label class="form-label" data-i18n="teacher">Teacher</label>
+            <input type="search" id="st-filter-teacher" class="form-control" placeholder="Search teacher" oninput="filterStudentTimetable()">
+        </div>
+        <div class="form-group">
+            <label class="form-label" data-i18n="room">Room</label>
+            <input type="search" id="st-filter-room" class="form-control" placeholder="Search room" oninput="filterStudentTimetable()">
+        </div>
+        <div class="form-group">
+            <label class="form-label" data-i18n="day">Day of Week</label>
+            <select id="st-filter-day" class="form-control" onchange="filterStudentTimetable()">
+                <option value="" data-i18n="all_days">All Days</option>
+                {% for day in days_order %}
+                <option value="{{ day|lower }}" data-i18n-dynamic="true">{{ day }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="filter-status-bar" id="st-filter-status" hidden>
+        <span id="st-filter-count"></span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="clearStudentFilters()">
+            <i class="fa-solid fa-rotate-left"></i> <span data-i18n="clear_filters">Clear Filters</span>
+        </button>
     </div>
 </div>
 
+<div id="st-list-view">
 {% for day in days_order %}
 {% if timetable_by_day[day] %}
 <div class="panel student-day-panel" data-day="{{ day|lower }}" style="margin-bottom: 18px;">
-    <div class="panel-header" style="background: var(--bg-secondary);">
-        <div style="display: flex; align-items: center; gap: 10px;">
-            <div style="width: 32px; height: 32px; background: var(--primary-light); border: 1px solid #99f6e4; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;">
-                <i class="fa-solid fa-calendar-day text-primary" style="font-size: 14px;"></i>
+    <div class="panel-header panel-header-soft">
+        <div style="display: flex; align-items: center; gap: 11px;">
+            <div class="tt-day-icon">
+                <i class="fa-solid fa-calendar-day"></i>
             </div>
             <div>
                 <h3 style="color: var(--text-primary); font-size: 15px; font-weight: 600; margin: 0;" data-i18n-dynamic="true">{{ day }}</h3>
-                <p style="color: var(--text-muted); font-size: 12px; margin: 0;">{{ timetable_by_day[day]|length }} class{{ 'es' if timetable_by_day[day]|length != 1 else '' }}</p>
+                <p class="text-muted" style="font-size: 12px; margin: 0;">{{ timetable_by_day[day]|length }} class{{ 'es' if timetable_by_day[day]|length != 1 else '' }}</p>
             </div>
         </div>
         <span class="badge badge-primary">{{ day[:3].upper() }}</span>
     </div>
-    <div class="panel-body" style="padding: 0;">
+    <div class="panel-body panel-body-flush">
         {% for item in timetable_by_day[day] %}
-        <div class="student-tt-item"
+        <div class="student-tt-item tt-session-card"
              data-day="{{ day|lower }}"
+             data-day-label="{{ day }}"
+             data-time-start="{{ item.entry.time_start }}"
+             data-time-end="{{ item.entry.time_end }}"
+             data-code="{{ item.course.code }}"
+             data-title="{{ item.course.name }}"
+             data-meta1="{{ item.room.name if item.room else '' }}"
+             data-meta2="{{ item.teacher.full_name if item.teacher else '' }}"
+             data-is-lab="{{ '1' if (item.course.is_lab or (item.entry.class_type and 'lab' in item.entry.class_type|lower)) else '0' }}"
              data-course="{{ ((item.course.code if item.course else '') ~ ' ' ~ (item.course.name if item.course else ''))|lower }}"
              data-teacher="{{ (item.teacher.full_name if item.teacher else '')|lower }}"
-             data-room="{{ ((item.room.name if item.room else '') ~ ' ' ~ (item.room.building if item.room else ''))|lower }}"
-             style="display: flex; align-items: center; padding: 14px 22px; border-bottom: 1px solid var(--border); gap: 18px;">
-            <div style="min-width: 86px; text-align: center; background: var(--primary-light); border: 1px solid #99f6e4; border-radius: var(--radius-md); padding: 8px;">
-                <div style="font-size: 14px; font-weight: 600; color: var(--primary);">{{ item.entry.time_start }}</div>
-                <div style="font-size: 10px; color: var(--text-muted); margin: 1px 0;" data-i18n="to_word">to</div>
-                <div style="font-size: 14px; font-weight: 600; color: var(--primary);">{{ item.entry.time_end }}</div>
+             data-room="{{ ((item.room.name if item.room else '') ~ ' ' ~ (item.room.building if item.room else ''))|lower }}">
+            <div class="tt-time-pill">
+                <div class="tt-time-pill-val">{{ item.entry.time_start }}</div>
+                <div class="tt-time-pill-sep" data-i18n="to_word">to</div>
+                <div class="tt-time-pill-val">{{ item.entry.time_end }}</div>
             </div>
-            <div style="width: 4px; height: 52px; border-radius: 4px; background: {{ item.course.color or 'var(--primary)' }};"></div>
-            <div style="flex: 1; min-width: 0;">
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap;">
+            <div class="tt-color-bar" style="background: {{ item.course.color or 'var(--primary)' }};"></div>
+            <div class="tt-session-main">
+                <div class="tt-session-badges">
                     <span class="badge badge-primary">{{ item.course.code }}</span>
-                    <span class="badge badge-info">{{ item.course.credits }} <span data-i18n="credits">Credits</span></span>
                     {% if item.entry.class_type %}
                     <span class="badge {% if 'lab' in item.entry.class_type|lower %}badge-warning{% else %}badge-info{% endif %}" data-i18n-dynamic="true">{{ item.entry.class_type }}</span>
                     {% elif item.course.is_lab %}
@@ -106,13 +130,14 @@
                     {% if item.entry.subgroup_label %}
                     <span class="badge lab-room-badge"><i class="fa-solid fa-people-arrows"></i> <span data-i18n-dynamic="true">{{ item.entry.subgroup_label }}</span> ({{ item.entry.subgroup_size or item.group.size }} <span data-i18n="nav_students">Students</span>)</span>
                     {% endif %}
+                    <span class="badge badge-neutral">{{ item.course.credits }} <span data-i18n="credits">Credits</span></span>
                     {% if item.course.faculty %}
-                    <span class="badge badge-info">{{ item.course.faculty.code }}</span>
+                    <span class="badge badge-neutral">{{ item.course.faculty.code }}</span>
                     {% endif %}
                     <span class="badge {{ 'badge-success' if item.entry.status == 'confirmed' else 'badge-warning' }}" data-i18n-dynamic="true">{{ item.entry.status or 'confirmed' }}</span>
                 </div>
-                <div style="font-weight: 600; font-size: 14.5px; color: var(--text-primary); margin-bottom: 4px;"><strong>{{ item.course.code }}</strong> &mdash; <span data-i18n-dynamic="true">{{ item.course.name }}</span></div>
-                <div style="color: var(--text-muted); font-size: 12.5px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                <div class="tt-session-title" data-i18n-dynamic="true">{{ item.course.name }}</div>
+                <div class="tt-session-meta">
                     <span><i class="fa-solid fa-chalkboard-user text-primary"></i> {{ item.teacher.full_name }}</span>
                     <span><i class="fa-solid fa-door-open text-primary"></i> <span data-i18n="room">Room</span>: <strong>{{ item.room.name }}</strong>{% if item.room.building %} ({{ item.room.building }}){% endif %}</span>
                     <span><i class="fa-solid fa-users text-primary"></i> {{ item.group.name }}{% if item.entry.subgroup_label %} &bull; <strong data-i18n-dynamic="true">{{ item.entry.subgroup_label }}</strong>{% endif %}</span>
@@ -124,31 +149,95 @@
 </div>
 {% endif %}
 {% endfor %}
+</div>
+
+<div class="panel" id="st-grid-view" hidden>
+    <div class="weekly-grid-wrap">
+        <div class="weekly-grid" id="st-weekly-grid"></div>
+    </div>
+</div>
+
+<div class="panel empty-state" id="st-tt-empty" hidden>
+    <div class="empty-state-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+    <p data-i18n="no_matching_records">No matching records found.</p>
+</div>
 {% endif %}
 {% endif %}
 {% endblock %}
 
 {% block extra_js %}
 <script>
+let stViewMode = 'list';
+function selectStudentDayPill(dayVal) {
+    const sel = document.getElementById('st-filter-day');
+    if (sel) sel.value = dayVal;
+    filterStudentTimetable();
+}
+function clearStudentFilters() {
+    ['st-filter-course', 'st-filter-teacher', 'st-filter-room', 'st-filter-day'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    filterStudentTimetable();
+}
+function switchStudentView(mode) {
+    stViewMode = mode;
+    const listWrap = document.getElementById('st-list-view');
+    const gridWrap = document.getElementById('st-grid-view');
+    const listBtn = document.getElementById('st-view-list-btn');
+    const gridBtn = document.getElementById('st-view-grid-btn');
+    if (!listWrap || !gridWrap) return;
+    listWrap.hidden = mode === 'grid';
+    gridWrap.hidden = mode !== 'grid';
+    if (listBtn) listBtn.classList.toggle('is-active', mode === 'list');
+    if (gridBtn) gridBtn.classList.toggle('is-active', mode === 'grid');
+    if (mode === 'grid' && window.buildPortalWeeklyGrid) {
+        window.buildPortalWeeklyGrid('.student-tt-item', 'st-weekly-grid');
+    }
+}
 function filterStudentTimetable() {
     const cVal = (document.getElementById('st-filter-course')?.value || '').trim().toLowerCase();
     const tVal = (document.getElementById('st-filter-teacher')?.value || '').trim().toLowerCase();
     const rVal = (document.getElementById('st-filter-room')?.value || '').trim().toLowerCase();
     const dVal = (document.getElementById('st-filter-day')?.value || '').trim().toLowerCase();
 
+    document.querySelectorAll('.day-pill[data-day-pill]').forEach(btn => {
+        btn.classList.toggle('is-active', (btn.dataset.dayPill || '') === dVal);
+    });
+
+    let totalRows = 0;
+    let totalVisible = 0;
     document.querySelectorAll('.student-day-panel').forEach(panel => {
         let visibleCount = 0;
         panel.querySelectorAll('.student-tt-item').forEach(row => {
+            totalRows++;
             const matchCourse = !cVal || (row.dataset.course || '').includes(cVal);
             const matchTeacher = !tVal || (row.dataset.teacher || '').includes(tVal);
             const matchRoom = !rVal || (row.dataset.room || '').includes(rVal);
             const matchDay = !dVal || (row.dataset.day || '') === dVal;
             const show = matchCourse && matchTeacher && matchRoom && matchDay;
             row.style.display = show ? 'flex' : 'none';
-            if (show) visibleCount++;
+            if (show) { visibleCount++; totalVisible++; }
         });
         panel.style.display = visibleCount > 0 ? '' : 'none';
     });
+
+    const hasFilter = Boolean(cVal || tVal || rVal || dVal);
+    const statusBar = document.getElementById('st-filter-status');
+    const countSpan = document.getElementById('st-filter-count');
+    if (statusBar && countSpan) {
+        statusBar.hidden = !hasFilter;
+        if (hasFilter) {
+            const sh = window.t ? window.t('showing_count', 'Showing') : 'Showing';
+            const ofW = window.t ? window.t('of_count', 'of') : 'of';
+            countSpan.innerHTML = `<i class="fa-solid fa-filter text-primary" style="margin-right: 6px;"></i>${sh} <strong>${totalVisible}</strong> ${ofW} <strong>${totalRows}</strong>`;
+        }
+    }
+    const emptyEl = document.getElementById('st-tt-empty');
+    if (emptyEl) emptyEl.hidden = totalVisible > 0 || totalRows === 0;
+    if (stViewMode === 'grid' && window.buildPortalWeeklyGrid) {
+        window.buildPortalWeeklyGrid('.student-tt-item', 'st-weekly-grid');
+    }
 }
 </script>
 {% endblock %}

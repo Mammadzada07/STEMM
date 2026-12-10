@@ -19,42 +19,62 @@
     <div class="panel-header">
         <h3 class="panel-title"><i class="fa-solid fa-bullhorn text-primary"></i> <span data-i18n="recent_announcements">Recent Announcements</span></h3>
     </div>
-    <div class="panel-body" style="padding: 0;">
-        {% for ann in announcements %}
-        <div style="padding: 14px 22px; border-bottom: 1px solid var(--border);">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                <span class="badge badge-{{ 'danger' if ann.type == 'important' else ('warning' if ann.type == 'warning' else 'info') }}" style="font-size: 10.5px;" data-i18n-dynamic="true">{{ ann.type|upper }}</span>
-                <span style="font-size: 12px; color: var(--text-muted);">{{ ann.date }}</span>
+    <div class="panel-body panel-body-flush">
+        {% if announcements %}
+            {% for ann in announcements %}
+            <div class="announcement-item">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 8px;">
+                    <span class="badge badge-{{ 'danger' if ann.type == 'important' else ('warning' if ann.type == 'warning' else 'info') }}" data-i18n-dynamic="true">{{ ann.type|upper }}</span>
+                    <span class="text-muted" style="font-size: 12px;">{{ ann.date }}</span>
+                </div>
+                <p style="font-weight: 500; font-size: 14px;" data-i18n-dynamic="true">{{ ann.title }}</p>
             </div>
-            <p style="font-weight: 500; font-size: 13.5px;" data-i18n-dynamic="true">{{ ann.title }}</p>
-        </div>
-        {% endfor %}
+            {% endfor %}
+        {% else %}
+            <p class="text-muted" style="padding: 18px 22px; margin: 0;" data-i18n="no_announcements">No announcements yet.</p>
+        {% endif %}
     </div>
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px;">
-    <div class="panel" style="text-align: center; padding: 28px; margin-bottom: 0;">
-        <i class="fa-solid fa-calendar-week" style="font-size: 34px; color: var(--primary); margin-bottom: 14px; display: block;"></i>
-        <h3 style="margin-bottom: 6px;" data-i18n="my_timetable">My Timetable</h3>
-        <p style="color: var(--text-muted); margin-bottom: 18px; font-size: 13.5px;" data-i18n="student_tt_card_desc">View your full weekly class schedule on the dedicated timetable page.</p>
-        <a href="{{ url_for('student_timetable') }}" class="btn btn-primary">
+<div class="portal-card-grid">
+    <div class="portal-action-card">
+        <div class="portal-action-icon"><i class="fa-solid fa-calendar-week"></i></div>
+        <h3 data-i18n="my_timetable">My Timetable</h3>
+        <p data-i18n="student_tt_card_desc">View your full weekly class schedule on the dedicated timetable page.</p>
+        <a href="{{ url_for('student_timetable') }}" class="btn btn-primary btn-sm">
             <i class="fa-solid fa-calendar-week"></i> <span data-i18n="view_my_timetable">View My Timetable</span>
         </a>
     </div>
-    <div class="panel" style="text-align: center; padding: 28px; margin-bottom: 0;">
-        <i class="fa-solid fa-users" style="font-size: 34px; color: var(--primary); margin-bottom: 14px; display: block;"></i>
-        <h3 style="margin-bottom: 6px;" data-i18n="nav_my_group_classmates">My Group &amp; Classmates</h3>
-        <p style="color: var(--text-muted); margin-bottom: 18px; font-size: 13.5px;" data-i18n="student_group_card_desc">View your academic group ({{ user_group.group_name if user_group else 'Group' }}) details and classmates list.</p>
-        <a href="{{ url_for('student_classmates') }}" class="btn btn-outline">
-            <i class="fa-solid fa-users"></i> <span data-i18n="view_my_classmates">View Classmates</span>
+    <div class="portal-action-card">
+        <div class="portal-action-icon stat-icon-blue"><i class="fa-solid fa-file-signature"></i></div>
+        <h3 data-i18n="nav_exams">Exam Schedule</h3>
+        <p data-i18n="student_exam_card_desc">Check upcoming exam dates, time slots, rooms, and assigned invigilators.</p>
+        <a href="{{ url_for('exams_portal') }}" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-file-signature"></i> <span data-i18n="view_exam_schedule">View Exam Schedule</span>
         </a>
     </div>
-    <div class="panel" style="text-align: center; padding: 28px; margin-bottom: 0;">
-        <i class="fa-solid fa-file-signature" style="font-size: 34px; color: var(--accent-blue); margin-bottom: 14px; display: block;"></i>
-        <h3 style="margin-bottom: 6px;" data-i18n="nav_exams">Exam Schedule</h3>
-        <p style="color: var(--text-muted); margin-bottom: 18px; font-size: 13.5px;" data-i18n="student_exam_card_desc">Check upcoming exam dates, time slots, rooms, and assigned invigilators.</p>
-        <a href="{{ url_for('exams_portal') }}" class="btn btn-outline">
-            <i class="fa-solid fa-file-signature"></i> <span data-i18n="view_exam_schedule">View Exam Schedule</span>
+    <div class="portal-action-card">
+        <div class="portal-action-icon stat-icon-indigo"><i class="fa-solid fa-book"></i></div>
+        <h3 data-i18n="nav_courses">Subjects</h3>
+        <p data-i18n="view_courses_desc">Browse your enrolled subjects, instructors, and lecture materials.</p>
+        <a href="{{ url_for('courses') }}" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-book"></i> <span data-i18n="open_courses">View Subjects</span>
+        </a>
+    </div>
+    <div class="portal-action-card">
+        <div class="portal-action-icon stat-icon-green"><i class="fa-solid fa-graduation-cap"></i></div>
+        <h3 data-i18n="nav_grades">Grades</h3>
+        <p data-i18n="view_grades_desc">Track your grades, attendance rates, and subject pass status.</p>
+        <a href="{{ url_for('grades') }}" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-graduation-cap"></i> <span data-i18n="open_grades">View Grades</span>
+        </a>
+    </div>
+    <div class="portal-action-card">
+        <div class="portal-action-icon stat-icon-amber"><i class="fa-solid fa-users"></i></div>
+        <h3 data-i18n="nav_my_group_classmates">My Group &amp; Classmates</h3>
+        <p data-i18n="student_group_card_desc">View your academic group ({{ user_group.group_name if user_group else 'Group' }}) details and classmates list.</p>
+        <a href="{{ url_for('student_classmates') }}" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-users"></i> <span data-i18n="view_my_classmates">View Classmates</span>
         </a>
     </div>
 </div>

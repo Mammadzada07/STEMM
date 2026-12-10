@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title %}{{ course.code }} - {{ course.name }}{% endblock %}
-{% block page_title %}<span data-i18n="course_details">Course Details</span>{% endblock %}
+{% block page_title %}<span data-i18n="course_details">Subject Details</span>{% endblock %}
 
 {% block content %}
 <div style="margin-bottom: 18px;">
     <a href="{{ url_for('courses') }}" class="btn btn-outline btn-sm">
-        <i class="fa-solid fa-arrow-left"></i> <span data-i18n="back_to_courses">Back to Courses</span>
+        <i class="fa-solid fa-arrow-left"></i> <span data-i18n="back_to_courses">Back to Subjects</span>
     </a>
 </div>
 
@@ -23,21 +23,21 @@
         </div>
         {% if session_role == 'student' and enrollment %}
         <div style="display: flex; gap: 14px;">
-            <div style="background: var(--primary-light); border-radius: var(--radius-md); padding: 12px 20px; text-align: center; border: 1px solid #99f6e4; min-width: 96px;">
+            <div class="metric-tile metric-tile-primary" style="min-width: 100px;">
                 {% if enrollment.grade %}
-                <div style="font-size: 24px; font-weight: 700; color: var(--primary);">{{ enrollment.grade|int }}%</div>
+                <div class="metric-tile-value">{{ enrollment.grade|int }}%</div>
                 {% else %}
-                <div style="font-size: 20px; font-weight: 700; color: var(--text-muted);">—</div>
+                <div class="metric-tile-value text-muted">—</div>
                 {% endif %}
-                <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px;" data-i18n="your_grade">Your Grade</div>
+                <div class="metric-tile-label" data-i18n="your_grade">Your Grade</div>
             </div>
-            <div style="background: var(--bg-secondary); border-radius: var(--radius-md); padding: 12px 20px; text-align: center; border: 1px solid var(--border); min-width: 96px;">
+            <div class="metric-tile metric-tile-neutral" style="min-width: 100px;">
                 {% if enrollment.attendance %}
-                <div style="font-size: 24px; font-weight: 700; color: var(--text-primary);">{{ enrollment.attendance|round(0)|int }}%</div>
+                <div class="metric-tile-value">{{ enrollment.attendance|round(0)|int }}%</div>
                 {% else %}
-                <div style="font-size: 20px; font-weight: 700; color: var(--text-muted);">—</div>
+                <div class="metric-tile-value text-muted">—</div>
                 {% endif %}
-                <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px;" data-i18n="attendance">Attendance</div>
+                <div class="metric-tile-label" data-i18n="attendance">Attendance</div>
             </div>
         </div>
         {% endif %}
@@ -81,7 +81,7 @@
         {% else %}
         <div style="text-align: center; padding: 36px; color: var(--text-muted);">
             <i class="fa-regular fa-calendar-xmark" style="font-size: 32px; color: var(--border-bright); display: block; margin-bottom: 10px;"></i>
-            <p data-i18n="no_sessions_group">No sessions scheduled for your group in this course yet.</p>
+            <p data-i18n="no_sessions_group">No sessions scheduled for your group in this subject yet.</p>
         </div>
         {% endif %}
     </div>
@@ -93,10 +93,10 @@
     </div>
     <div class="panel-body">
         {% if enrollment %}
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px;">
-            <div style="background: var(--primary-light); border-radius: var(--radius-md); padding: 18px; text-align: center; border: 1px solid #99f6e4;">
-                <div style="font-size: 30px; font-weight: 700; color: var(--primary);">{% if enrollment.grade %}{{ enrollment.grade|int }}%{% else %}—{% endif %}</div>
-                <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 4px;" data-i18n="current_grade">Current Grade</div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 18px;">
+            <div class="metric-tile metric-tile-primary">
+                <div class="metric-tile-value">{% if enrollment.grade %}{{ enrollment.grade|int }}%{% else %}—{% endif %}</div>
+                <div class="metric-tile-label" data-i18n="current_grade">Current Grade</div>
                 {% if enrollment.grade %}
                 <div style="margin-top: 8px;">
                     {% if enrollment.grade >= 90 %}<span class="badge badge-success" data-i18n="excellent">Excellent</span>
@@ -106,9 +106,9 @@
                 </div>
                 {% endif %}
             </div>
-            <div style="background: #dbeafe; border-radius: var(--radius-md); padding: 18px; text-align: center; border: 1px solid #bfdbfe;">
-                <div style="font-size: 30px; font-weight: 700; color: #1d4ed8;">{% if enrollment.attendance %}{{ enrollment.attendance|round(1) }}%{% else %}—{% endif %}</div>
-                <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 4px;" data-i18n="attendance">Attendance</div>
+            <div class="metric-tile metric-tile-info">
+                <div class="metric-tile-value">{% if enrollment.attendance %}{{ enrollment.attendance|round(1) }}%{% else %}—{% endif %}</div>
+                <div class="metric-tile-label" data-i18n="attendance">Attendance</div>
                 {% if enrollment.attendance %}
                 <div style="margin-top: 8px;">
                     {% if enrollment.attendance >= 90 %}<span class="badge badge-success" data-i18n="excellent">Excellent</span>
@@ -124,7 +124,7 @@
         </div>
         {% else %}
         <div style="text-align: center; padding: 28px; color: var(--text-muted);">
-            <p data-i18n="not_enrolled_course">You are not enrolled in this course.</p>
+            <p data-i18n="not_enrolled_course">You are not enrolled in this subject.</p>
         </div>
         {% endif %}
     </div>
@@ -164,7 +164,8 @@
         <h3 class="panel-title"><i class="fa-solid fa-user-graduate text-primary"></i> <span data-i18n="enrolled_students">Enrolled Students</span></h3>
         <span class="badge badge-success">{{ enrolled_students|length }} students</span>
     </div>
-    <div class="panel-body" style="padding: 0;">
+    <div class="panel-body panel-body-flush">
+        <div class="table-responsive">
         <table class="table">
             <thead>
                 <tr>
@@ -205,6 +206,7 @@
                 {% endfor %}
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 {% endif %}
@@ -214,7 +216,7 @@
 <div class="panel">
     <div class="panel-header">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <h3 class="panel-title"><i class="fa-solid fa-folder-open text-primary"></i> <span data-i18n="course_materials">Course Materials</span></h3>
+            <h3 class="panel-title"><i class="fa-solid fa-folder-open text-primary"></i> <span data-i18n="course_materials">Subject Materials</span></h3>
             <span class="badge badge-primary">{{ materials|length }} files</span>
         </div>
         {% if session_role == 'teacher' %}
@@ -271,7 +273,7 @@
             {% endfor %}
         {% else %}
         <div style="text-align: center; padding: 28px; color: var(--text-muted);">
-            <p data-i18n="no_materials_uploaded">No course materials have been uploaded yet.</p>
+            <p data-i18n="no_materials_uploaded">No subject materials have been uploaded yet.</p>
         </div>
         {% endif %}
     </div>
@@ -279,10 +281,10 @@
 </div>
 
 <!-- Right sidebar -->
-<div style="width: 300px; flex-shrink: 0;">
+<div class="side-column-sm">
 <div class="panel" style="margin-bottom: 22px;">
     <div class="panel-header">
-        <h3 class="panel-title"><i class="fa-solid fa-circle-info text-primary"></i> <span data-i18n="course_info">Course Info</span></h3>
+        <h3 class="panel-title"><i class="fa-solid fa-circle-info text-primary"></i> <span data-i18n="course_info">Subject Info</span></h3>
     </div>
     <div class="panel-body" style="padding: 0;">
         <div style="display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--border);">
@@ -317,7 +319,7 @@
     </div>
     <div class="panel-body" style="text-align: center; padding: 24px 20px;">
         {% if teacher %}
-        <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--primary-light); color: var(--primary); border: 1px solid #99f6e4; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; margin: 0 auto 12px;">{{ teacher.avatar_initials or teacher.full_name[:2]|upper }}</div>
+        <div class="instructor-avatar-lg">{{ teacher.avatar_initials or teacher.full_name[:2]|upper }}</div>
         <h3 style="font-size: 15px; margin-bottom: 4px;">{{ teacher.full_name }}</h3>
         <p style="color: var(--text-muted); font-size: 12.5px; margin-bottom: 14px;" data-i18n-dynamic="true">{{ teacher.department }}</p>
         <div style="background: var(--bg-secondary); border-radius: var(--radius-md); padding: 10px 14px; text-align: left;">

@@ -2,13 +2,13 @@
     <div class="panel-header">
         <h3 class="panel-title">
             <i class="fa-solid fa-share-nodes text-primary"></i>
-            <span data-i18n="cross_faculty_heading">Cross-faculty course announcements</span>
+            <span data-i18n="cross_faculty_heading">Cross-faculty subject announcements</span>
         </h3>
         <form action="{{ url_for('admin_auto_assign_announcements') }}" method="POST" style="margin: 0;">
             <input type="hidden" name="next" value="{{ url_for('admin_dashboard') }}">
             <button type="submit" class="btn btn-primary btn-sm">
                 <i class="fa-solid fa-wand-magic-sparkles"></i>
-                <span data-i18n="auto_assign_open_btn">Auto-assign open courses</span>
+                <span data-i18n="auto_assign_open_btn">Auto-assign open subjects</span>
             </button>
         </form>
     </div>
@@ -26,7 +26,7 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th data-i18n="course">Course</th>
+                        <th data-i18n="course">Subject</th>
                         <th data-i18n="host_faculty_label">Host</th>
                         <th data-i18n="target_faculty_label">Target</th>
                         <th data-i18n="specialty_label">Specialty</th>
@@ -66,7 +66,7 @@
             </table>
         </div>
         {% else %}
-        <p class="text-muted" style="margin: 0;" data-i18n="no_cross_faculty">No open course announcements.</p>
+        <p class="text-muted" style="margin: 0;" data-i18n="no_cross_faculty">No open subject announcements.</p>
         {% endif %}
     </div>
 </div>

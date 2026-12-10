@@ -31,21 +31,21 @@
         </div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+        <div class="stat-icon stat-icon-blue"><i class="fa-solid fa-graduation-cap"></i></div>
         <div class="stat-details">
             <h3 data-i18n="major">Major</h3>
             <p style="font-size: 16px;" data-i18n-dynamic="true">{{ user_group.major or '—' }}</p>
         </div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+        <div class="stat-icon stat-icon-green"><i class="fa-solid fa-users"></i></div>
         <div class="stat-details">
             <h3 data-i18n="group_size">Group Size</h3>
             <p>{{ classmates|length }}</p>
         </div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon"><i class="fa-solid fa-people-arrows"></i></div>
+        <div class="stat-icon stat-icon-indigo"><i class="fa-solid fa-people-arrows"></i></div>
         <div class="stat-details">
             <h3 data-i18n="lab_subgroups">Lab Subgroups (2-Split)</h3>
             <p style="font-size: 15px;">
@@ -96,7 +96,10 @@
             </table>
         </div>
         {% else %}
-        <p class="text-muted" style="margin: 0;" data-i18n="no_students_in_group_subject">No students found in this group.</p>
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="fa-solid fa-users-slash"></i></div>
+            <p data-i18n="no_students_in_group_subject">No students found in this group.</p>
+        </div>
         {% endif %}
     </div>
 </div>

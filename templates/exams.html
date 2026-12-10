@@ -36,10 +36,10 @@
 </div>
 
 {% if not is_exam_published %}
-<div class="panel" style="padding: 48px 24px; text-align: center;">
-    <i class="fa-regular fa-calendar-xmark text-primary" style="font-size: 46px; margin-bottom: 14px; display: block;"></i>
+<div class="panel empty-state">
+    <div class="empty-state-icon empty-state-icon-warning"><i class="fa-regular fa-calendar-xmark"></i></div>
     <h3 data-i18n="exam_not_published_title">Exam Schedule Not Yet Published</h3>
-    <p class="text-muted" style="max-width: 520px; margin: 10px auto 0;" data-i18n="exam_not_published_desc">
+    <p data-i18n="exam_not_published_desc">
         The university administration is currently finalizing the exam dates and room assignments. Please check back soon.
     </p>
 </div>
@@ -77,7 +77,7 @@
                     <tr>
                         <th data-i18n="date_and_day">Date &amp; Day</th>
                         <th data-i18n="time">Time</th>
-                        <th data-i18n="course">Course</th>
+                        <th data-i18n="course">Subject</th>
                         <th data-i18n="exam_type">Exam Type</th>
                         <th data-i18n="group">Group</th>
                         <th data-i18n="room">Room</th>
@@ -98,19 +98,22 @@
                             <span class="badge badge-primary">{{ ex.course_code }}</span>
                             <strong data-i18n-dynamic="true">{{ ex.course_name }}</strong>
                         </td>
-                        <td><span class="badge badge-info" data-i18n-dynamic="true">{{ ex.exam_type }}</span></td>
+                        <td><span class="badge badge-neutral" data-i18n-dynamic="true">{{ ex.exam_type }}</span></td>
                         <td><span class="badge badge-info">{{ ex.group_name }}</span></td>
                         <td>{{ ex.room_name }}</td>
                         <td>{{ ex.teacher_name }}</td>
                     </tr>
                     {% endfor %}
+                    <tr class="table-empty-row" id="portal-exams-empty-row" hidden>
+                        <td colspan="7"><i class="fa-solid fa-magnifying-glass" style="margin-right: 6px;"></i><span data-i18n="no_matching_records">No matching records found.</span></td>
+                    </tr>
                 </tbody>
             </table>
         </div>
         {% else %}
-        <div style="text-align: center; padding: 36px; color: var(--text-muted);">
-            <i class="fa-regular fa-calendar-xmark" style="font-size: 40px; margin-bottom: 12px; display: block;"></i>
-            <p data-i18n="no_exams_portal_desc">No exam sessions have been scheduled for your courses/group yet.</p>
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="fa-regular fa-calendar-xmark"></i></div>
+            <p data-i18n="no_exams_portal_desc">No exam sessions have been scheduled for your subjects/group yet.</p>
         </div>
         {% endif %}
     </div>
@@ -123,11 +126,16 @@
 function filterPortalExams() {
     const q = (document.getElementById('portal-exam-search')?.value || '').trim().toLowerCase();
     const grp = document.getElementById('portal-exam-group')?.value || '';
+    let visible = 0;
     document.querySelectorAll('.portal-exam-row').forEach(row => {
         const okQ = !q || (row.dataset.search || '').includes(q);
         const okG = !grp || row.dataset.group === grp;
-        row.hidden = !(okQ && okG);
+        const show = okQ && okG;
+        row.hidden = !show;
+        if (show) visible++;
     });
+    const emptyRow = document.getElementById('portal-exams-empty-row');
+    if (emptyRow) emptyRow.hidden = visible > 0;
 }
 </script>
 {% endblock %}

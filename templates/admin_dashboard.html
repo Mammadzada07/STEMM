@@ -20,137 +20,102 @@
 </div>
 
 <div class="grid-cards">
-    <div class="stat-card">
+    <a href="{{ url_for('admin_students') }}" class="stat-card stat-card-link">
         <div class="stat-icon"><i class="fa-solid fa-user-graduate"></i></div>
         <div class="stat-details">
             <h3 data-i18n="total_students">Total Students</h3>
             <p>{{ stats.students }}</p>
         </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon"><i class="fa-solid fa-chalkboard-teacher"></i></div>
+    </a>
+    <a href="{{ url_for('admin_teachers') }}" class="stat-card stat-card-link">
+        <div class="stat-icon stat-icon-blue"><i class="fa-solid fa-chalkboard-teacher"></i></div>
         <div class="stat-details">
             <h3 data-i18n="total_teachers">Total Teachers</h3>
             <p>{{ stats.teachers }}</p>
         </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon"><i class="fa-solid fa-book-open"></i></div>
+    </a>
+    <a href="{{ url_for('admin_courses') }}" class="stat-card stat-card-link">
+        <div class="stat-icon stat-icon-indigo"><i class="fa-solid fa-book-open"></i></div>
         <div class="stat-details">
-            <h3 data-i18n="nav_courses">Courses</h3>
+            <h3 data-i18n="nav_courses">Subjects</h3>
             <p>{{ stats.courses }}</p>
         </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon"><i class="fa-solid fa-door-open"></i></div>
+    </a>
+    <a href="{{ url_for('admin_rooms') }}" class="stat-card stat-card-link">
+        <div class="stat-icon stat-icon-green"><i class="fa-solid fa-door-open"></i></div>
         <div class="stat-details">
             <h3 data-i18n="nav_rooms">Rooms</h3>
             <p>{{ stats.rooms }}</p>
         </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon"><i class="fa-solid fa-file-signature"></i></div>
+    </a>
+    <a href="{{ url_for('admin_exams') }}" class="stat-card stat-card-link">
+        <div class="stat-icon stat-icon-amber"><i class="fa-solid fa-file-signature"></i></div>
         <div class="stat-details">
             <h3 data-i18n="scheduled_exams">Scheduled Exams</h3>
             <p>{{ stats.exams if stats.exams is defined else 0 }}</p>
         </div>
-    </div>
+    </a>
 </div>
 
-<div class="builder-layout">
-    <div style="flex: 1; min-width: 0;">
-        <div class="panel">
-            <div class="panel-header">
-                <h3 class="panel-title"><i class="fa-solid fa-bullhorn text-primary"></i> <span data-i18n="recent_announcements">Recent Announcements</span></h3>
-            </div>
-            <div class="panel-body" style="padding: 0;">
-                {% if announcements %}
-                    {% for ann in announcements %}
-                    <div style="padding: 14px 22px; border-bottom: 1px solid var(--border);">
-                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                            <span class="badge badge-{{ 'danger' if ann.type == 'important' else ('warning' if ann.type == 'warning' else 'info') }}" style="font-size: 10.5px;" data-i18n-dynamic="true">{{ ann.type|upper }}</span>
-                            <span style="font-size: 12px; color: var(--text-muted);">{{ ann.date }}</span>
-                        </div>
-                        <p style="font-weight: 500; font-size: 13.5px; margin: 0;" data-i18n-dynamic="true">{{ ann.title }}</p>
-                    </div>
-                    {% endfor %}
-                {% else %}
-                    <p class="text-muted" style="padding: 18px 22px; margin: 0;" data-i18n="no_announcements">No announcements yet.</p>
-                {% endif %}
-            </div>
-        </div>
-
-        <div class="panel">
-            <div class="panel-header">
-                <h3 class="panel-title"><i class="fa-solid fa-envelope-open-text text-primary"></i> <span data-i18n="extra_lesson_notifications">Extra Lesson Notifications</span></h3>
-            </div>
-            <div class="panel-body">
-                {% if extra_lesson_rows %}
-                <div class="table-responsive">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th data-i18n="teacher">Teacher</th>
-                                <th data-i18n="course">Course</th>
-                                <th data-i18n="date">Date</th>
-                                <th data-i18n="time">Time</th>
-                                <th data-i18n="room">Room</th>
-                                <th data-i18n="message">Message</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for item in extra_lesson_rows %}
-                            <tr>
-                                <td><strong>{{ item.teacher_name }}</strong></td>
-                                <td>{{ item.course_label }}</td>
-                                <td>{{ item.lesson_date }}</td>
-                                <td>{{ item.request.start_time }} - {{ item.request.end_time }}</td>
-                                <td><span class="badge badge-primary">{{ item.room_name }}</span></td>
-                                <td>{{ item.admin_message }}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+<div class="panel">
+    <div class="panel-header">
+        <h3 class="panel-title"><i class="fa-solid fa-bullhorn text-primary"></i> <span data-i18n="recent_announcements">Recent Announcements</span></h3>
+    </div>
+    <div class="panel-body panel-body-flush">
+        {% if announcements %}
+            {% for ann in announcements %}
+            <div class="announcement-item">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 8px;">
+                    <span class="badge badge-{{ 'danger' if ann.type == 'important' else ('warning' if ann.type == 'warning' else 'info') }}" data-i18n-dynamic="true">{{ ann.type|upper }}</span>
+                    <span class="text-muted" style="font-size: 12px;">{{ ann.date }}</span>
                 </div>
-                {% else %}
-                <p class="text-muted" style="margin: 0;" data-i18n="no_extra_lesson_notifications">No extra lesson notifications yet.</p>
-                {% endif %}
+                <p style="font-weight: 500; font-size: 14px; margin: 0;" data-i18n-dynamic="true">{{ ann.title }}</p>
             </div>
-        </div>
-
-        {% include "_cross_faculty_panel.html" %}
-        {% include "_course_limits_panel.html" %}
-    </div>
-
-    <div style="width: 320px; flex-shrink: 0;">
-        <div class="panel">
-            <div class="panel-header">
-                <h3 class="panel-title"><i class="fa-solid fa-bolt text-primary"></i> <span data-i18n="quick_actions">Quick Actions</span></h3>
-            </div>
-            <div class="panel-body" style="display: flex; flex-direction: column; gap: 10px;">
-                <a href="{{ url_for('timetable_builder') }}" class="btn btn-primary" style="width: 100%; justify-content: flex-start;">
-                    <i class="fa-solid fa-calendar-plus" style="width: 20px;"></i> <span data-i18n="generate_timetable">Smart Timetable Builder</span>
-                </a>
-                <a href="{{ url_for('admin_exams') }}" class="btn btn-outline" style="width: 100%; justify-content: flex-start;">
-                    <i class="fa-solid fa-file-signature" style="width: 20px;"></i> <span data-i18n="nav_smart_exams">Smart Exam Schedule</span>
-                </a>
-                <a href="{{ url_for('admin_students') }}" class="btn btn-outline" style="width: 100%; justify-content: flex-start;">
-                    <i class="fa-solid fa-user-graduate" style="width: 20px;"></i> <span data-i18n="manage_students">Manage Students</span>
-                </a>
-                <a href="{{ url_for('admin_teachers') }}" class="btn btn-outline" style="width: 100%; justify-content: flex-start;">
-                    <i class="fa-solid fa-chalkboard-teacher" style="width: 20px;"></i> <span data-i18n="manage_teachers">Manage Teachers</span>
-                </a>
-                <a href="{{ url_for('admin_courses') }}" class="btn btn-outline" style="width: 100%; justify-content: flex-start;">
-                    <i class="fa-solid fa-book-open" style="width: 20px;"></i> <span data-i18n="manage_courses">Manage Courses</span>
-                </a>
-                <a href="{{ url_for('admin_rooms') }}" class="btn btn-outline" style="width: 100%; justify-content: flex-start;">
-                    <i class="fa-solid fa-door-open" style="width: 20px;"></i> <span data-i18n="manage_rooms">Manage Rooms</span>
-                </a>
-                <a href="{{ url_for('admin_settings') }}" class="btn btn-outline" style="width: 100%; justify-content: flex-start;">
-                    <i class="fa-solid fa-key" style="width: 20px;"></i> <span data-i18n="pw_reset_and_settings">Password Reset &amp; Settings</span>
-                </a>
-            </div>
-        </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted" style="padding: 18px 22px; margin: 0;" data-i18n="no_announcements">No announcements yet.</p>
+        {% endif %}
     </div>
 </div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h3 class="panel-title"><i class="fa-solid fa-envelope-open-text text-primary"></i> <span data-i18n="extra_lesson_notifications">Extra Lesson Notifications</span></h3>
+    </div>
+    <div class="panel-body">
+        {% if extra_lesson_rows %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th data-i18n="teacher">Teacher</th>
+                        <th data-i18n="course">Subject</th>
+                        <th data-i18n="date">Date</th>
+                        <th data-i18n="time">Time</th>
+                        <th data-i18n="room">Room</th>
+                        <th data-i18n="message">Message</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in extra_lesson_rows %}
+                    <tr>
+                        <td><strong>{{ item.teacher_name }}</strong></td>
+                        <td>{{ item.course_label }}</td>
+                        <td>{{ item.lesson_date }}</td>
+                        <td>{{ item.request.start_time }} - {{ item.request.end_time }}</td>
+                        <td><span class="badge badge-primary">{{ item.room_name }}</span></td>
+                        <td>{{ item.admin_message }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted" style="margin: 0;" data-i18n="no_extra_lesson_notifications">No extra lesson notifications yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% include "_cross_faculty_panel.html" %}
+{% include "_course_limits_panel.html" %}
 {% endblock %}

@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Smart Timetable System</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('appTheme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.setAttribute('data-theme', saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light'));
+            } catch (e) {}
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -34,7 +43,11 @@
 
         <!-- Right Login Card -->
         <div class="login-right">
-            <div style="position: absolute; top: 24px; right: 24px;">
+            <div class="login-controls">
+                <button id="themeToggleLogin" class="btn btn-outline btn-sm topbar-icon-btn" type="button" aria-label="Toggle theme">
+                    <i class="fa-solid fa-moon"></i>
+                    <span data-i18n="theme_dark">Dark</span>
+                </button>
                 <button id="langToggleLogin" class="btn btn-outline btn-sm" type="button">
                     <i class="fa-solid fa-globe"></i>
                     <span style="font-weight: 600;">AZ</span>
@@ -73,25 +86,25 @@
                         <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
                     </div>
 
-                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px; font-size: 14px; margin-top: 8px;">
+                    <button id="login-submit-btn" type="submit" class="btn btn-primary" style="width: 100%; padding: 11px; font-size: 14px; margin-top: 8px;">
                         <span data-i18n="sign_in_btn">Sign In</span> <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </form>
 
                 <!-- Predefined Roles Quick Access -->
                 <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap;">
                         <span style="font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 600;" data-i18n="predefined_roles">Quick Test Accounts</span>
-                        <span class="badge badge-primary" style="font-size: 11px;">Test@1234 / Admin@1234</span>
+                        <span class="badge badge-primary">Test@1234 / Admin@1234</span>
                     </div>
                     <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
-                        <button type="button" class="btn btn-outline btn-sm" style="justify-content: center;" onclick="document.getElementById('email').value='s109727@student.test.edu.az'; document.getElementById('password').value='Test@1234';">
+                        <button type="button" class="btn btn-outline btn-sm quick-role-btn" style="justify-content: center;" onclick="selectQuickRole(this, 's109727@student.test.edu.az', 'Test@1234')">
                             <i class="fa-solid fa-user-graduate"></i> <span data-i18n="role_student">Student</span>
                         </button>
-                        <button type="button" class="btn btn-outline btn-sm" style="justify-content: center;" onclick="document.getElementById('email').value='m100224@teacher.test.edu.az'; document.getElementById('password').value='Test@1234';">
+                        <button type="button" class="btn btn-outline btn-sm quick-role-btn" style="justify-content: center;" onclick="selectQuickRole(this, 'm100224@teacher.test.edu.az', 'Test@1234')">
                             <i class="fa-solid fa-chalkboard-teacher"></i> <span data-i18n="role_teacher">Teacher</span>
                         </button>
-                        <button type="button" class="btn btn-outline btn-sm" style="justify-content: center;" onclick="document.getElementById('email').value='admin@karabakh.edu.az'; document.getElementById('password').value='Admin@1234';">
+                        <button type="button" class="btn btn-outline btn-sm quick-role-btn" style="justify-content: center;" onclick="selectQuickRole(this, 'admin@karabakh.edu.az', 'Admin@1234')">
                             <i class="fa-solid fa-user-shield"></i> <span data-i18n="role_admin">Admin</span>
                         </button>
                     </div>
@@ -99,6 +112,17 @@
             </div>
         </div>
     </div>
+
+    <script>
+    function selectQuickRole(btn, email, password) {
+        document.getElementById('email').value = email;
+        document.getElementById('password').value = password;
+        document.querySelectorAll('.quick-role-btn').forEach(b => b.classList.remove('is-selected'));
+        if (btn) btn.classList.add('is-selected');
+        const submitBtn = document.getElementById('login-submit-btn');
+        if (submitBtn) submitBtn.focus();
+    }
+    </script>
 
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>

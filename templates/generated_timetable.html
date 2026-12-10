@@ -5,15 +5,23 @@
 {% block content %}
 <!-- Manual Schedule Creation & Editing Panel -->
 {% if courses is defined and groups is defined and rooms is defined %}
-<div class="panel" style="margin-bottom: 22px;" id="manual-schedule-panel">
-    <div class="panel-header">
+<div class="panel panel-collapsible is-collapsed" style="margin-bottom: 22px;" id="manual-schedule-panel" data-collapsible-panel>
+    <div class="panel-header panel-collapsible-header">
         <h3 class="panel-title">
             <i class="fa-solid fa-calendar-plus text-primary"></i>
             <span data-i18n="manual_schedule_entry">Manual Schedule Creation &amp; Lab Subgroup Assignment</span>
+            <span class="badge badge-warning editing-badge" data-i18n="editing_badge">Editing</span>
         </h3>
-        <span class="badge badge-info" data-i18n="strict_lab_capacity_enforced">Strict Lab Capacity Constraint Active (Room Capacity &ge; Subgroup Size)</span>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span class="badge badge-info" data-i18n="strict_lab_capacity_enforced">Strict Lab Capacity Constraint Active (Room Capacity &ge; Subgroup Size)</span>
+            <button type="button" class="btn btn-primary btn-sm panel-collapsible-toggle" data-open-label="Add Session" data-close-label="Hide Form">
+                <i class="fa-solid fa-plus"></i>
+                <span data-toggle-label data-i18n="add_session_btn">Add Session</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+        </div>
     </div>
-    <div class="panel-body">
+    <div class="panel-body panel-collapsible-body">
         <form method="POST" action="{{ url_for('save_manual_schedule') }}" id="manual-schedule-form">
             <input type="hidden" name="next" value="{{ url_for('admin_generated_timetable') }}">
             <input type="hidden" name="entry_id" id="manual_entry_id" value="">
@@ -59,7 +67,7 @@
                 <div class="form-group" style="margin-bottom: 0;">
                     <label class="form-label" data-i18n="teacher">Teacher</label>
                     <select name="teacher_id" id="manual_teacher_id" class="form-control">
-                        <option value="">-- Course Default Teacher --</option>
+                        <option value="">-- Subject Default Teacher --</option>
                         {% for t in teachers %}
                         <option value="{{ t.id }}">{{ t.full_name }}</option>
                         {% endfor %}
@@ -140,6 +148,7 @@
     </div>
     <div class="panel-body">
         {% if entries %}
+        <div class="filter-toolbar">
         <div class="admin-filter-bar admin-filter-bar-wide">
             <div class="form-group">
                 <label class="form-label" data-i18n="day">Day</label>
@@ -150,7 +159,7 @@
                 <input class="form-control admin-filter-input" data-admin-filter-target="generated" data-admin-filter-field="time" type="search" placeholder="Filter time">
             </div>
             <div class="form-group">
-                <label class="form-label" data-i18n="course">Course</label>
+                <label class="form-label" data-i18n="course">Subject</label>
                 <input class="form-control admin-filter-input" data-admin-filter-target="generated" data-admin-filter-field="course" type="search" placeholder="Filter course">
             </div>
             <div class="form-group">
@@ -166,7 +175,8 @@
                 <input class="form-control admin-filter-input" data-admin-filter-target="generated" data-admin-filter-field="group" type="search" placeholder="Filter group or subgroup">
             </div>
         </div>
-        <div class="table-responsive">
+        </div>
+        <div class="table-responsive table-sticky-wrap">
             <table class="table" id="full-timetable">
                 <thead>
                     <tr>
@@ -202,11 +212,11 @@
                                 <span class="badge badge-primary">{{ item.course_code }}</span>
                                 <strong data-i18n-dynamic="true">{{ item.course_name }}</strong>
                                 {% if item.faculty_code %}
-                                <span class="badge badge-info" title="{{ item.faculty_name }}">{{ item.faculty_code }}</span>
+                                <span class="badge badge-neutral" title="{{ item.faculty_name }}">{{ item.faculty_code }}</span>
                                 {% endif %}
                             </div>
                         </td>
-                        <td><span class="badge badge-info">{{ item.credits or 6 }} <span data-i18n="credits">Credits</span></span></td>
+                        <td><span class="badge badge-neutral">{{ item.credits or 6 }} <span data-i18n="credits">Credits</span></span></td>
                         <td><span class="badge {% if item.is_lab %}lab-room-badge{% else %}badge-info{% endif %}" data-i18n-dynamic="true">{{ item.class_type or ('Laboratoriya' if item.is_lab else 'Mühazirə') }}</span></td>
                         <td>{{ item.teacher_name }}</td>
                         <td>
@@ -247,7 +257,7 @@
                                     </button>
                                 </form>
                                 {% endif %}
-                                <form method="POST" action="{{ url_for('delete_schedule_entry', entry_id=item.id) }}" style="display: inline;">
+                                <form method="POST" action="{{ url_for('delete_schedule_entry', entry_id=item.id) }}" style="display: inline;" data-confirm-delete="true" data-confirm-item="{{ item.course_code }} ({{ item.day }} {{ item.time_start }})">
                                     <input type="hidden" name="next" value="{{ url_for('admin_generated_timetable') }}">
                                     <button type="submit" class="btn btn-outline btn-danger-outline btn-sm" title="Delete Schedule Entry">
                                         <i class="fa-solid fa-trash"></i>
@@ -322,12 +332,14 @@ function editScheduleEntry(id, courseId, groupId, roomId, teacherId, day, startT
     if (stEl) stEl.value = status || 'confirmed';
     const cancelBtn = document.getElementById('btn-cancel-manual-edit');
     if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+    if (window.openCollapsiblePanel) window.openCollapsiblePanel('manual-schedule-panel', true);
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function resetManualScheduleForm() {
     document.getElementById('manual_entry_id').value = '';
     const cancelBtn = document.getElementById('btn-cancel-manual-edit');
     if (cancelBtn) cancelBtn.style.display = 'none';
+    if (window.closeCollapsiblePanel) window.closeCollapsiblePanel('manual-schedule-panel');
 }
 document.addEventListener('DOMContentLoaded', () => {
     const typeSelect = document.getElementById('manual_class_type');

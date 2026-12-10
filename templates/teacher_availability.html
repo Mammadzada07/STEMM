@@ -72,10 +72,10 @@
 <div class="alert alert-warning" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
     <div>
         <i class="fa-solid fa-circle-info"></i>
-        <span data-i18n="availability_needs_courses">Add the courses you will teach first to set your availability hours</span>
+        <span data-i18n="availability_needs_courses">Add the subjects you will teach first to set your availability hours</span>
     </div>
     <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-primary btn-sm">
-        <i class="fa-solid fa-book"></i> <span data-i18n="add_courses_btn">Add courses</span>
+        <i class="fa-solid fa-book"></i> <span data-i18n="add_courses_btn">Add subjects</span>
     </a>
 </div>
 {% endif %}
@@ -92,9 +92,24 @@
         {% endif %}
     </div>
     <div class="panel-body">
-        <p class="text-muted" style="margin-bottom: 14px; font-size: 13px;" data-i18n="weekly_timeslot_matrix_desc">
+        <p class="text-muted" style="margin-bottom: 14px; font-size: 13.5px;" data-i18n="weekly_timeslot_matrix_desc">
             Select the exact lesson timeslots you are available to teach across the week, then click Save Weekly Matrix.
         </p>
+        {% if not is_availability_locked and availability_unlocked %}
+        <div class="avail-toolbar">
+            <span class="badge badge-primary" id="avail-selected-badge">
+                <span id="avail-selected-count">0</span> / <span id="avail-total-count">0</span> <span data-i18n="slots_selected">slots selected</span>
+            </span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="setAllAvailabilitySlots(true)">
+                    <i class="fa-solid fa-check-double"></i> <span data-i18n="select_all">Select All</span>
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="setAllAvailabilitySlots(false)">
+                    <i class="fa-solid fa-eraser"></i> <span data-i18n="clear_all_slots">Clear All</span>
+                </button>
+            </div>
+        </div>
+        {% endif %}
         <form method="POST" action="{{ url_for('teacher_availability') }}">
             <input type="hidden" name="action" value="matrix">
             {% if target_teacher %}
@@ -106,7 +121,16 @@
                         <tr>
                             <th data-i18n="time">Time</th>
                             {% for d in weekdays %}
-                            <th style="text-align: center;" data-i18n-dynamic="true">{{ d }}</th>
+                            <th style="text-align: center;">
+                                {% if not is_availability_locked and availability_unlocked %}
+                                <button type="button" class="avail-day-btn" onclick="toggleAvailabilityDay('{{ d }}')" title="Toggle entire day">
+                                    <span data-i18n-dynamic="true">{{ d }}</span>
+                                    <i class="fa-solid fa-check-double" style="font-size: 11px; opacity: 0.7;"></i>
+                                </button>
+                                {% else %}
+                                <span data-i18n-dynamic="true">{{ d }}</span>
+                                {% endif %}
+                            </th>
                             {% endfor %}
                         </tr>
                     </thead>
@@ -115,15 +139,19 @@
                         <tr>
                             <td>
                                 <strong>{{ ts.start_time }} - {{ ts.end_time }}</strong>
-                                <div class="text-muted" style="font-size: 11.5px;">{{ ts.slot_label }}</div>
+                                <div class="text-muted" style="font-size: 12px;">{{ ts.slot_label }}</div>
                             </td>
                             {% for d in weekdays %}
                             {% set cell_key = d ~ '::' ~ ts.timeslot_id %}
+                            {% set is_checked = cell_key in available_matrix_keys %}
+                            {% set is_disabled = is_availability_locked or not availability_unlocked %}
                             <td style="text-align: center;">
-                                <input type="checkbox" name="matrix_slots" value="{{ cell_key }}"
-                                       style="width: 18px; height: 18px; cursor: pointer;"
-                                       {% if cell_key in available_matrix_keys %}checked{% endif %}
-                                       {% if is_availability_locked or not availability_unlocked %}disabled{% endif %}>
+                                <label class="avail-slot-tile {% if is_checked %}is-checked{% endif %} {% if is_disabled %}is-disabled{% endif %}">
+                                    <input type="checkbox" class="avail-matrix-cb" name="matrix_slots" value="{{ cell_key }}" data-day="{{ d }}"
+                                           {% if is_checked %}checked{% endif %}
+                                           {% if is_disabled %}disabled{% endif %}>
+                                    <span class="avail-tile-text" data-i18n="{{ 'available_status_short' if is_checked else 'off_status_short' }}">{{ 'Available' if is_checked else 'Off' }}</span>
+                                </label>
                             </td>
                             {% endfor %}
                         </tr>
@@ -233,7 +261,7 @@
                         <td>{{ row.notes or '—' }}</td>
                         {% if not is_availability_locked %}
                         <td style="text-align: right;">
-                            <form method="POST" action="{{ url_for('delete_teacher_availability', avail_id=row.id) }}" style="display: inline;">
+                            <form method="POST" action="{{ url_for('delete_teacher_availability', avail_id=row.id) }}" style="display: inline;" data-confirm-delete="true" data-confirm-item="{{ row.day }} {{ row.start_time }} - {{ row.end_time }}">
                                 <button type="submit" class="btn btn-outline btn-danger-outline btn-sm" title="Delete">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
@@ -252,4 +280,51 @@
         {% endif %}
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function refreshAvailabilityMatrixUI() {
+    const boxes = Array.from(document.querySelectorAll('.avail-matrix-cb'));
+    let checked = 0;
+    const availTxt = window.t ? window.t('available_status_short', 'Available') : 'Available';
+    const offTxt = window.t ? window.t('off_status_short', 'Off') : 'Off';
+    boxes.forEach(cb => {
+        if (cb.checked) checked++;
+        const tile = cb.closest('.avail-slot-tile');
+        if (tile) {
+            tile.classList.toggle('is-checked', cb.checked);
+            const span = tile.querySelector('.avail-tile-text');
+            if (span) {
+                span.setAttribute('data-i18n', cb.checked ? 'available_status_short' : 'off_status_short');
+                span.textContent = cb.checked ? availTxt : offTxt;
+            }
+        }
+    });
+    const selEl = document.getElementById('avail-selected-count');
+    const totEl = document.getElementById('avail-total-count');
+    if (selEl) selEl.textContent = checked;
+    if (totEl) totEl.textContent = boxes.length;
+}
+function setAllAvailabilitySlots(checked) {
+    document.querySelectorAll('.avail-matrix-cb:not(:disabled)').forEach(cb => {
+        cb.checked = checked;
+    });
+    refreshAvailabilityMatrixUI();
+}
+function toggleAvailabilityDay(day) {
+    const dayBoxes = Array.from(document.querySelectorAll(`.avail-matrix-cb[data-day="${day}"]:not(:disabled)`));
+    if (!dayBoxes.length) return;
+    const allChecked = dayBoxes.every(cb => cb.checked);
+    dayBoxes.forEach(cb => { cb.checked = !allChecked; });
+    refreshAvailabilityMatrixUI();
+}
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.avail-matrix-cb').forEach(cb => {
+        cb.addEventListener('change', refreshAvailabilityMatrixUI);
+    });
+    refreshAvailabilityMatrixUI();
+});
+window.addEventListener('stemm:langchange', refreshAvailabilityMatrixUI);
+</script>
 {% endblock %}

@@ -1,14 +1,22 @@
 {% extends "base.html" %}
 
-{% block title %}Courses - Smart Timetable System{% endblock %}
-{% block page_title %}<span data-i18n="nav_courses">Courses</span>{% endblock %}
+{% block title %}Subjects - Smart Timetable System{% endblock %}
+{% block page_title %}<span data-i18n="nav_courses">Subjects</span>{% endblock %}
 
 {% block content %}
 <div class="panel" style="margin-bottom: 22px;">
-    <div class="panel-body" style="display: flex; justify-content: space-between; align-items: center; gap: 16px;">
-        <div style="flex: 1; max-width: 420px; position: relative;">
-            <i class="fa-solid fa-search" style="position: absolute; left: 14px; top: 12px; color: var(--text-muted);"></i>
-            <input type="text" id="courseSearch" class="form-control" placeholder="Search courses by code or name..." style="padding-left: 38px;" data-i18n="search_placeholder" data-i18n-placeholder="search_placeholder">
+    <div class="panel-body" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+        <div class="competency-search-box" style="max-width: 440px;">
+            <i class="fa-solid fa-search"></i>
+            <input type="search" id="courseSearch" class="form-control" placeholder="Search subjects by code or name..." data-i18n="search_placeholder" data-i18n-placeholder="search_placeholder">
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="badge badge-primary">
+                <span id="course-count-badge">{{ courses|length }}</span> <span data-i18n="nav_courses">Subjects</span>
+            </span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportSubjectsWithFilters('{{ url_for('export_portal_courses') }}', 'xlsx')">
+                <i class="fa-solid fa-file-excel"></i> <span data-i18n="export_subjects_excel">Export Excel</span>
+            </button>
         </div>
     </div>
 </div>
@@ -17,23 +25,23 @@
     {% for item in courses %}
     <div class="course-card" data-faculty="{{ item.course.faculty_id or '' }}">
         <div class="course-banner" style="border-top-color: {{ item.course.color or 'var(--primary)' }};">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <div class="course-banner-top">
                 <div class="course-code-badge">{{ item.course.code }}</div>
                 {% if item.course.faculty %}
-                <span class="badge badge-info" style="font-size: 11px;">{{ item.course.faculty.code }}</span>
+                <span class="badge badge-neutral">{{ item.course.faculty.code }}</span>
                 {% endif %}
             </div>
-            <h3 class="course-title"><strong>{{ item.course.code }}</strong> &mdash; <span data-i18n-dynamic="true">{{ item.course.name }}</span></h3>
+            <h3 class="course-title" data-i18n-dynamic="true">{{ item.course.name }}</h3>
         </div>
         <div class="course-body">
             <div class="course-meta">
-                <span><i class="fa-solid fa-clock"></i> {{ item.course.credits }} <span data-i18n="credits">Credits</span></span>
+                <span><i class="fa-solid fa-clock text-primary"></i> {{ item.course.credits }} <span data-i18n="credits">Credits</span></span>
                 <span>&bull;</span>
                 <span>
                     {% if item.course.is_lab %}
-                        <i class="fa-solid fa-flask"></i> <span data-i18n="lab_required">Lab Required</span>
+                        <i class="fa-solid fa-flask text-primary"></i> <span data-i18n="lab_required">Lab Required</span>
                     {% else %}
-                        <i class="fa-solid fa-chalkboard"></i> <span data-i18n="lecture">Lecture</span>
+                        <i class="fa-solid fa-chalkboard text-primary"></i> <span data-i18n="lecture">Lecture</span>
                     {% endif %}
                 </span>
                 {% if item.course.faculty %}
@@ -43,9 +51,9 @@
             </div>
 
             <div class="course-teacher">
-                <span class="text-muted" style="display: block; font-size: 12px; margin-bottom: 2px;" data-i18n="instructor">Instructor</span>
+                <span class="text-muted" style="display: block; font-size: 12px; margin-bottom: 4px;" data-i18n="instructor">Instructor</span>
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <div style="width: 24px; height: 24px; border-radius: 50%; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600;">
+                    <div class="avatar" style="width: 26px; height: 26px; font-size: 11px;">
                         {{ item.teacher.avatar_initials if item.teacher else 'TBA' }}
                     </div>
                     <span data-i18n-dynamic="true">{{ item.teacher.full_name if item.teacher else 'To Be Announced' }}</span>
@@ -60,7 +68,7 @@
                         <span class="badge badge-warning" data-i18n="available">Available</span>
                     {% endif %}
                 {% elif session_role == 'teacher' %}
-                    <span class="badge badge-primary" data-i18n="my_course">My Course</span>
+                    <span class="badge badge-primary" data-i18n="my_course">My Subject</span>
                 {% else %}
                     <span class="badge badge-info" data-i18n="active_status">Active</span>
                 {% endif %}
@@ -70,5 +78,10 @@
         </div>
     </div>
     {% endfor %}
+</div>
+
+<div class="panel empty-state" id="course-search-empty" hidden>
+    <div class="empty-state-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+    <p data-i18n="no_matching_records">No matching records found.</p>
 </div>
 {% endblock %}

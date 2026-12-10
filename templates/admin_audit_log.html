@@ -21,6 +21,7 @@
 
 <div class="panel" style="margin-bottom: 20px;">
     <div class="panel-body">
+        <div class="filter-toolbar" style="margin-bottom: 0;">
         <form method="GET" action="{{ url_for('admin_audit_log') }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end;">
             <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label" data-i18n="filter_action_type">Filter by Action Type</label>
@@ -53,13 +54,14 @@
                 </a>
             </div>
         </form>
+        </div>
     </div>
 </div>
 
 <div class="panel">
     <div class="panel-body">
         {% if audit_logs %}
-        <div class="table-responsive">
+        <div class="table-responsive table-sticky-wrap">
             <table class="table">
                 <thead>
                     <tr>
@@ -92,9 +94,10 @@
             </table>
         </div>
         {% else %}
-        <p class="text-muted" style="margin: 0; text-align: center; padding: 24px;" data-i18n="no_audit_logs_yet">
-            No schedule audit logs recorded yet.
-        </p>
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+            <p data-i18n="no_audit_logs_yet">No schedule audit logs recorded yet.</p>
+        </div>
         {% endif %}
     </div>
 </div>

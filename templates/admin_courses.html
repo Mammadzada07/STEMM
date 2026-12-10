@@ -1,26 +1,32 @@
 {% extends "base.html" %}
-{% block title %}Manage Courses - Smart Timetable System{% endblock %}
-{% block page_title %}<span data-i18n="manage_courses">Manage Courses</span>{% endblock %}
+{% block title %}Manage Subjects - Smart Timetable System{% endblock %}
+{% block page_title %}<span data-i18n="manage_courses">Manage Subjects</span>{% endblock %}
 
 {% block content %}
-<!-- Create / Edit Course Panel -->
-<div class="panel" style="margin-bottom: 22px;" id="course-form-panel">
-    <div class="panel-header">
+<!-- Create / Edit Subject Panel -->
+<div class="panel panel-collapsible is-collapsed" style="margin-bottom: 22px;" id="course-form-panel" data-collapsible-panel>
+    <div class="panel-header panel-collapsible-header">
         <h3 class="panel-title">
             <i class="fa-solid fa-plus-circle text-primary"></i>
-            <span id="course-form-title" data-i18n="add_edit_course">Add / Edit Academic Course</span>
+            <span id="course-form-title" data-i18n="add_edit_course">Add / Edit Academic Subject</span>
+            <span class="badge badge-warning editing-badge" data-i18n="editing_badge">Editing</span>
         </h3>
+        <button type="button" class="btn btn-primary btn-sm panel-collapsible-toggle" data-open-label="Add Subject" data-close-label="Hide Form">
+            <i class="fa-solid fa-plus"></i>
+            <span data-toggle-label data-i18n="add_course_btn">Add Subject</span>
+            <i class="fa-solid fa-chevron-down"></i>
+        </button>
     </div>
-    <div class="panel-body">
+    <div class="panel-body panel-collapsible-body">
         <form method="POST" action="{{ url_for('admin_courses') }}" id="admin-course-form">
             <input type="hidden" name="course_id" id="form_course_id" value="">
             <div class="admin-filter-bar admin-filter-bar-wide" style="margin-bottom: 14px;">
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label" data-i18n="course_code">Course Code *</label>
+                    <label class="form-label" data-i18n="course_code">Subject Code *</label>
                     <input type="text" name="code" id="form_course_code" class="form-control" placeholder="e.g. CE204" required maxlength="20">
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label" data-i18n="course_name">Course Name *</label>
+                    <label class="form-label" data-i18n="course_name">Subject Name *</label>
                     <input type="text" name="name" id="form_course_name" class="form-control" placeholder="e.g. Software Architecture" required maxlength="200">
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">
@@ -87,7 +93,7 @@
                     </button>
                     <button type="submit" class="btn btn-primary" id="btn-save-course">
                         <i class="fa-solid fa-floppy-disk"></i>
-                        <span id="btn-save-course-label" data-i18n="save_course_btn">Save Course</span>
+                        <span id="btn-save-course-label" data-i18n="save_course_btn">Save Subject</span>
                     </button>
                 </div>
             </div>
@@ -97,10 +103,22 @@
 
 <div class="panel">
     <div class="panel-header">
-        <h3 class="panel-title"><i class="fa-solid fa-book-open text-primary"></i> <span data-i18n="academic_courses">Academic Courses</span></h3>
-        <span class="badge badge-primary">{{ course_rows|length }} <span data-i18n="nav_courses">Courses</span></span>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <h3 class="panel-title"><i class="fa-solid fa-book-open text-primary"></i> <span data-i18n="academic_courses">Academic Subjects</span></h3>
+            <span class="row-hint-inline" data-i18n="click_row_hint">Click any row to view full details</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="badge badge-primary">{{ course_rows|length }} <span data-i18n="nav_courses">Subjects</span></span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportSubjectsWithFilters('{{ url_for('export_courses_excel') }}', 'xlsx')">
+                <i class="fa-solid fa-file-excel"></i> <span data-i18n="export_subjects_excel">Export Excel</span>
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportSubjectsWithFilters('{{ url_for('export_courses_excel') }}', 'csv')">
+                <i class="fa-solid fa-file-csv"></i> <span data-i18n="export_subjects_csv">Export CSV</span>
+            </button>
+        </div>
     </div>
     <div class="panel-body">
+        <div class="filter-toolbar">
         <div class="admin-filter-bar">
             <div class="form-group">
                 <label class="form-label" data-i18n="code">Code</label>
@@ -115,14 +133,15 @@
                 <input class="form-control admin-filter-input" data-admin-filter-target="courses" data-admin-filter-field="faculty" type="search" placeholder="Filter by faculty" data-i18n-placeholder="filter_by_faculty">
             </div>
         </div>
+        </div>
 
-        <div class="table-responsive">
+        <div class="table-responsive table-sticky-wrap">
             <table class="table admin-table">
                 <thead>
                     <tr>
                         <th data-i18n="color">Color</th>
                         <th data-i18n="code">Code</th>
-                        <th data-i18n="course_name">Course Name</th>
+                        <th data-i18n="course_name">Subject Name</th>
                         <th data-i18n="credits">Credits</th>
                         <th data-i18n="faculty">Faculty</th>
                         <th>Lecture / Lab Hours</th>
@@ -141,9 +160,9 @@
                         data-faculty="{{ ((c.faculty.code ~ ' ' ~ c.faculty.name) if c.faculty else '')|lower }}"
                         data-detail-target="course-detail-{{ c.id }}">
                         <td><div style="width: 18px; height: 18px; border-radius: 4px; background-color: {{ c.color or 'var(--primary)' }};"></div></td>
-                        <td><span class="badge badge-primary">{{ c.code }}</span></td>
-                        <td><strong>{{ c.code }}</strong> &mdash; <strong data-i18n-dynamic="true">{{ c.name }}</strong></td>
-                        <td><span class="badge badge-info">{{ c.credits }} <span data-i18n="credits">Credits</span></span></td>
+                        <td><i class="fa-solid fa-chevron-right row-expand-chevron"></i><span class="badge badge-primary">{{ c.code }}</span></td>
+                        <td><strong data-i18n-dynamic="true">{{ c.name }}</strong></td>
+                        <td><span class="badge badge-neutral">{{ c.credits }} <span data-i18n="credits">Credits</span></span></td>
                         <td>
                             {% if c.faculty %}
                             <span class="badge badge-primary" title="{{ c.faculty.name }}">{{ c.faculty.code }}</span>
@@ -170,8 +189,8 @@
                                         onclick="editCourseRow('{{ c.id }}', '{{ c.code|replace("'", "\\'") }}', '{{ c.name|replace("'", "\\'") }}', '{{ c.credits }}', '{{ c.faculty_id or '' }}', '{{ c.teacher_id or '' }}', '{{ c.lab_teacher_id or '' }}', '{{ c.lecture_hours or 2 }}', '{{ c.lab_hours or 2 }}', {{ 'true' if c.is_lab else 'false' }}, '{{ c.provider_faculty_id or '' }}', {{ (c.subject_specialty or '')|tojson|forceescape }})">
                                     <i class="fa-solid fa-pen"></i> <span data-i18n="edit_btn">Edit</span>
                                 </button>
-                                <form action="{{ url_for('delete_admin_course', course_id=c.id) }}" method="POST" style="display: inline;">
-                                    <button type="submit" class="btn btn-outline btn-danger-outline btn-sm" title="Delete Course">
+                                <form action="{{ url_for('delete_admin_course', course_id=c.id) }}" method="POST" style="display: inline;" data-confirm-delete="true" data-confirm-item="{{ c.code }} — {{ c.name }}">
+                                    <button type="submit" class="btn btn-outline btn-danger-outline btn-sm" title="Delete Subject">
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
                                 </form>
@@ -261,6 +280,7 @@ function editCourseRow(id, code, name, credits, facultyId, teacherId, labTeacher
     document.getElementById('form_course_lab_hours').value = labHours;
     document.getElementById('form_course_is_lab').checked = Boolean(isLab);
     document.getElementById('btn-cancel-course-edit').style.display = 'inline-flex';
+    if (window.openCollapsiblePanel) window.openCollapsiblePanel('course-form-panel', true);
     document.getElementById('course-form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -278,6 +298,7 @@ function resetCourseForm() {
     document.getElementById('form_course_lab_hours').value = '2';
     document.getElementById('form_course_is_lab').checked = false;
     document.getElementById('btn-cancel-course-edit').style.display = 'none';
+    if (window.closeCollapsiblePanel) window.closeCollapsiblePanel('course-form-panel');
 }
 </script>
 {% endblock %}

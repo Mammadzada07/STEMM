@@ -31,7 +31,7 @@
             </button>
         </form>
         {% if exams %}
-        <form action="{{ url_for('clear_exams') }}" method="POST" style="margin: 0;" onsubmit="return confirm('Clear all scheduled exams?');">
+        <form action="{{ url_for('clear_exams') }}" method="POST" style="margin: 0;" data-confirm="true" data-confirm-msg-key="confirm_clear_exams_msg">
             <input type="hidden" name="scope" value="all">
             <button type="submit" class="btn btn-outline btn-danger-outline">
                 <i class="fa-solid fa-trash"></i> <span data-i18n="clear_all">Clear All</span>
@@ -51,21 +51,21 @@
         </div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon"><i class="fa-solid fa-pen-to-square"></i></div>
+        <div class="stat-icon stat-icon-blue"><i class="fa-solid fa-pen-to-square"></i></div>
         <div class="stat-details">
             <h3 data-i18n="manual_mode_entries">Manual Mode Entries</h3>
             <p>{{ manual_count }}</p>
         </div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+        <div class="stat-icon stat-icon-indigo"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
         <div class="stat-details">
             <h3 data-i18n="smart_auto_generated">Smart Auto-Generated</h3>
             <p>{{ smart_count }}</p>
         </div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon"><i class="fa-solid fa-calendar-days"></i></div>
+        <div class="stat-icon stat-icon-amber"><i class="fa-solid fa-calendar-days"></i></div>
         <div class="stat-details">
             <h3 data-i18n="active_exam_days">Active Exam Days</h3>
             <p>{{ exam_dates|length }}</p>
@@ -80,11 +80,11 @@
             <i class="fa-solid fa-sliders text-primary"></i>
             <span data-i18n="exam_control_center">Exam Schedule Control Center</span>
         </h3>
-        <div style="display: flex; gap: 8px;">
-            <button type="button" class="btn btn-primary btn-sm" id="tab-smart-btn" onclick="switchExamTab('smart')">
+        <div class="segmented-tabs">
+            <button type="button" class="segmented-tab is-active" id="tab-smart-btn" onclick="switchExamTab('smart')">
                 <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="smart_mode_tab">Smart Mode (Auto-Generate)</span>
             </button>
-            <button type="button" class="btn btn-outline btn-sm" id="tab-manual-btn" onclick="switchExamTab('manual')">
+            <button type="button" class="segmented-tab" id="tab-manual-btn" onclick="switchExamTab('manual')">
                 <i class="fa-solid fa-pen"></i> <span data-i18n="manual_mode_tab">Manual Mode (Add / Adjust Exam)</span>
             </button>
         </div>
@@ -100,7 +100,7 @@
                 </p>
             </div>
             {% if smart_count > 0 %}
-            <form action="{{ url_for('clear_exams') }}" method="POST" style="margin: 0;">
+            <form action="{{ url_for('clear_exams') }}" method="POST" style="margin: 0;" data-confirm="true" data-confirm-msg-key="confirm_clear_smart_exams_msg">
                 <input type="hidden" name="scope" value="smart">
                 <button type="submit" class="btn btn-outline btn-sm">
                     <i class="fa-solid fa-broom"></i> <span data-i18n="clear_smart_only">Clear Smart Only (Keep Manual)</span>
@@ -156,18 +156,18 @@
                 </div>
             </div>
 
-            <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin: 12px 0 16px;">
-                <span style="font-size: 13px; font-weight: 600;" data-i18n="daily_exam_slots">Daily Exam Slots:</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 16px;">
+                <span style="font-size: 13px; font-weight: 600; margin-right: 4px;" data-i18n="daily_exam_slots">Daily Exam Slots:</span>
                 {% for sl in ['09:00', '12:00', '15:00'] %}
-                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer;">
+                <label class="check-pill">
                     <input type="checkbox" name="slot_starts" value="{{ sl }}" checked> {{ sl }}
                 </label>
                 {% endfor %}
-                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer;">
+                <label class="check-pill">
                     <input type="checkbox" name="keep_manual" value="true" checked>
                     <span data-i18n="preserve_manual_exams">Preserve Manual Exams (Hybrid Mode)</span>
                 </label>
-                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer;">
+                <label class="check-pill">
                     <input type="checkbox" name="include_saturday" value="true">
                     <span data-i18n="include_saturdays">Include Saturdays</span>
                 </label>
@@ -198,9 +198,9 @@
             <input type="hidden" name="exam_id" id="manual_exam_id" value="0">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
                 <div class="form-group">
-                    <label class="form-label" data-i18n="course">Course</label>
+                    <label class="form-label" data-i18n="course">Subject</label>
                     <select name="course_id" id="manual_course_id" class="form-control" required>
-                        <option value="" data-i18n="custom_select_course">-- Select Course --</option>
+                        <option value="" data-i18n="custom_select_course">-- Select Subject --</option>
                         {% for c in courses %}
                         <option value="{{ c.id }}">{{ c.code }} — {{ c.name }}</option>
                         {% endfor %}
@@ -293,13 +293,13 @@
     </div>
     <div class="panel-body">
         {% if exams %}
-        <div class="table-responsive">
+        <div class="table-responsive table-sticky-wrap">
             <table class="table">
                 <thead>
                     <tr>
                         <th data-i18n="date_and_day">Date &amp; Day</th>
                         <th data-i18n="time">Time</th>
-                        <th data-i18n="course">Course</th>
+                        <th data-i18n="course">Subject</th>
                         <th data-i18n="group">Group</th>
                         <th data-i18n="room">Room</th>
                         <th data-i18n="invigilator_teacher">Invigilator</th>
@@ -337,7 +337,7 @@
                                     onclick="editExamRow('{{ ex.id }}', '{{ ex.course_id }}', '{{ ex.group_id }}', '{{ ex.room_id }}', '{{ ex.teacher_id }}', '{{ ex.exam_date }}', '{{ ex.start_time }}', '{{ ex.end_time }}', '{{ ex.exam_type }}', '{{ (ex.notes or '')|replace("'", "\\'") }}')">
                                 <i class="fa-solid fa-pen"></i> <span data-i18n="adjust">Adjust</span>
                             </button>
-                            <form action="{{ url_for('delete_exam', exam_id=ex.id) }}" method="POST" style="display: inline;">
+                            <form action="{{ url_for('delete_exam', exam_id=ex.id) }}" method="POST" style="display: inline;" data-confirm-delete="true" data-confirm-item="{{ ex.course_code }} — {{ ex.course_name }}">
                                 <button type="submit" class="btn btn-outline btn-danger-outline btn-sm" title="Delete">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
@@ -345,14 +345,17 @@
                         </td>
                     </tr>
                     {% endfor %}
+                    <tr class="table-empty-row" id="admin-exams-empty-row" hidden>
+                        <td colspan="8"><i class="fa-solid fa-magnifying-glass" style="margin-right: 6px;"></i><span data-i18n="no_matching_records">No matching records found.</span></td>
+                    </tr>
                 </tbody>
             </table>
         </div>
         {% else %}
-        <div style="text-align: center; padding: 36px; color: var(--text-muted);">
-            <i class="fa-regular fa-calendar-xmark" style="font-size: 40px; margin-bottom: 12px; display: block;"></i>
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="fa-regular fa-calendar-xmark"></i></div>
             <h4 data-i18n="no_exams_scheduled">No Exams Scheduled Yet</h4>
-            <p style="max-width: 520px; margin: 8px auto 0; font-size: 13px;" data-i18n="no_exams_scheduled_hint">
+            <p data-i18n="no_exams_scheduled_hint">
                 Use Smart Mode above to automatically generate a conflict-free exam schedule, or switch to Manual Mode to add individual exams.
             </p>
         </div>
@@ -371,13 +374,13 @@ function switchExamTab(mode) {
     if (mode === 'manual') {
         smartPane.style.display = 'none';
         manualPane.style.display = 'block';
-        smartBtn.className = 'btn btn-outline btn-sm';
-        manualBtn.className = 'btn btn-primary btn-sm';
+        smartBtn.classList.remove('is-active');
+        manualBtn.classList.add('is-active');
     } else {
         smartPane.style.display = 'block';
         manualPane.style.display = 'none';
-        smartBtn.className = 'btn btn-primary btn-sm';
-        manualBtn.className = 'btn btn-outline btn-sm';
+        smartBtn.classList.add('is-active');
+        manualBtn.classList.remove('is-active');
     }
 }
 function editExamRow(id, courseId, groupId, roomId, teacherId, examDate, startTime, endTime, examType, notes) {
@@ -401,11 +404,16 @@ function resetManualExamForm() {
 function filterAdminExams() {
     const q = (document.getElementById('exam-search-input')?.value || '').trim().toLowerCase();
     const mode = document.getElementById('exam-mode-filter')?.value || '';
+    let visible = 0;
     document.querySelectorAll('.admin-exam-row').forEach(row => {
         const okQ = !q || (row.dataset.search || '').includes(q);
         const okM = !mode || row.dataset.mode === mode;
-        row.hidden = !(okQ && okM);
+        const show = okQ && okM;
+        row.hidden = !show;
+        if (show) visible++;
     });
+    const emptyRow = document.getElementById('admin-exams-empty-row');
+    if (emptyRow) emptyRow.hidden = visible > 0;
 }
 </script>
 {% endblock %}

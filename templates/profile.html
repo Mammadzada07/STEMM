@@ -5,10 +5,10 @@
 
 {% block content %}
 <div class="builder-layout">
-    <div style="width: 350px;">
+    <div class="side-column">
         <div class="panel">
-            <div class="panel-body" style="text-align: center; padding: 40px 24px;">
-                <div style="width: 100px; height: 100px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold; margin: 0 auto 20px;">
+            <div class="panel-body" style="text-align: center; padding: 36px 24px;">
+                <div style="width: 96px; height: 96px; border-radius: 50%; background: var(--primary); color: var(--primary-ink); display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 700; margin: 0 auto 18px;">
                     {{ user.avatar_initials }}
                 </div>
                 <h3 style="font-size: 20px; margin-bottom: 4px;">{{ user.full_name }}</h3>
@@ -19,59 +19,59 @@
         </div>
     </div>
     
-    <div style="flex: 1;">
+    <div style="flex: 1; min-width: 0;">
         <div class="panel">
             <div class="panel-header">
                 <h3 class="panel-title"><i class="fa-solid fa-address-card text-primary"></i> <span data-i18n="personal_info">Personal Information</span></h3>
             </div>
             <div class="panel-body">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                    <div class="form-group">
-                        <label class="form-label text-muted" data-i18n="full_name">Full Name</label>
-                        <div style="font-size: 15.5px; font-weight: 600;" data-i18n-dynamic="true">{{ user.full_name }}</div>
+                <div class="info-kv-grid">
+                    <div class="info-kv-item">
+                        <label class="form-label" data-i18n="full_name">Full Name</label>
+                        <div class="info-kv-value" data-i18n-dynamic="true">{{ user.full_name }}</div>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label text-muted" data-i18n="user_code">Account Code</label>
-                        <div style="font-size: 15.5px; font-weight: 500;"><span class="badge badge-primary">{{ user.code or '—' }}</span></div>
+                    <div class="info-kv-item">
+                        <label class="form-label" data-i18n="user_code">Account Code</label>
+                        <div class="info-kv-value"><span class="badge badge-primary">{{ user.code or '—' }}</span></div>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label text-muted" data-i18n="email_addr">Email Address</label>
-                        <div style="font-size: 15.5px; font-weight: 500;">{{ user.email }}</div>
+                    <div class="info-kv-item">
+                        <label class="form-label" data-i18n="email_addr">Email Address</label>
+                        <div class="info-kv-value">{{ user.email }}</div>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label text-muted" data-i18n="father_name">Father's Name</label>
-                        <div style="font-size: 15.5px; font-weight: 500;">{{ user.father_name or '—' }}</div>
+                    <div class="info-kv-item">
+                        <label class="form-label" data-i18n="father_name">Father's Name</label>
+                        <div class="info-kv-value">{{ user.father_name or '—' }}</div>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label text-muted" data-i18n="gender">Gender</label>
-                        <div style="font-size: 15.5px; font-weight: 500;">
+                    <div class="info-kv-item">
+                        <label class="form-label" data-i18n="gender">Gender</label>
+                        <div class="info-kv-value">
                             {% if user.gender == 'M' %}Male (M){% elif user.gender == 'F' %}Female (F){% else %}{{ user.gender or '—' }}{% endif %}
                         </div>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label text-muted" data-i18n="birth_date">Birth Date</label>
-                        <div style="font-size: 15.5px; font-weight: 500;">{{ user.birth_date or '—' }}</div>
+                    <div class="info-kv-item">
+                        <label class="form-label" data-i18n="birth_date">Birth Date</label>
+                        <div class="info-kv-value">{{ user.birth_date or '—' }}</div>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label text-muted" data-i18n="phone">Phone</label>
-                        <div style="font-size: 15.5px; font-weight: 500;">{{ user.phone or '—' }}</div>
+                    <div class="info-kv-item">
+                        <label class="form-label" data-i18n="phone">Phone</label>
+                        <div class="info-kv-value">{{ user.phone or '—' }}</div>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label text-muted" data-i18n="university">University</label>
-                        <div style="font-size: 15.5px; font-weight: 500;" data-i18n-dynamic="true">{{ university.name if university else 'EMM' }}</div>
+                    <div class="info-kv-item">
+                        <label class="form-label" data-i18n="university">University</label>
+                        <div class="info-kv-value" data-i18n-dynamic="true">{{ university.name if university else 'EMM' }}</div>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label text-muted" data-i18n="faculty">Faculty</label>
-                        <div style="font-size: 15.5px; font-weight: 500;" data-i18n-dynamic="true">{{ user.faculty.name if user.faculty else '—' }}</div>
+                    <div class="info-kv-item">
+                        <label class="form-label" data-i18n="faculty">Faculty</label>
+                        <div class="info-kv-value" data-i18n-dynamic="true">{{ user.faculty.name if user.faculty else '—' }}</div>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label text-muted" data-i18n="major">Major / Department</label>
-                        <div style="font-size: 15.5px; font-weight: 500;" data-i18n-dynamic="true">{{ user.major_rel.name if user.major_rel else (user.department or 'N/A') }}</div>
+                    <div class="info-kv-item">
+                        <label class="form-label" data-i18n="major">Major / Department</label>
+                        <div class="info-kv-value" data-i18n-dynamic="true">{{ user.major_rel.name if user.major_rel else (user.department or 'N/A') }}</div>
                     </div>
                     {% if user.group %}
-                    <div class="form-group">
-                        <label class="form-label text-muted" data-i18n="group">Academic Group</label>
-                        <div style="font-size: 15.5px; font-weight: 500;"><span class="badge badge-info">{{ user.group.name }}</span> (Year {{ user.group.year }})</div>
+                    <div class="info-kv-item">
+                        <label class="form-label" data-i18n="group">Academic Group</label>
+                        <div class="info-kv-value"><span class="badge badge-info">{{ user.group.name }}</span> (Year {{ user.group.year }})</div>
                     </div>
                     {% endif %}
                 </div>
@@ -105,11 +105,14 @@
                         </div>
                         <div class="form-group" style="margin-bottom: 12px;">
                             <label class="form-label" data-i18n="new_password">New Password</label>
-                            <input type="password" name="new_password" class="form-control" minlength="6" placeholder="At least 6 characters (e.g. 123456789)" required>
+                            <input type="password" id="profile_new_password" name="new_password" class="form-control" minlength="8"
+                                   data-password-policy="true" data-confirm-input="#profile_confirm_password" data-user-email="{{ user.email }}"
+                                   data-i18n-placeholder="new_pw_placeholder" placeholder="At least 8 chars (A-Z, a-z, 0-9, symbol)" required>
                         </div>
                         <div class="form-group" style="margin-bottom: 16px;">
                             <label class="form-label" data-i18n="confirm_new_password">Confirm New Password</label>
-                            <input type="password" name="confirm_new_password" class="form-control" minlength="6" required>
+                            <input type="password" id="profile_confirm_password" name="confirm_new_password" class="form-control" minlength="8"
+                                   data-i18n-placeholder="confirm_pw_placeholder" placeholder="Repeat your new password" required>
                         </div>
                         <div style="display: flex; gap: 10px;">
                             <button type="submit" class="btn btn-primary" data-i18n="save_changes">Save Changes</button>

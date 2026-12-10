@@ -1,79 +1,126 @@
-{% extends "base.html" %}
-
-{% block title %}Grades - Smart Timetable System{% endblock %}
-{% block page_title %}<span data-i18n="nav_grades">My Grades</span>{% endblock %}
-
-{% block content %}
-<div class="panel">
-    <div class="panel-header">
-        <h3 class="panel-title"><i class="fa-solid fa-graduation-cap text-primary"></i> <span data-i18n="academic_perf">Academic Performance Overview</span></h3>
-    </div>
-    <div class="panel-body">
-        {% if session_role == 'student' %}
-            <div class="table-responsive">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th data-i18n="course">Course</th>
-                            <th data-i18n="instructor">Instructor</th>
-                            <th data-i18n="credits">Credits</th>
-                            <th data-i18n="attendance">Attendance</th>
-                            <th data-i18n="grade">Grade</th>
-                            <th data-i18n="status">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for item in grade_data %}
-                        <tr>
-                            <td>
-                                <strong>{{ item.course.code }}</strong>
-                                <br>
-                                <span class="text-muted" style="font-size: 12px;" data-i18n-dynamic="true">{{ item.course.name }}</span>
-                            </td>
-                            <td data-i18n-dynamic="true">{{ item.teacher.full_name if item.teacher else 'N/A' }}</td>
-                            <td>{{ item.course.credits }}</td>
-                            <td>
-                                <div style="display: flex; align-items: center; gap: 8px;">
-                                    <div style="flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; width: 60px;">
-                                        <div style="height: 100%; width: {{ item.enrollment.attendance }}%; background: {% if item.enrollment.attendance > 75 %}var(--success){% else %}var(--danger){% endif %};"></div>
-                                    </div>
-                                    <span style="font-size: 12px; font-weight: 500;">{{ item.enrollment.attendance }}%</span>
-                                </div>
-                            </td>
-                            <td style="font-weight: 600; font-size: 16px;">
-                                {% if item.enrollment.grade %}
-                                    {{ item.enrollment.grade }}
-                                {% else %}
-                                    <span class="text-muted" style="font-size: 13px; font-weight: normal;" data-i18n="pending">Pending</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if item.enrollment.grade %}
-                                    {% if item.enrollment.grade >= 60 %}
-                                        <span class="badge badge-success" data-i18n="passed">Passed</span>
-                                    {% else %}
-                                        <span class="badge badge-danger" data-i18n="failed">Failed</span>
-                                    {% endif %}
-                                {% else %}
-                                    <span class="badge badge-warning" data-i18n="in_progress">In Progress</span>
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% endfor %}
-                        {% if not grade_data %}
-                        <tr>
-                            <td colspan="6" style="text-align: center; padding: 30px; color: var(--muted);" data-i18n="no_grade_data">No grade data available.</td>
-                        </tr>
-                        {% endif %}
-                    </tbody>
-                </table>
-            </div>
-        {% else %}
-            <div style="text-align: center; padding: 40px; color: var(--muted);">
-                <i class="fa-solid fa-lock" style="font-size: 48px; margin-bottom: 16px; color: var(--border);"></i>
-                <p>This view is configured for students. Check the Grade Management portal instead.</p>
-            </div>
-        {% endif %}
-    </div>
-</div>
-{% endblock %}
+{% extends "base.html" %}
+
+{% block title %}Grades - Smart Timetable System{% endblock %}
+{% block page_title %}<span data-i18n="nav_grades">My Grades</span>{% endblock %}
+
+{% block content %}
+{% if session_role == 'student' and grade_data %}
+{% set ns = namespace(graded=0, passed=0, att_sum=0, att_cnt=0) %}
+{% for item in grade_data %}
+    {% if item.enrollment.grade is not none %}
+        {% set ns.graded = ns.graded + 1 %}
+        {% if item.enrollment.grade >= 60 %}{% set ns.passed = ns.passed + 1 %}{% endif %}
+    {% endif %}
+    {% if item.enrollment.attendance is not none %}
+        {% set ns.att_sum = ns.att_sum + item.enrollment.attendance %}
+        {% set ns.att_cnt = ns.att_cnt + 1 %}
+    {% endif %}
+{% endfor %}
+<div class="grid-cards">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-book"></i></div>
+        <div class="stat-details">
+            <h3 data-i18n="nav_courses">Subjects</h3>
+            <p>{{ grade_data|length }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-blue"><i class="fa-solid fa-user-check"></i></div>
+        <div class="stat-details">
+            <h3 data-i18n="attendance">Attendance</h3>
+            <p>{% if ns.att_cnt > 0 %}{{ (ns.att_sum / ns.att_cnt)|round(0)|int }}%{% else %}—{% endif %}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-amber"><i class="fa-solid fa-clipboard-check"></i></div>
+        <div class="stat-details">
+            <h3 data-i18n="grade">Graded</h3>
+            <p>{{ ns.graded }}/{{ grade_data|length }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-green"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="stat-details">
+            <h3 data-i18n="passed">Passed</h3>
+            <p>{{ ns.passed }}</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="panel">
+    <div class="panel-header">
+        <h3 class="panel-title"><i class="fa-solid fa-graduation-cap text-primary"></i> <span data-i18n="academic_perf">Academic Performance Overview</span></h3>
+    </div>
+    <div class="panel-body">
+        {% if session_role == 'student' %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="course">Subject</th>
+                            <th data-i18n="instructor">Instructor</th>
+                            <th data-i18n="credits">Credits</th>
+                            <th data-i18n="attendance">Attendance</th>
+                            <th data-i18n="grade">Grade</th>
+                            <th data-i18n="status">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in grade_data %}
+                        <tr>
+                            <td>
+                                <span class="badge badge-primary">{{ item.course.code }}</span>
+                                <div class="text-muted" style="font-size: 13px; margin-top: 4px;" data-i18n-dynamic="true">{{ item.course.name }}</div>
+                            </td>
+                            <td data-i18n-dynamic="true">{{ item.teacher.full_name if item.teacher else 'N/A' }}</td>
+                            <td><span class="badge badge-neutral">{{ item.course.credits }}</span></td>
+                            <td>
+                                {% if item.enrollment.attendance is not none %}
+                                <div class="attendance-bar">
+                                    <div class="attendance-bar-track">
+                                        <div class="attendance-bar-fill {% if item.enrollment.attendance >= 75 %}is-good{% else %}is-low{% endif %}" style="width: {{ [item.enrollment.attendance, 100]|min }}%;"></div>
+                                    </div>
+                                    <span style="font-size: 13px; font-weight: 600;">{{ item.enrollment.attendance|round(0)|int }}%</span>
+                                </div>
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td style="font-weight: 700; font-size: 15.5px;">
+                                {% if item.enrollment.grade is not none %}
+                                    {{ item.enrollment.grade }}
+                                {% else %}
+                                    <span class="text-muted" style="font-size: 13px; font-weight: 400;" data-i18n="pending">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.enrollment.grade is not none %}
+                                    {% if item.enrollment.grade >= 60 %}
+                                        <span class="badge badge-success" data-i18n="passed">Passed</span>
+                                    {% else %}
+                                        <span class="badge badge-danger" data-i18n="failed">Failed</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge badge-warning" data-i18n="in_progress">In Progress</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% if not grade_data %}
+                        <tr>
+                            <td colspan="6" class="empty-table-message" data-i18n="no_grade_data">No grade data available.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fa-solid fa-lock"></i></div>
+                <p>This view is configured for students. Check the Grade Management portal instead.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

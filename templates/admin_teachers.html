@@ -4,7 +4,7 @@
 
 {% block content %}
 <!-- Teacher Availability Deadline Quick Control -->
-<div class="panel" style="margin-bottom: 20px; border-left: 4px solid {{ '#dc2626' if is_deadline_expired else '#0f766e' }};">
+<div class="panel {{ 'panel-accent-danger' if is_deadline_expired else 'panel-accent-primary' }}" style="margin-bottom: 20px;">
     <div class="panel-body" style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap;">
         <div>
             <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 4px;">
@@ -46,11 +46,20 @@
 </div>
 
 <!-- Add / Edit Teacher Panel -->
-<div class="panel" style="margin-bottom: 22px;" id="teacher-form-panel">
-    <div class="panel-header">
-        <h3 class="panel-title"><i class="fa-solid fa-plus-circle text-primary"></i> <span data-i18n="add_edit_teacher">Add / Edit Teacher</span></h3>
+<div class="panel panel-collapsible is-collapsed" style="margin-bottom: 22px;" id="teacher-form-panel" data-collapsible-panel>
+    <div class="panel-header panel-collapsible-header">
+        <h3 class="panel-title">
+            <i class="fa-solid fa-plus-circle text-primary"></i>
+            <span data-i18n="add_edit_teacher">Add / Edit Teacher</span>
+            <span class="badge badge-warning editing-badge" data-i18n="editing_badge">Editing</span>
+        </h3>
+        <button type="button" class="btn btn-primary btn-sm panel-collapsible-toggle" data-open-label="Add Teacher" data-close-label="Hide Form">
+            <i class="fa-solid fa-plus"></i>
+            <span data-toggle-label data-i18n="add_teacher_btn">Add Teacher</span>
+            <i class="fa-solid fa-chevron-down"></i>
+        </button>
     </div>
-    <div class="panel-body">
+    <div class="panel-body panel-collapsible-body">
         <form method="POST" action="{{ url_for('admin_teachers') }}">
             <input type="hidden" name="teacher_id" id="form_teacher_id" value="">
             <div class="admin-filter-bar admin-filter-bar-wide">
@@ -137,15 +146,21 @@
             {% if all_courses is defined and all_courses %}
             <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
                 <input type="hidden" name="competency_submitted" value="1">
-                <label class="form-label" style="margin-bottom: 8px; display: block;">
-                    <i class="fa-solid fa-certificate text-primary"></i>
-                    <span data-i18n="qualified_courses_badge">Qualified Course Competencies (BR3 — Teacher can only be scheduled for checked courses)</span>
-                </label>
-                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px;">
+                <div class="competency-toolbar">
+                    <label class="form-label" style="margin-bottom: 0;">
+                        <i class="fa-solid fa-certificate text-primary"></i>
+                        <span data-i18n="qualified_courses_badge">Qualified Course Competencies (BR3 — Teacher can only be scheduled for checked courses)</span>
+                    </label>
+                    <div class="competency-search-box">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="search" class="form-control" data-competency-search="admin-teacher-comp-grid" data-i18n-placeholder="search_courses_filter" placeholder="Search courses by code or name...">
+                    </div>
+                </div>
+                <div class="competency-grid-scroll" id="admin-teacher-comp-grid">
                     {% for c in all_courses %}
-                    <label style="display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 12.5px;">
+                    <label class="competency-option">
                         <input type="checkbox" name="competency_course_ids" class="teacher-competency-cb" value="{{ c.id }}">
-                        <span><strong>{{ c.code }}</strong> &mdash; {{ c.name }} <span class="badge badge-info" style="font-size: 10px;">{{ c.faculty.code if c.faculty else "—" }}</span></span>
+                        <span><strong>{{ c.code }}</strong> &mdash; {{ c.name }} <span class="badge badge-neutral">{{ c.faculty.code if c.faculty else "—" }}</span></span>
                     </label>
                     {% endfor %}
                 </div>
@@ -165,10 +180,14 @@
 
 <div class="panel">
     <div class="panel-header">
-        <h3 class="panel-title"><i class="fa-solid fa-chalkboard-teacher text-primary"></i> <span data-i18n="faculty_members">Faculty Members</span></h3>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <h3 class="panel-title"><i class="fa-solid fa-chalkboard-teacher text-primary"></i> <span data-i18n="faculty_members">Faculty Members</span></h3>
+            <span class="row-hint-inline" data-i18n="click_row_hint">Click any row to view full details</span>
+        </div>
         <span class="badge badge-primary">{{ teacher_rows|length }} <span data-i18n="teachers">Teachers</span></span>
     </div>
     <div class="panel-body">
+        <div class="filter-toolbar">
         <div class="admin-filter-bar">
             <div class="form-group">
                 <label class="form-label" data-i18n="name">Name</label>
@@ -183,8 +202,9 @@
                 <input class="form-control admin-filter-input" data-admin-filter-target="teachers" data-admin-filter-field="department" type="search" placeholder="Filter by department" data-i18n-placeholder="filter_by_department">
             </div>
         </div>
+        </div>
 
-        <div class="table-responsive">
+        <div class="table-responsive table-sticky-wrap">
             <table class="table admin-table">
                 <thead>
                     <tr>
@@ -196,7 +216,7 @@
                         <th>Max Hours</th>
                         <th data-i18n="academic_title_label">Elmi ad</th>
                         <th data-i18n="employment_type_label">İş rejimi</th>
-                        <th data-i18n="assigned_courses">Assigned Courses</th>
+                        <th data-i18n="assigned_courses">Assigned Subjects</th>
                         <th style="text-align: right;" data-i18n="actions">Actions</th>
                     </tr>
                 </thead>
@@ -210,7 +230,7 @@
                         data-department="{{ (t.department or '')|lower }}"
                         data-detail-target="teacher-detail-{{ t.id }}">
                         <td><div class="admin-avatar admin-avatar-dark">{{ t.avatar_initials }}</div></td>
-                        <td><strong>{{ t.full_name }}</strong></td>
+                        <td><i class="fa-solid fa-chevron-right row-expand-chevron"></i><strong>{{ t.full_name }}</strong></td>
                         <td class="text-muted">{{ t.email }}</td>
                         <td>
                             {% if t.faculty %}
@@ -245,7 +265,7 @@
                                         <i class="fa-solid fa-rotate-left"></i> Reset PW
                                     </button>
                                 </form>
-                                <form action="{{ url_for('delete_admin_teacher', teacher_id=t.id) }}" method="POST" style="display: inline;">
+                                <form action="{{ url_for('delete_admin_teacher', teacher_id=t.id) }}" method="POST" style="display: inline;" data-confirm-delete="true" data-confirm-item="{{ t.full_name }}">
                                     <button type="submit" class="btn btn-outline btn-danger-outline btn-sm" title="Delete Teacher">
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
@@ -283,7 +303,7 @@
                                     </div>
                                 </div>
                                 <div class="admin-detail-section">
-                                    <h4>Qualified Course Competencies (BR3)</h4>
+                                    <h4>Qualified Subject Competencies (BR3)</h4>
                                     {% if row.competent_courses is defined and row.competent_courses %}
                                     <div class="admin-chip-list">
                                         {% for course in row.competent_courses %}
@@ -354,7 +374,9 @@ function editTeacherRow(id, name, email, facultyId, dept, maxHours, competentCou
     document.querySelectorAll('.teacher-competency-cb').forEach(cb => {
         cb.checked = compSet.has(String(cb.value));
     });
+    if (window.syncCompetencyCheckedStyles) window.syncCompetencyCheckedStyles('admin-teacher-comp-grid');
     document.getElementById('btn-cancel-teacher-edit').style.display = 'inline-flex';
+    if (window.openCollapsiblePanel) window.openCollapsiblePanel('teacher-form-panel', true);
     document.getElementById('teacher-form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function resetTeacherForm() {
@@ -374,7 +396,9 @@ function resetTeacherForm() {
     if (document.getElementById('form_teacher_phone')) document.getElementById('form_teacher_phone').value = '';
     if (document.getElementById('form_teacher_major')) document.getElementById('form_teacher_major').value = '';
     document.querySelectorAll('.teacher-competency-cb').forEach(cb => { cb.checked = false; });
+    if (window.syncCompetencyCheckedStyles) window.syncCompetencyCheckedStyles('admin-teacher-comp-grid');
     document.getElementById('btn-cancel-teacher-edit').style.display = 'none';
+    if (window.closeCollapsiblePanel) window.closeCollapsiblePanel('teacher-form-panel');
 }
 </script>
 {% endblock %}

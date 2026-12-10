@@ -20,21 +20,21 @@
         </div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+        <div class="stat-icon stat-icon-blue"><i class="fa-solid fa-users"></i></div>
         <div class="stat-details">
             <h3 data-i18n="total_students">Total Students</h3>
             <p>{{ student_count }}</p>
         </div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+        <div class="stat-icon stat-icon-green"><i class="fa-solid fa-clock"></i></div>
         <div class="stat-details">
             <h3 data-i18n="weekly_hours">Weekly Hours</h3>
             <p>{{ weekly_hours }}</p>
         </div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon" style="background: #fef3c7; color: #b45309;"><i class="fa-solid fa-clipboard-list"></i></div>
+        <div class="stat-icon stat-icon-amber"><i class="fa-solid fa-clipboard-list"></i></div>
         <div class="stat-details">
             <h3 data-i18n="pending_grades">Pending Grades</h3>
             <p>{{ pending }}</p>
@@ -81,44 +81,56 @@
     <div class="panel-header">
         <h3 class="panel-title">
             <i class="fa-solid fa-certificate text-primary"></i>
-            <span data-i18n="my_course_competencies_heading">My Qualified Course Competencies (BR3)</span>
+            <span data-i18n="my_course_competencies_heading">My Qualified Subject Competencies (BR3)</span>
         </h3>
-        <span class="course-limit-counter" id="course-limit-counter"
-              data-configured="{{ 1 if limit_info.configured else 0 }}"
-              data-base="{{ limit_info.base if limit_info.configured else '' }}"
-              data-max-extra="{{ limit_info.max_extra if limit_info.configured else '' }}"
-              data-limit-msg="{{ limit_reached_msg }}"
-              data-api="{{ url_for('api_teacher_competencies') }}">
-            <span data-i18n="selected_courses_label">Seçilən fənlər</span>:
-            <span id="cl-count">{{ competent_course_ids|length if competent_course_ids is defined else 0 }}</span>{% if limit_info.configured %}<span>/{{ limit_info.base }}</span>
-            <span>(<span data-i18n="extra_label">Əlavə</span>: <span id="cl-extra">{{ limit_info.extra_used }}</span>/{{ limit_info.max_extra }})</span>{% endif %}
-        </span>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span class="autosave-status" id="competency-autosave-status">
+                <i class="fa-solid fa-cloud-check"></i>
+                <span data-i18n="autosaves_hint">Autosaves automatically</span>
+            </span>
+            <span class="course-limit-counter" id="course-limit-counter"
+                  data-configured="{{ 1 if limit_info.configured else 0 }}"
+                  data-base="{{ limit_info.base if limit_info.configured else '' }}"
+                  data-max-extra="{{ limit_info.max_extra if limit_info.configured else '' }}"
+                  data-limit-msg="{{ limit_reached_msg }}"
+                  data-api="{{ url_for('api_teacher_competencies') }}">
+                <span data-i18n="selected_courses_label">Seçilən fənlər</span>:
+                <span id="cl-count">{{ competent_course_ids|length if competent_course_ids is defined else 0 }}</span>{% if limit_info.configured %}<span>/{{ limit_info.base }}</span>
+                <span>(<span data-i18n="extra_label">Əlavə</span>: <span id="cl-extra">{{ limit_info.extra_used }}</span>/{{ limit_info.max_extra }})</span>{% endif %}
+            </span>
+        </div>
     </div>
     <div class="panel-body">
-        <p class="text-muted" style="margin-bottom: 14px; font-size: 13px;" data-i18n="teacher_competency_desc">
+        <p class="text-muted" style="margin-bottom: 14px; font-size: 13.5px;" data-i18n="teacher_competency_desc">
             Select the academic courses you are qualified to teach. Under Business Rule BR3, you can only be scheduled for courses registered in your Teacher Competency profile.
         </p>
         <div class="course-extra-warning" id="course-extra-warning">
             <i class="fa-solid fa-triangle-exclamation"></i>
             <span data-i18n="extra_course_warning">Bu fənn əlavə fənn hesab olunur</span>
         </div>
+        <div class="competency-toolbar">
+            <div class="competency-search-box">
+                <i class="fa-solid fa-search"></i>
+                <input type="search" class="form-control" data-competency-search="teacher-comp-grid" data-i18n-placeholder="search_courses_filter" placeholder="Search courses by code or name...">
+            </div>
+        </div>
         <form method="POST" action="{{ url_for('teacher_competencies') }}" id="competency-form">
             <input type="hidden" name="next" value="{{ url_for('teacher_dashboard') }}">
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-bottom: 14px;">
+            <div class="competency-grid-scroll" id="teacher-comp-grid">
                 {% for c in all_courses %}
-                <label style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; background: var(--bg-secondary); font-size: 13px;">
+                <label class="competency-option {% if competent_course_ids is defined and c.id in competent_course_ids %}is-checked{% endif %}">
                     <input type="checkbox" class="competency-cb" name="course_ids" value="{{ c.id }}" {% if competent_course_ids is defined and c.id in competent_course_ids %}checked{% endif %}>
                     <span>
-                        <strong style="color: var(--primary);">{{ c.code }}</strong> &mdash;
+                        <strong class="text-primary">{{ c.code }}</strong> &mdash;
                         <span data-i18n-dynamic="true">{{ c.name }}</span>
-                        <span class="text-muted" style="font-size: 11.5px;">({{ c.credits }} cr)</span>
+                        <span class="text-muted" style="font-size: 12px;">({{ c.credits }} cr)</span>
                     </span>
                 </label>
                 {% endfor %}
             </div>
             <button type="submit" class="btn btn-primary" id="competency-save-btn">
                 <i class="fa-solid fa-floppy-disk"></i>
-                <span data-i18n="save_competencies_btn">Save Course Competencies</span>
+                <span data-i18n="save_competencies_btn">Save Subject Competencies</span>
             </button>
         </form>
     </div>
@@ -156,7 +168,7 @@
                     <tr>
                         <th data-i18n="day">Day</th>
                         <th data-i18n="time">Time</th>
-                        <th data-i18n="course">Course</th>
+                        <th data-i18n="course">Subject</th>
                         <th data-i18n="room">Room</th>
                         <th data-i18n="group">Group</th>
                     </tr>
@@ -192,8 +204,8 @@
             </table>
         </div>
         {% else %}
-        <div style="text-align: center; padding: 36px; color: var(--text-muted);">
-            <i class="fa-regular fa-calendar-xmark" style="font-size: 42px; margin-bottom: 12px; color: var(--border-bright);"></i>
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="fa-regular fa-calendar-xmark"></i></div>
             {% if not is_published %}
             <p data-i18n="teaching_schedule_not_published">The teaching schedule has not been published yet. Please check back later.</p>
             {% else %}
@@ -260,8 +272,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    const statusBadge = document.getElementById('competency-autosave-status');
+    function setSaveStatus(mode) {
+        if (!statusBadge) return;
+        statusBadge.classList.remove('is-saving', 'is-saved');
+        if (mode === 'saving') {
+            statusBadge.classList.add('is-saving');
+            statusBadge.innerHTML = `<span class="spinner-inline"></span> <span>${tr('saving_label', 'Saving...')}</span>`;
+        } else if (mode === 'saved') {
+            statusBadge.classList.add('is-saved');
+            statusBadge.innerHTML = `<i class="fa-solid fa-check"></i> <span>${tr('saved_label', 'Saved')}</span>`;
+        } else {
+            statusBadge.innerHTML = `<i class="fa-solid fa-cloud"></i> <span>${tr('autosaves_hint', 'Autosaves automatically')}</span>`;
+        }
+    }
+
     async function persist(cb) {
         const wasChecked = cb.checked;
+        setSaveStatus('saving');
         try {
             const resp = await fetch(counter.dataset.api, {
                 method: 'POST',
@@ -275,10 +303,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     ? tr('course_limit_reached', counter.dataset.limitMsg)
                     : (data.error || 'Error');
                 showToast(msg, 'error');
+                setSaveStatus('idle');
+            } else {
+                setSaveStatus('saved');
             }
         } catch (e) {
             cb.checked = !wasChecked;
             showToast('Error', 'error');
+            setSaveStatus('idle');
+        }
+        if (window.syncCompetencyCheckedStyles) {
+            window.syncCompetencyCheckedStyles('teacher-comp-grid');
         }
         refresh();
     }
